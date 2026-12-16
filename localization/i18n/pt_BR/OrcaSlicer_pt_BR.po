@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 04:36-0300\n"
+"POT-Creation-Date: 2026-12-16 05:39-0300\n"
 "PO-Revision-Date: 2026-10-30 19:59-0300\n"
 "Last-Translator: Alexandre Folle de Menezes\n"
 "Language-Team: Portuguese, Brazilian\n"
@@ -3080,6 +3080,10 @@ msgstr "Rotação Automática"
 
 msgid "Auto rotate current plate"
 msgstr "Rotacionar automaticamente a placa atual"
+
+# AI Translated
+msgid "Mirror all objects on the current plate, keeping the distances between them"
+msgstr "Espelha todos os objetos da placa atual, mantendo as distâncias entre eles"
 
 msgid "Name"
 msgstr "Nome"
@@ -29874,7 +29878,10 @@ msgid ""
 "Triangles in this object: %1%. With more than %2%, each step in the drawing may take long.\n"
 "\n"
 "Simplify the copy in the drawing? The object on the plate changes only when you send the drawing back."
-msgstr "Triângulos neste objeto: %1%. Com mais de %2%, cada passo no desenho pode demorar.\n\nSimplificar a cópia no desenho? O objeto da mesa só muda quando você enviar o desenho de volta."
+msgstr ""
+"Triângulos neste objeto: %1%. Com mais de %2%, cada passo no desenho pode demorar.\n"
+"\n"
+"Simplificar a cópia no desenho? O objeto da mesa só muda quando você enviar o desenho de volta."
 
 # AI Translated
 msgid "There is no solid to send."

@@ -2049,6 +2049,13 @@ void MenuFactory::create_plate_menu()
             return !plater()->get_partplate_list().get_selected_plate()->get_objects().empty();
         }, m_parent);
 
+    // mirror objects on current plate
+    auto plate_has_objects = []() { return !plater()->get_partplate_list().get_selected_plate()->empty(); };
+    append_menu_item(menu, wxID_ANY, _L("Mirror horizontally"), _L("Mirror all objects on the current plate, keeping the distances between them"),
+        [](wxCommandEvent&) { plater()->mirror_plate(X); }, "menu_mirror_x", nullptr, plate_has_objects, m_parent);
+    append_menu_item(menu, wxID_ANY, _L("Mirror vertically"), _L("Mirror all objects on the current plate, keeping the distances between them"),
+        [](wxCommandEvent&) { plater()->mirror_plate(Y); }, "menu_mirror_y", nullptr, plate_has_objects, m_parent);
+
     // order objects on current plate, or on all plates
     wxMenu* order_menu     = new wxMenu();
     wxMenu* order_all_menu = new wxMenu();

@@ -774,6 +774,8 @@ public:
     void drop_selection();
     void search(bool plater_is_active, Preset::Type  type, wxWindow *tag, TextInput *etag, wxWindow *stag);
     void mirror(Axis axis);
+    // Mirrors the objects on the selected plate along a bed axis as one group, so that none overlap.
+    void mirror_plate(Axis axis);
     void split_object(bool auto_drop = true);
     void split_object(int obj_idx, bool auto_drop = true);
     void split_volume();

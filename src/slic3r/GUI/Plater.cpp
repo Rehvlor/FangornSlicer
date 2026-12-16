@@ -22448,6 +22448,37 @@ BackgroundSlicingProcess& Plater::background_process() { return p->background_pr
 void Plater::center_selection()             { p->center_selection(); }
 void Plater::drop_selection()               { p->drop_selection(); }
 void Plater::mirror(Axis axis)              { p->mirror(axis); }
+void Plater::mirror_plate(Axis axis)
+{
+    PartPlate*                          plate = p->partplate_list.get_selected_plate();
+    std::vector<std::pair<size_t, int>> instances;
+    std::vector<size_t>                 objects;
+    BoundingBoxf3                       box;
+    for (size_t i = 0; i < p->model.objects.size(); ++i)
+        for (int j = 0; j < int(p->model.objects[i]->instances.size()); ++j)
+            if (plate->contain_instance(int(i), j)) {
+                instances.emplace_back(i, j);
+                box.merge(p->model.objects[i]->instance_bounding_box(j));
+                if (objects.empty() || objects.back() != i)
+                    objects.push_back(i);
+            }
+    if (instances.empty())
+        return;
+
+    TakeSnapshot snapshot(this, axis == X ? _u8L("Mirror horizontally") : _u8L("Mirror vertically"));
+    Vec3d        flip = Vec3d::Ones();
+    flip[axis]        = -1.;
+    const Transform3d mirror(Eigen::Translation3d(box.center()) * Eigen::Scaling(flip) * Eigen::Translation3d(-box.center()));
+    for (const auto& [obj_idx, inst_idx] : instances) {
+        ModelObject*   object   = p->model.objects[obj_idx];
+        ModelInstance* instance = object->instances[inst_idx];
+        instance->set_transformation(Geometry::Transformation(mirror * instance->get_transformation().get_matrix()));
+        object->invalidate_bounding_box();
+        p->partplate_list.notify_instance_update(int(obj_idx), inst_idx);
+    }
+    p->partplate_list.invalidate_all_imex_ghosts();
+    changed_objects(objects);
+}
 void Plater::split_object(bool auto_drop)   { p->split_object(auto_drop); }
 void Plater::split_volume()                 { p->split_volume(); }
 void Plater::optimize_rotation()

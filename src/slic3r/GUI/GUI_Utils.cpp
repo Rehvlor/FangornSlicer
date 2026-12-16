@@ -4,6 +4,7 @@
 #include "I18N.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/format.hpp>
@@ -28,6 +29,7 @@
 #include <cstring>
 #include <deque>
 #include <fstream>
+#include <thread>
 
 #ifdef _WIN32
     #include <Windows.h>
@@ -321,16 +323,45 @@ bool is_super_key_down()
 #endif
 }
 
+#ifdef _WIN32
+static bool is_windows_key(DWORD key) { return key == VK_LWIN || key == VK_RWIN; }
+
+// The menu opens only if no other key was pressed since the last press of the Windows key, and
+// holding the key repeats that press. So another key has to be sent right before the release.
+static LRESULT CALLBACK start_menu_hook(int code, WPARAM message, LPARAM data)
+{
+    if (code == HC_ACTION && (message == WM_KEYUP || message == WM_SYSKEYUP) &&
+        is_windows_key(reinterpret_cast<const KBDLLHOOKSTRUCT*>(data)->vkCode)) {
+        constexpr WORD UNASSIGNED_KEY = 0xE8;
+        INPUT          inputs[2]      = {};
+        inputs[0].type = inputs[1].type = INPUT_KEYBOARD;
+        inputs[0].ki.wVk = inputs[1].ki.wVk = UNASSIGNED_KEY;
+        inputs[1].ki.dwFlags = KEYEVENTF_KEYUP;
+        SendInput(2, inputs, sizeof(INPUT));
+    }
+    return CallNextHookEx(nullptr, code, message, data);
+}
+#endif
+
 void suppress_start_menu()
 {
 #ifdef _WIN32
-    // The menu opens only if no other key was pressed meanwhile. This code is assigned to none.
-    constexpr WORD UNASSIGNED_KEY = 0xE8;
-    INPUT          inputs[2]      = {};
-    inputs[0].type = inputs[1].type = INPUT_KEYBOARD;
-    inputs[0].ki.wVk = inputs[1].ki.wVk = UNASSIGNED_KEY;
-    inputs[1].ki.dwFlags = KEYEVENTF_KEYUP;
-    SendInput(2, inputs, sizeof(INPUT));
+    static std::atomic<bool> watching{ false };
+    if (watching.exchange(true))
+        return;
+
+    // Windows skips a hook whose thread is busy, as the main one is while a plate moves.
+    std::thread([] {
+        const HHOOK hook = SetWindowsHookExW(WH_KEYBOARD_LL, start_menu_hook, GetModuleHandleW(nullptr), 0);
+        const UINT_PTR timer = SetTimer(nullptr, 0, 50, nullptr);
+        MSG message;
+        while (hook != nullptr && timer != 0 && ((GetAsyncKeyState(VK_LWIN) | GetAsyncKeyState(VK_RWIN)) & 0x8000) != 0 &&
+               GetMessageW(&message, nullptr, 0, 0) > 0) {}
+        KillTimer(nullptr, timer);
+        if (hook != nullptr)
+            UnhookWindowsHookEx(hook);
+        watching = false;
+    }).detach();
 #endif
 }
 

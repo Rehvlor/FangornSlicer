@@ -96,6 +96,12 @@ int get_dpi_for_window(const wxWindow *window);
 wxFont get_default_font_for_dpi(const wxWindow* window, int dpi);
 inline wxFont get_default_font(const wxWindow* window) { return get_default_font_for_dpi(window, get_dpi_for_window(window)); }
 
+// Whether the Super key (the Windows key) is held. Mouse events do not tell. Always false on macOS,
+// where it would be Cmd, which has its own uses.
+bool is_super_key_down();
+// Keeps the release of the Windows key from opening the Start menu. No-op elsewhere.
+void suppress_start_menu();
+
 bool check_dark_mode();
 void update_dark_config();
 #ifdef _WIN32

@@ -6289,7 +6289,7 @@ msgstr ""
 msgid "The position or size of some models exceeds the assigned extruder's printable range. Please check and adjust the part's position or size to fit the printable range."
 msgstr ""
 
-#. TRN %1% and %2% are plate numbers: the plate dragged by its name and the position it is dropped on.
+#. TRN %1% and %2% are plate numbers: the dragged plate and the position it is dropped on.
 #, possible-boost-format
 msgid "Move plate %1% to position %2%"
 msgstr ""
@@ -13194,6 +13194,9 @@ msgid "Movement step set to 1mm"
 msgstr ""
 
 msgid "Movement in camera space"
+msgstr ""
+
+msgid "Drag a plate to another position"
 msgstr ""
 
 msgid "Middle mouse"

@@ -14,6 +14,7 @@
 #include <wx/settings.h>
 #include <wx/panel.h>
 #include <wx/string.h>
+#include <wx/defs.h>
 #include <wx/gdicmn.h>
 #include <boost/optional/optional.hpp>
 #include <vector>
@@ -306,6 +307,31 @@ wxFont get_default_font_for_dpi(const wxWindow *window, int dpi)
     }
 #endif
     return wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT);
+}
+
+bool is_super_key_down()
+{
+#if defined(_WIN32)
+    return wxGetKeyState(WXK_WINDOWS_LEFT) || wxGetKeyState(WXK_WINDOWS_RIGHT);
+#elif defined(__WXGTK__)
+    // wxGetKeyState() does not know this key on Wayland.
+    return (gdk_keymap_get_modifier_state(gdk_keymap_get_for_display(gdk_display_get_default())) & GDK_MOD4_MASK) != 0;
+#else
+    return false;
+#endif
+}
+
+void suppress_start_menu()
+{
+#ifdef _WIN32
+    // The menu opens only if no other key was pressed meanwhile. This code is assigned to none.
+    constexpr WORD UNASSIGNED_KEY = 0xE8;
+    INPUT          inputs[2]      = {};
+    inputs[0].type = inputs[1].type = INPUT_KEYBOARD;
+    inputs[0].ki.wVk = inputs[1].ki.wVk = UNASSIGNED_KEY;
+    inputs[1].ki.dwFlags = KEYEVENTF_KEYUP;
+    SendInput(2, inputs, sizeof(INPUT));
+#endif
 }
 
 bool check_dark_mode() {

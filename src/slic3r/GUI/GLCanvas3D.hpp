@@ -807,10 +807,11 @@ private:
     // IMEX ghost hover state (plate-owned transparent ghost volumes).
     int m_hover_ghost_head  { -1 };  // physical head index, -1 when not hovering a ghost
     int m_hover_ghost_plate { -1 };  // plate index for the hovered ghost, -1 when none
-    // Reordering plates by dragging a plate's name onto another plate.
-    int m_plate_name_drag_source { -1 }; // index of the plate whose name was pressed, -1 when none
-    int m_plate_name_drag_target { -1 }; // index of the plate under the cursor while dragging, -1 when none
-    Vec3d m_plate_name_drag_start_bed { Vec3d::Zero() }; // bed point under the cursor when the name was pressed
+    // Reordering plates by dragging a plate onto another one: by its name or, with Super held, by any point of it.
+    int m_plate_drag_source { -1 }; // index of the pressed plate, -1 when none
+    int m_plate_drag_target { -1 }; // index of the plate under the cursor while dragging, -1 when none
+    Vec3d m_plate_drag_start_bed { Vec3d::Zero() }; // bed point under the cursor when the plate was pressed
+    bool m_plate_drag_with_super { false };
     //BBS if explosion_ratio is changed, need to update volume bounding box
     mutable float m_explosion_ratio = 1.0;
     mutable Vec3d m_rotation_center{ 0.0, 0.0, 0.0};
@@ -1580,8 +1581,11 @@ private:
     void _render_imex_ghosts_xray();
     // IMEX ghost hover tooltip: filament swatch + label drawn as an ImGui overlay.
     void _render_imex_ghost_tooltip();
-    // While a plate is dragged by its name: the plate following the cursor and the position it would take.
+    // While a plate is dragged: the plate following the cursor and the position it would take.
     void _render_plate_drag_preview();
+    void _start_plate_drag(int plate_idx, const Point& mouse_pos);
+    // Index of the plate with this point above it, -1 when none.
+    int _plate_at(const Vec3d& position) const;
     void _render_section_view_caps();
     void _render_wireframe_overlay();
     bool _is_below_plate_view_active() const;

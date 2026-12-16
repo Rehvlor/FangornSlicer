@@ -6614,10 +6614,11 @@ msgstr "Bico direito: X:%1%-%2%, Y:%3%-%4%, Z:%5%-%6%"
 msgid "The position or size of some models exceeds the assigned extruder's printable range. Please check and adjust the part's position or size to fit the printable range."
 msgstr "A posição ou o tamanho de alguns modelos excede a área imprimível da extrusora atribuída. Por favor, verifique e ajuste a posição ou o tamanho da peça para que se ajuste à área imprimível."
 
-#. TRN %1% and %2% are plate numbers: the plate dragged by its name and the position it is dropped on.
+# AI Translated
+#. TRN %1% and %2% are plate numbers: the dragged plate and the position it is dropped on.
 #, boost-format
 msgid "Move plate %1% to position %2%"
-msgstr ""
+msgstr "Mover a placa %1% para a posição %2%"
 
 msgid "Mirror object"
 msgstr "Espelhar objeto"
@@ -6733,10 +6734,11 @@ msgstr "Organizar objetos nas placas selecionadas"
 msgid "Assembly View"
 msgstr "Vista de Montagem"
 
+# AI Translated
 #. TRN %1% is a plate number.
 #, boost-format
 msgid "Plate %1%"
-msgstr ""
+msgstr "Placa %1%"
 
 msgid "Select Plate"
 msgstr "Selecionar Placa"
@@ -13915,6 +13917,10 @@ msgstr "Passo de movimento definido para 1mm"
 
 msgid "Movement in camera space"
 msgstr "Movimento no espaço da câmera"
+
+# AI Translated
+msgid "Drag a plate to another position"
+msgstr "Arrastar uma placa para outra posição"
 
 msgid "Middle mouse"
 msgstr "Mouse do meio"

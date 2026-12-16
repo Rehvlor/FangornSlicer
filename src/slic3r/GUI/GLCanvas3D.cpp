@@ -2789,9 +2789,9 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
 
 
     std::string tooltip;
-    if (m_plate_name_drag_target >= 0 && m_plate_name_drag_target != m_plate_name_drag_source)
-        // TRN %1% and %2% are plate numbers: the plate dragged by its name and the position it is dropped on.
-        tooltip = format(_u8L("Move plate %1% to position %2%"), m_plate_name_drag_source + 1, m_plate_name_drag_target + 1);
+    if (m_plate_drag_target >= 0 && m_plate_drag_target != m_plate_drag_source)
+        // TRN %1% and %2% are plate numbers: the dragged plate and the position it is dropped on.
+        tooltip = format(_u8L("Move plate %1% to position %2%"), m_plate_drag_source + 1, m_plate_drag_target + 1);
 
 	// Negative coordinate means out of the window, likely because the window was deactivated.
 	// In that case the tooltip should be hidden.
@@ -5096,7 +5096,28 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
         return;
     }
 
-    if (!mouse_in_layer_editing && m_gizmos.on_mouse(evt)) {
+    // Super held: any point of a plate, or of an object on it, drags the plate to another position.
+    // Goes before the gizmos, which would take the press on an object.
+    if (evt.LeftDown())
+        m_plate_drag_with_super = false;
+    if (evt.LeftDown() && !mouse_in_layer_editing && m_canvas_type == CanvasView3D && m_picking_enabled &&
+        wxGetApp().plater()->get_partplate_list().get_plate_count() > 1 && is_super_key_down()) {
+        const int plate_idx = _plate_at(_mouse_to_3d(pos));
+        if (plate_idx >= 0) {
+            suppress_start_menu();
+            if (wxWindow::FindFocus() != m_canvas)
+                m_canvas->SetFocus();
+            _deactivate_arrange_menu();
+            _deactivate_orient_menu();
+            m_mouse.set_start_position_2D_as_invalid();
+            m_mouse.drag.start_position_2D = pos;
+            _start_plate_drag(plate_idx, pos);
+            m_plate_drag_with_super = true;
+            return;
+        }
+    }
+
+    if (!mouse_in_layer_editing && !m_plate_drag_with_super && m_gizmos.on_mouse(evt)) {
         if (m_gizmos.is_running()) {
             _deactivate_arrange_menu();
             _deactivate_orient_menu();
@@ -5238,14 +5259,13 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
         }
 
         // Pressing a plate's name may start dragging the plate to another position.
-        m_plate_name_drag_source = -1;
-        m_plate_name_drag_target = -1;
+        m_plate_drag_source = -1;
+        m_plate_drag_target = -1;
         if (evt.LeftDown() && m_canvas_type == CanvasView3D && m_picking_enabled && !m_hover_plate_idxs.empty() && m_hover_volume_idxs.empty() &&
             wxGetApp().plater()->get_partplate_list().get_plate_count() > 1) {
             const int hover_id = m_hover_plate_idxs.front();
             if (hover_id % PartPlate::GRABBER_COUNT == PartPlate::PLATE_NAME_HOVER_ID) {
-                m_plate_name_drag_source    = hover_id / PartPlate::GRABBER_COUNT;
-                m_plate_name_drag_start_bed = _mouse_to_bed_3d(pos);
+                _start_plate_drag(hover_id / PartPlate::GRABBER_COUNT, pos);
             }
         }
 
@@ -5366,24 +5386,15 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
             }
         }
     }
-    else if (evt.Dragging() && evt.LeftIsDown() && m_plate_name_drag_source >= 0) {
+    else if (evt.Dragging() && evt.LeftIsDown() && m_plate_drag_source >= 0) {
         // A short twitch is still a click, which edits the plate name.
         const int threshold = 5;
         if (m_mouse.dragging || (pos - m_mouse.drag.start_position_2D).cwiseAbs().maxCoeff() > threshold) {
             m_mouse.dragging = true;
             if (!has_mouse_capture())
                 m_canvas->CaptureMouse();
-            const Vec3d     bed_pos = _mouse_to_bed_3d(pos);
-            PartPlateList&  plates  = wxGetApp().plater()->get_partplate_list();
-            m_plate_name_drag_target = -1;
-            for (int i = 0; i < plates.get_plate_count(); ++i) {
-                const BoundingBoxf3& box = plates.get_plate(i)->get_bounding_box();
-                if (bed_pos.x() >= box.min.x() && bed_pos.x() <= box.max.x() && bed_pos.y() >= box.min.y() && bed_pos.y() <= box.max.y()) {
-                    m_plate_name_drag_target = i;
-                    break;
-                }
-            }
-            m_canvas->SetCursor(wxCursor(m_plate_name_drag_target >= 0 ? wxCURSOR_HAND : wxCURSOR_NO_ENTRY));
+            m_plate_drag_target = _plate_at(_mouse_to_bed_3d(pos));
+            m_canvas->SetCursor(wxCursor(m_plate_drag_target >= 0 ? wxCURSOR_HAND : wxCURSOR_NO_ENTRY));
             m_mouse.position = pos.cast<double>();
             m_dirty = true;
         }
@@ -5590,11 +5601,11 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
             m_rotation_center(0) = m_rotation_center(1) = m_rotation_center(2) = 0.f;
         }
 
-        if (evt.LeftUp() && m_plate_name_drag_source >= 0 && m_mouse.dragging) {
-            const int source = m_plate_name_drag_source;
-            const int target = m_plate_name_drag_target;
-            m_plate_name_drag_source = -1;
-            m_plate_name_drag_target = -1;
+        if (evt.LeftUp() && m_plate_drag_source >= 0 && m_mouse.dragging) {
+            const int source = m_plate_drag_source;
+            const int target = m_plate_drag_target;
+            m_plate_drag_source = -1;
+            m_plate_drag_target = -1;
             m_canvas->SetCursor(wxCursor(wxCURSOR_ARROW));
             if (target >= 0 && target != source)
                 // after this event: the move rebuilds the plates this canvas is still handling
@@ -6532,10 +6543,11 @@ void GLCanvas3D::mouse_up_cleanup()
     if (PartPlate *plate = wxGetApp().plater()->get_partplate_list().get_curr_plate())
         plate->invalidate_exclusion_volume_preview();
 
-    if (m_plate_name_drag_source >= 0 && m_mouse.dragging)
+    if (m_plate_drag_source >= 0 && m_mouse.dragging)
         m_canvas->SetCursor(wxCursor(wxCURSOR_ARROW));
-    m_plate_name_drag_source = -1;
-    m_plate_name_drag_target = -1;
+    m_plate_drag_source = -1;
+    m_plate_drag_target = -1;
+    m_plate_drag_with_super = false;
 
     m_moving = false;
     m_camera_movement = false;
@@ -8525,12 +8537,30 @@ void GLCanvas3D::_render_imex_ghosts(bool xray_pass)
     }
 }
 
+void GLCanvas3D::_start_plate_drag(int plate_idx, const Point& mouse_pos)
+{
+    m_plate_drag_source    = plate_idx;
+    m_plate_drag_target    = -1;
+    m_plate_drag_start_bed = _mouse_to_bed_3d(mouse_pos);
+}
+
+int GLCanvas3D::_plate_at(const Vec3d& position) const
+{
+    PartPlateList& plates = wxGetApp().plater()->get_partplate_list();
+    for (int i = 0; i < plates.get_plate_count(); ++i) {
+        const BoundingBoxf3& box = plates.get_plate(i)->get_bounding_box();
+        if (position.x() >= box.min.x() && position.x() <= box.max.x() && position.y() >= box.min.y() && position.y() <= box.max.y())
+            return i;
+    }
+    return -1;
+}
+
 void GLCanvas3D::_render_plate_drag_preview()
 {
-    if (m_plate_name_drag_source < 0 || !m_mouse.dragging || m_canvas_type != CanvasView3D)
+    if (m_plate_drag_source < 0 || !m_mouse.dragging || m_canvas_type != CanvasView3D)
         return;
     PartPlateList& plates = wxGetApp().plater()->get_partplate_list();
-    PartPlate*     source = plates.get_plate(m_plate_name_drag_source);
+    PartPlate*     source = plates.get_plate(m_plate_drag_source);
     if (source == nullptr)
         return;
 
@@ -8552,21 +8582,21 @@ void GLCanvas3D::_render_plate_drag_preview()
     const float  thickness = 3.f * get_scale();
 
     // The position the plate would take.
-    if (m_plate_name_drag_target >= 0 && m_plate_name_drag_target != m_plate_name_drag_source)
-        if (PartPlate* target = plates.get_plate(m_plate_name_drag_target)) {
+    if (m_plate_drag_target >= 0 && m_plate_drag_target != m_plate_drag_source)
+        if (PartPlate* target = plates.get_plate(m_plate_drag_target)) {
             std::vector<ImVec2> target_outline = outline(target->get_bounding_box(), Vec3d::Zero());
             draw_list->AddPolyline(target_outline.data(), int(target_outline.size()), accent, ImDrawFlags_Closed, thickness);
         }
 
     // The plate itself, following the cursor over the bed.
-    Vec3d offset = _mouse_to_bed_3d(Point(m_mouse.position.x(), m_mouse.position.y())) - m_plate_name_drag_start_bed;
+    Vec3d offset = _mouse_to_bed_3d(Point(m_mouse.position.x(), m_mouse.position.y())) - m_plate_drag_start_bed;
     offset.z()   = 0.;
     std::vector<ImVec2> moving = outline(source->get_bounding_box(), offset);
     draw_list->AddConvexPolyFilled(moving.data(), int(moving.size()), fill);
     draw_list->AddPolyline(moving.data(), int(moving.size()), accent, ImDrawFlags_Closed, thickness);
 
     // TRN %1% is a plate number.
-    std::string label = format(_u8L("Plate %1%"), m_plate_name_drag_source + 1);
+    std::string label = format(_u8L("Plate %1%"), m_plate_drag_source + 1);
     if (!source->get_plate_name().empty())
         label += " - " + source->get_plate_name();
     const ImVec2 text_pos(float(m_mouse.position.x()) + 16.f * get_scale(), float(m_mouse.position.y()) - 24.f * get_scale());

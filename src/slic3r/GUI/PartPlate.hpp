@@ -215,6 +215,7 @@ private:
     // part plate name
     std::string m_name;
     GLModel m_plate_name_icon;
+    GLModel m_plate_name_area; // translucent rectangle behind the name and its edit icon, shown on hover
     GLTexture m_name_texture;
     wxCoord m_name_texture_width;
     wxCoord m_name_texture_height;
@@ -276,6 +277,7 @@ private:
     void render_icons(bool bottom, bool only_name = false, int hover_id = -1);
     void render_only_numbers(bool bottom);
     void render_plate_name_texture();
+    void render_plate_name_area();
     void invalidate_plate_name_texture();
     void register_raycasters_for_picking(GLCanvas3D& canvas);
     int picking_id_component(int idx) const;

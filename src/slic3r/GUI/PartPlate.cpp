@@ -140,6 +140,9 @@ static const int PARTPLATE_TEXT_OFFSET_X1 = 3;
 static const int PARTPLATE_TEXT_OFFSET_X2 = 1;
 static const int PARTPLATE_TEXT_OFFSET_Y = 1;
 static const int PARTPLATE_PLATENAME_OFFSET_Y  = 10;
+static const int PARTPLATE_NAME_AREA_PADDING_X = 4;
+static const int PARTPLATE_NAME_AREA_PADDING_Y = 3;
+static const int PARTPLATE_NAME_OFFSET_Y       = PARTPLATE_TEXT_OFFSET_Y + PARTPLATE_NAME_AREA_PADDING_Y;
 
 const float WIPE_TOWER_DEFAULT_X_POS = 165.;
 const float WIPE_TOWER_DEFAULT_Y_POS = 250.;  // Max y
@@ -1748,7 +1751,7 @@ void PartPlate::calc_vertex_for_plate_name_edit_icon(GLTexture *texture, int ind
     float icon_sz  = factor * PARTPLATE_EDIT_PLATE_NAME_ICON_SIZE;
     float width    = icon_sz;
     float height   = icon_sz;
-    float offset_y = factor * PARTPLATE_TEXT_OFFSET_Y;
+    float offset_y = factor * PARTPLATE_NAME_OFFSET_Y;
 
     float name_width = 0.0;
     if (texture && texture->get_width() > 0 && texture->get_height())
@@ -1767,19 +1770,26 @@ void PartPlate::calc_vertex_for_plate_name_edit_icon(GLTexture *texture, int ind
     if (!init_model_from_poly(model.model, poly, GROUND_Z))
 		BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << "Unable to generate geometry buffers for icons\n";
 
-    // The name can be clicked and dragged as well as the icon after it.
-    const double name_left = p(0) - name_width;
-    ExPolygon    picking_poly;
-    picking_poly.contour.append({ scale_(name_left   ), scale_(p(1)         ) });
-    picking_poly.contour.append({ scale_(p(0) + width), scale_(p(1)         ) });
-    picking_poly.contour.append({ scale_(p(0) + width), scale_(p(1) + height) });
-    picking_poly.contour.append({ scale_(name_left   ), scale_(p(1) + height) });
+    // The area shown behind the name and the icon while hovered is also what can be clicked and
+    // dragged. It has a minimum width, so that a plate with a short name is easy to grab too.
+    const double area_left   = bed_ext.min.x() - factor * PARTPLATE_NAME_AREA_PADDING_X;
+    const double area_right  = std::max(p(0) + width + factor * PARTPLATE_NAME_AREA_PADDING_X,
+                                        bed_ext.min.x() + bed_ext.size().x() / 3.);
+    const double area_bottom = p(1) - factor * PARTPLATE_NAME_AREA_PADDING_Y;
+    const double area_top    = p(1) + height + factor * PARTPLATE_NAME_AREA_PADDING_Y;
+    ExPolygon    area_poly;
+    area_poly.contour.append({ scale_(area_left ), scale_(area_bottom) });
+    area_poly.contour.append({ scale_(area_right), scale_(area_bottom) });
+    area_poly.contour.append({ scale_(area_right), scale_(area_top   ) });
+    area_poly.contour.append({ scale_(area_left ), scale_(area_top   ) });
 
-    PickingModel picking;
-    if (!init_model_from_poly(picking.model, picking_poly, GROUND_Z))
-        BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << ": Unable to generate the picking geometry\n";
-    init_raycaster_from_model(picking);
-    model.mesh_raycaster = std::move(picking.mesh_raycaster);
+    PickingModel area;
+    if (!init_model_from_poly(area.model, area_poly, GROUND_Z))
+        BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << ": Unable to generate geometry buffers for the name area\n";
+    init_raycaster_from_model(area);
+    model.mesh_raycaster = std::move(area.mesh_raycaster);
+    m_plate_name_area.reset(); // assigning does not free the GPU buffers
+    m_plate_name_area = std::move(area.model);
 }
 
 void PartPlate::calc_vertex_for_icons(int index, PickingModel &model)
@@ -2595,8 +2605,32 @@ void PartPlate::set_hover_tooltip(const std::string& tooltip)
     m_partplate_list->m_hover_tooltip = tooltip;
 }
 
+void PartPlate::render_plate_name_area()
+{
+    GLShaderProgram* shader = wxGetApp().get_shader("flat");
+    if (shader == nullptr)
+        return;
+
+    shader->start_using();
+    const Camera& camera = wxGetApp().plater()->get_camera();
+    shader->set_uniform("view_model_matrix", camera.get_view_matrix());
+    shader->set_uniform("projection_matrix", camera.get_projection_matrix());
+
+    glsafe(::glDepthMask(GL_FALSE));
+    glsafe(::glEnable(GL_BLEND));
+    glsafe(::glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA));
+    m_plate_name_area.set_color(m_partplate_list->m_is_dark ? ColorRGBA{ 1.f, 1.f, 1.f, .18f } : ColorRGBA{ 0.f, 0.f, 0.f, .14f });
+    m_plate_name_area.render();
+    glsafe(::glDisable(GL_BLEND));
+    glsafe(::glDepthMask(GL_TRUE));
+    shader->stop_using();
+}
+
 void PartPlate::render_icons(bool bottom, bool only_name, int hover_id)
 {
+	if (!only_name && hover_id == int(PLATE_NAME_HOVER_ID))
+		render_plate_name_area();
+
 	GLShaderProgram* shader = wxGetApp().get_shader("printbed");
 	if (shader != nullptr) {
 		shader->start_using();
@@ -4343,7 +4377,7 @@ void PartPlate::generate_plate_name_texture()
     float icon_sz  = factor * PARTPLATE_EDIT_PLATE_NAME_ICON_SIZE;
     float width    = icon_sz * m_name_texture.get_width() / m_name_texture.get_height(); // icon size * text_bb_ratio
     float height   = icon_sz; // scale with icon size to preserve ratio while system scaling
-    float offset_y = factor * PARTPLATE_TEXT_OFFSET_Y;
+    float offset_y = factor * PARTPLATE_NAME_OFFSET_Y;
 
     //if (m_plater && m_plater->get_build_volume_type() == BuildVolume_Type::Circle)
     //    px = scale_(bed_ext.center()(0)) - (width + height) / 2.00;

@@ -868,6 +868,8 @@ public:
     void apply_background_progress();
     //BBS: select the plate by hover_id
     int select_plate_by_hover_id(int hover_id, bool right_click = false, bool isModidyPlateName = false);
+    // Moves a plate to another position; the plates in between shift by one. Selects the moved plate.
+    int move_plate(int from_index, int to_index);
     //BBS: add an empty plate and switch to it (the toolbar's Add Plate). Returns the new
     // plate index, or -1 when the plate cap is reached.
     int add_plate();

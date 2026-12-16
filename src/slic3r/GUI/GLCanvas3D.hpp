@@ -276,6 +276,11 @@ class GLCanvas3D
         // Orca: Shrinkage compensation to apply when we need to use object_max_z with Z compensation.
         Vec3d                       m_shrinkage_compensation{ Vec3d::Ones() };
 
+        // With no object selected, the editor works on the current plate: the profile edited on the
+        // tallest object (last_object_id) is given to these other objects of the plate too.
+        const Model*                m_model{ nullptr };
+        std::vector<int>            m_plate_object_ids;
+
         mutable float               m_adaptive_quality{ 0.5f };
         mutable HeightProfileSmoothingParams m_smooth_params;
 
@@ -321,7 +326,10 @@ class GLCanvas3D
         void init();
 
         void set_config(const DynamicPrintConfig* config);
-        void select_object(const Model& model, int object_id);
+        // plate_object_ids: the objects of the current plate when the plate is edited as a whole, else empty.
+        void select_object(const Model& model, int object_id, std::vector<int> plate_object_ids = {});
+        // Whether the object is drawn with the layer height profile: the edited object or one of its plate.
+        bool is_edited_object(int object_id) const;
 
         bool is_allowed() const;
 
@@ -353,6 +361,8 @@ class GLCanvas3D
         void render_active_object_annotations(const GLCanvas3D& canvas);
         void render_profile(const GLCanvas3D& canvas);
         void update_slicing_parameters();
+        // Gives the edited profile to the other objects of the plate, fitted to each one's height.
+        void apply_to_plate_objects();
 
         static float thickness_bar_width(const GLCanvas3D& canvas);
     };
@@ -797,6 +807,10 @@ private:
     // IMEX ghost hover state (plate-owned transparent ghost volumes).
     int m_hover_ghost_head  { -1 };  // physical head index, -1 when not hovering a ghost
     int m_hover_ghost_plate { -1 };  // plate index for the hovered ghost, -1 when none
+    // Reordering plates by dragging a plate's name onto another plate.
+    int m_plate_name_drag_source { -1 }; // index of the plate whose name was pressed, -1 when none
+    int m_plate_name_drag_target { -1 }; // index of the plate under the cursor while dragging, -1 when none
+    Vec3d m_plate_name_drag_start_bed { Vec3d::Zero() }; // bed point under the cursor when the name was pressed
     //BBS if explosion_ratio is changed, need to update volume bounding box
     mutable float m_explosion_ratio = 1.0;
     mutable Vec3d m_rotation_center{ 0.0, 0.0, 0.0};
@@ -1566,6 +1580,8 @@ private:
     void _render_imex_ghosts_xray();
     // IMEX ghost hover tooltip: filament swatch + label drawn as an ImGui overlay.
     void _render_imex_ghost_tooltip();
+    // While a plate is dragged by its name: the plate following the cursor and the position it would take.
+    void _render_plate_drag_preview();
     void _render_section_view_caps();
     void _render_wireframe_overlay();
     bool _is_below_plate_view_active() const;

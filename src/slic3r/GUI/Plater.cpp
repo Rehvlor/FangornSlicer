@@ -15152,6 +15152,16 @@ bool Plater::priv::layers_height_allowed() const
         return false;
 
     int obj_idx = get_selected_object_idx();
+    // With nothing selected, the editor works on every object of the current plate.
+    if (obj_idx < 0 && view3D->get_canvas3d()->get_selection().is_empty()) {
+        const PartPlate* plate = partplate_list.get_curr_plate();
+        if (plate == nullptr)
+            return false;
+        // get_objects_on_this_plate() only reads the plate, it is just not declared const
+        const ModelObjectPtrs objects = const_cast<PartPlate*>(plate)->get_objects_on_this_plate();
+        return std::any_of(objects.begin(), objects.end(), [](const ModelObject* object) { return object->max_z() > SINKING_Z_THRESHOLD; }) &&
+               view3D->is_layers_editing_allowed();
+    }
     return 0 <= obj_idx && obj_idx < (int)model.objects.size() && model.objects[obj_idx]->max_z() > SINKING_Z_THRESHOLD && view3D->is_layers_editing_allowed();
 }
 
@@ -23352,6 +23362,23 @@ void Plater::open_filament_map_setting_dialog(wxCommandEvent &evt)
 
 
 //BBS: select Plate by hover_id
+int Plater::move_plate(int from_index, int to_index)
+{
+    PartPlateList& plates = p->partplate_list;
+    if (from_index == to_index || from_index < 0 || to_index < 0 || from_index >= plates.get_plate_count() || to_index >= plates.get_plate_count())
+        return -1;
+
+    take_snapshot(to_index == 0 ? "move plate to the front" : "move plate");
+    int ret = plates.move_plate_to_index(from_index, to_index);
+    plates.update_slice_context_to_current_plate(p->background_process);
+    p->preview->update_gcode_result(plates.get_current_slice_result());
+    p->sidebar->obj_list()->reload_all_plates();
+    plates.update_plates();
+    update();
+    plates.select_plate(to_index);
+    return ret;
+}
+
 int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModidyPlateName)
 {
     int ret;
@@ -23547,14 +23574,7 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
         }
     } else if ((action == 7) && (!right_click)) {
         // move plate to the front
-        take_snapshot("move plate to the front");
-        ret = p->partplate_list.move_plate_to_index(plate_index,0);
-        p->partplate_list.update_slice_context_to_current_plate(p->background_process);
-        p->preview->update_gcode_result(p->partplate_list.get_current_slice_result());
-        p->sidebar->obj_list()->reload_all_plates();
-        p->partplate_list.update_plates();
-        update();
-        p->partplate_list.select_plate(0);
+        ret = move_plate(plate_index, 0);
     }
     else if (action == (int)PartPlate::PLATE_IMEX_MODE_ID)
     {

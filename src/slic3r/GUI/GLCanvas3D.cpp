@@ -336,8 +336,10 @@ void GLCanvas3D::LayersEditing::set_config(const DynamicPrintConfig* config)
     m_layer_height_profile.clear();
 }
 
-void GLCanvas3D::LayersEditing::select_object(const Model& model, int object_id)
+void GLCanvas3D::LayersEditing::select_object(const Model& model, int object_id, std::vector<int> plate_object_ids)
 {
+    m_model            = &model;
+    m_plate_object_ids = std::move(plate_object_ids);
     const ModelObject* model_object_new = (object_id >= 0) ? model.objects[object_id] : nullptr;
     // Maximum height of an object changes when the object gets rotated or scaled.
     // Changing maximum height of an object will invalidate the layer heigth editing profile.
@@ -353,6 +355,57 @@ void GLCanvas3D::LayersEditing::select_object(const Model& model, int object_id)
         this->last_object_id = object_id;
         m_model_object = model_object_new;
         m_object_max_z = new_max_z;
+    }
+}
+
+bool GLCanvas3D::LayersEditing::is_edited_object(int object_id) const
+{
+    return object_id == last_object_id || std::find(m_plate_object_ids.begin(), m_plate_object_ids.end(), object_id) != m_plate_object_ids.end();
+}
+
+// The profile cut, or extended, to an object of the given height: a profile must end at the object's top.
+static std::vector<double> fit_layer_height_profile(const std::vector<double>& profile, double height)
+{
+    std::vector<double> fitted;
+    for (size_t i = 0; i + 1 < profile.size(); i += 2) {
+        const double z = profile[i];
+        const double h = profile[i + 1];
+        if (z < height - EPSILON) {
+            fitted.insert(fitted.end(), {z, h});
+            continue;
+        }
+        // The layer height at the top, interpolated between the entries around it.
+        double top_h = h;
+        if (i >= 2 && z - profile[i - 2] > EPSILON)
+            top_h = profile[i - 1] + (h - profile[i - 1]) * (height - profile[i - 2]) / (z - profile[i - 2]);
+        if (fitted.empty())
+            fitted.insert(fitted.end(), {0., h});
+        fitted.insert(fitted.end(), {height, top_h});
+        return fitted;
+    }
+    if (!fitted.empty()) {
+        const double h = fitted.back();
+        fitted.insert(fitted.end(), {height, h});
+    }
+    return fitted;
+}
+
+void GLCanvas3D::LayersEditing::apply_to_plate_objects()
+{
+    if (m_model == nullptr || m_model_object == nullptr || m_config == nullptr)
+        return;
+    const std::vector<double>& profile = m_model_object->layer_height_profile.get();
+    for (int object_id : m_plate_object_ids) {
+        if (object_id == last_object_id || object_id < 0 || object_id >= (int)m_model->objects.size())
+            continue;
+        ModelObject* object = m_model->objects[object_id];
+        if (profile.empty())
+            object->layer_height_profile.clear();
+        else {
+            const SlicingParameters params = PrintObject::slicing_parameters(*m_config, *object, float(object->max_z()), m_shrinkage_compensation);
+            object->layer_height_profile.set(fit_layer_height_profile(profile, params.object_print_z_uncompensated_max - params.object_print_z_min));
+        }
+        wxGetApp().obj_list()->update_info_items(object_id);
     }
 }
 
@@ -759,7 +812,7 @@ void GLCanvas3D::LayersEditing::render_volumes(const GLCanvas3D& canvas, const G
     glsafe(::glTexSubImage2D(GL_TEXTURE_2D, 1, 0, 0, half_w, half_h, GL_RGBA, GL_UNSIGNED_BYTE, m_layers_texture.data.data() + m_layers_texture.width * m_layers_texture.height * 4));
     for (GLVolume* glvolume : volumes.volumes) {
         // Render the object using the layer editing shader and texture.
-        if (!glvolume->is_active || glvolume->composite_id.object_id != this->last_object_id || glvolume->is_modifier)
+        if (!glvolume->is_active || !is_edited_object(glvolume->composite_id.object_id) || glvolume->is_modifier)
             continue;
 
         shader->set_uniform("volume_world_matrix", glvolume->world_matrix());
@@ -789,6 +842,7 @@ void GLCanvas3D::LayersEditing::reset_layer_height_profile(GLCanvas3D & canvas)
     const_cast<ModelObject*>(m_model_object)->layer_height_profile.clear();
     m_layer_height_profile.clear();
     m_layers_texture.valid = false;
+    apply_to_plate_objects();
     canvas.post_event(SimpleEvent(EVT_GLCANVAS_SCHEDULE_BACKGROUND_PROCESS));
     wxGetApp().obj_list()->update_info_items(last_object_id);
 }
@@ -799,6 +853,7 @@ void GLCanvas3D::LayersEditing::adaptive_layer_height_profile(GLCanvas3D & canva
     m_layer_height_profile = layer_height_profile_adaptive(*m_slicing_parameters, *m_model_object, quality_factor);
     const_cast<ModelObject*>(m_model_object)->layer_height_profile.set(m_layer_height_profile);
     m_layers_texture.valid = false;
+    apply_to_plate_objects();
     canvas.post_event(SimpleEvent(EVT_GLCANVAS_SCHEDULE_BACKGROUND_PROCESS));
     wxGetApp().obj_list()->update_info_items(last_object_id);
 }
@@ -809,6 +864,7 @@ void GLCanvas3D::LayersEditing::smooth_layer_height_profile(GLCanvas3D & canvas,
     m_layer_height_profile = smooth_height_profile(m_layer_height_profile, *m_slicing_parameters, smoothing_params);
     const_cast<ModelObject*>(m_model_object)->layer_height_profile.set(m_layer_height_profile);
     m_layers_texture.valid = false;
+    apply_to_plate_objects();
     canvas.post_event(SimpleEvent(EVT_GLCANVAS_SCHEDULE_BACKGROUND_PROCESS));
     wxGetApp().obj_list()->update_info_items(last_object_id);
 }
@@ -847,6 +903,7 @@ void GLCanvas3D::LayersEditing::accept_changes(GLCanvas3D & canvas)
     if (last_object_id >= 0) {
         wxGetApp().plater()->take_snapshot("Variable layer height - Manual edit");
         const_cast<ModelObject*>(m_model_object)->layer_height_profile.set(m_layer_height_profile);
+        apply_to_plate_objects();
         canvas.post_event(SimpleEvent(EVT_GLCANVAS_SCHEDULE_BACKGROUND_PROCESS));
         wxGetApp().obj_list()->update_info_items(last_object_id);
     }
@@ -2732,6 +2789,9 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
 
 
     std::string tooltip;
+    if (m_plate_name_drag_target >= 0 && m_plate_name_drag_target != m_plate_name_drag_source)
+        // TRN %1% and %2% are plate numbers: the plate dragged by its name and the position it is dropped on.
+        tooltip = format(_u8L("Move plate %1% to position %2%"), m_plate_name_drag_source + 1, m_plate_name_drag_target + 1);
 
 	// Negative coordinate means out of the window, likely because the window was deactivated.
 	// In that case the tooltip should be hidden.
@@ -2771,6 +2831,8 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
 
     // IMEX ghost hover overlay: layered on top of the normal tooltip pass.
     _render_imex_ghost_tooltip();
+
+    _render_plate_drag_preview();
 
     wxGetApp().plater()->get_mouse3d_controller().render_settings_dialog(*this);
 
@@ -4607,7 +4669,8 @@ void GLCanvas3D::on_mouse_wheel(wxMouseEvent& evt)
 
     // Performs layers editing updates, if enabled
     if (is_layers_editing_enabled()) {
-        int object_idx_selected = m_selection.get_object_idx();
+        // the selected object, or the plate's tallest one when the whole plate is edited
+        int object_idx_selected = m_layers_editing.last_object_id;
         if (object_idx_selected != -1) {
             // A volume is selected. Test, whether hovering over a layer thickness bar.
             if (m_layers_editing.bar_rect_contains(*this, (float)evt.GetX(), (float)evt.GetY())) {
@@ -4964,7 +5027,7 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
 #endif /* SLIC3R_DEBUG_MOUSE_EVENTS */
     }
     const int selected_object_idx      = m_selection.get_object_idx();
-    const int layer_editing_object_idx = is_layers_editing_enabled() ? selected_object_idx : -1;
+    const int layer_editing_object_idx = is_layers_editing_enabled() ? m_layers_editing.last_object_id : -1;
     const bool mouse_in_layer_editing  = layer_editing_object_idx != -1 && m_layers_editing.bar_rect_contains(*this, pos(0), pos(1));
 
     if (!mouse_in_layer_editing && m_main_toolbar.on_mouse(evt, *this)) {
@@ -5174,6 +5237,18 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
                 return;
         }
 
+        // Pressing a plate's name may start dragging the plate to another position.
+        m_plate_name_drag_source = -1;
+        m_plate_name_drag_target = -1;
+        if (evt.LeftDown() && m_canvas_type == CanvasView3D && m_picking_enabled && !m_hover_plate_idxs.empty() && m_hover_volume_idxs.empty() &&
+            wxGetApp().plater()->get_partplate_list().get_plate_count() > 1) {
+            const int hover_id = m_hover_plate_idxs.front();
+            if (hover_id % PartPlate::GRABBER_COUNT == PartPlate::PLATE_NAME_HOVER_ID) {
+                m_plate_name_drag_source    = hover_id / PartPlate::GRABBER_COUNT;
+                m_plate_name_drag_start_bed = _mouse_to_bed_3d(pos);
+            }
+        }
+
         // If user pressed left or right button we first check whether this happened on a volume or not.
         m_layers_editing.state = LayersEditing::Unknown;
         if (mouse_in_layer_editing) {
@@ -5289,6 +5364,28 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
                     }
                 }
             }
+        }
+    }
+    else if (evt.Dragging() && evt.LeftIsDown() && m_plate_name_drag_source >= 0) {
+        // A short twitch is still a click, which edits the plate name.
+        const int threshold = 5;
+        if (m_mouse.dragging || (pos - m_mouse.drag.start_position_2D).cwiseAbs().maxCoeff() > threshold) {
+            m_mouse.dragging = true;
+            if (!has_mouse_capture())
+                m_canvas->CaptureMouse();
+            const Vec3d     bed_pos = _mouse_to_bed_3d(pos);
+            PartPlateList&  plates  = wxGetApp().plater()->get_partplate_list();
+            m_plate_name_drag_target = -1;
+            for (int i = 0; i < plates.get_plate_count(); ++i) {
+                const BoundingBoxf3& box = plates.get_plate(i)->get_bounding_box();
+                if (bed_pos.x() >= box.min.x() && bed_pos.x() <= box.max.x() && bed_pos.y() >= box.min.y() && bed_pos.y() <= box.max.y()) {
+                    m_plate_name_drag_target = i;
+                    break;
+                }
+            }
+            m_canvas->SetCursor(wxCursor(m_plate_name_drag_target >= 0 ? wxCURSOR_HAND : wxCURSOR_NO_ENTRY));
+            m_mouse.position = pos.cast<double>();
+            m_dirty = true;
         }
     }
     else if (evt.Dragging() && evt.LeftIsDown() && m_mouse.drag.move_volume_idx != -1 && m_layers_editing.state == LayersEditing::Unknown) {
@@ -5493,7 +5590,17 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
             m_rotation_center(0) = m_rotation_center(1) = m_rotation_center(2) = 0.f;
         }
 
-        if (m_layers_editing.state != LayersEditing::Unknown) {
+        if (evt.LeftUp() && m_plate_name_drag_source >= 0 && m_mouse.dragging) {
+            const int source = m_plate_name_drag_source;
+            const int target = m_plate_name_drag_target;
+            m_plate_name_drag_source = -1;
+            m_plate_name_drag_target = -1;
+            m_canvas->SetCursor(wxCursor(wxCURSOR_ARROW));
+            if (target >= 0 && target != source)
+                // after this event: the move rebuilds the plates this canvas is still handling
+                wxGetApp().CallAfter([source, target]() { wxGetApp().plater()->move_plate(source, target); });
+        }
+        else if (m_layers_editing.state != LayersEditing::Unknown) {
             m_layers_editing.state = LayersEditing::Unknown;
             _stop_timer();
             m_layers_editing.accept_changes(*this);
@@ -5529,7 +5636,9 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
         //BBS Select plate in this 3D canvas.
         // The left up may come from an ImGui window (e.g. a drag started on the gizmo floating window and released over the bed),
         // in which case it must not be treated as a click on the plate, otherwise the gizmo would be closed (see deselect_all below).
-        else if (evt.LeftUp() && !m_mouse.ignore_left_up && !m_mouse.dragging && m_picking_enabled && !m_hover_plate_idxs.empty() && (m_canvas_type == CanvasView3D) && !is_layers_editing_enabled())
+        // While the layer height is edited, picking another plate moves the editor to that plate's objects.
+        else if (evt.LeftUp() && !m_mouse.ignore_left_up && !m_mouse.dragging && m_picking_enabled && !m_hover_plate_idxs.empty() && (m_canvas_type == CanvasView3D) &&
+                 !mouse_in_layer_editing)
         {
                 int hover_idx = m_hover_plate_idxs.front();
                 wxGetApp().plater()->select_plate_by_hover_id(hover_idx);
@@ -5537,6 +5646,9 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
                 //deselect all the objects
                 if (m_gizmos.get_current_type() != GLGizmosManager::MeshBoolean && m_hover_volume_idxs.empty())
                     deselect_all();
+                // Let the plater check the editor still has objects to work on, also when nothing was selected.
+                if (is_layers_editing_enabled())
+                    post_event(SimpleEvent(EVT_GLCANVAS_OBJECT_SELECT));
         }
         else if (evt.RightUp() && !is_layers_editing_enabled()) {
             // forces a frame render to ensure that m_hover_volume_idxs is updated even when the user right clicks while
@@ -6419,6 +6531,11 @@ void GLCanvas3D::mouse_up_cleanup()
     // cached preview to restore/recompute that mesh.
     if (PartPlate *plate = wxGetApp().plater()->get_partplate_list().get_curr_plate())
         plate->invalidate_exclusion_volume_preview();
+
+    if (m_plate_name_drag_source >= 0 && m_mouse.dragging)
+        m_canvas->SetCursor(wxCursor(wxCURSOR_ARROW));
+    m_plate_name_drag_source = -1;
+    m_plate_name_drag_target = -1;
 
     m_moving = false;
     m_camera_movement = false;
@@ -8408,6 +8525,55 @@ void GLCanvas3D::_render_imex_ghosts(bool xray_pass)
     }
 }
 
+void GLCanvas3D::_render_plate_drag_preview()
+{
+    if (m_plate_name_drag_source < 0 || !m_mouse.dragging || m_canvas_type != CanvasView3D)
+        return;
+    PartPlateList& plates = wxGetApp().plater()->get_partplate_list();
+    PartPlate*     source = plates.get_plate(m_plate_name_drag_source);
+    if (source == nullptr)
+        return;
+
+    const Camera& camera = wxGetApp().plater()->get_camera();
+    // The plate's outline on the bed, moved by `offset`, in screen coordinates.
+    auto outline = [&camera](const BoundingBoxf3& box, const Vec3d& offset) {
+        std::vector<ImVec2> corners;
+        for (const Vec3d& corner : {Vec3d(box.min.x(), box.min.y(), 0.), Vec3d(box.max.x(), box.min.y(), 0.),
+                                    Vec3d(box.max.x(), box.max.y(), 0.), Vec3d(box.min.x(), box.max.y(), 0.)}) {
+            const Point p = CameraUtils::project(camera, corner + offset);
+            corners.emplace_back(float(p.x()), float(p.y()));
+        }
+        return corners;
+    };
+
+    ImDrawList*  draw_list = ImGui::GetBackgroundDrawList();
+    const ImU32  accent    = ImGui::GetColorU32(ImGuiWrapper::COL_ORCA);
+    const ImU32  fill      = (accent & ~IM_COL32_A_MASK) | IM_COL32(0, 0, 0, 60);
+    const float  thickness = 3.f * get_scale();
+
+    // The position the plate would take.
+    if (m_plate_name_drag_target >= 0 && m_plate_name_drag_target != m_plate_name_drag_source)
+        if (PartPlate* target = plates.get_plate(m_plate_name_drag_target)) {
+            std::vector<ImVec2> target_outline = outline(target->get_bounding_box(), Vec3d::Zero());
+            draw_list->AddPolyline(target_outline.data(), int(target_outline.size()), accent, ImDrawFlags_Closed, thickness);
+        }
+
+    // The plate itself, following the cursor over the bed.
+    Vec3d offset = _mouse_to_bed_3d(Point(m_mouse.position.x(), m_mouse.position.y())) - m_plate_name_drag_start_bed;
+    offset.z()   = 0.;
+    std::vector<ImVec2> moving = outline(source->get_bounding_box(), offset);
+    draw_list->AddConvexPolyFilled(moving.data(), int(moving.size()), fill);
+    draw_list->AddPolyline(moving.data(), int(moving.size()), accent, ImDrawFlags_Closed, thickness);
+
+    // TRN %1% is a plate number.
+    std::string label = format(_u8L("Plate %1%"), m_plate_name_drag_source + 1);
+    if (!source->get_plate_name().empty())
+        label += " - " + source->get_plate_name();
+    const ImVec2 text_pos(float(m_mouse.position.x()) + 16.f * get_scale(), float(m_mouse.position.y()) - 24.f * get_scale());
+    draw_list->AddText(text_pos, accent, label.c_str());
+    m_dirty = true;
+}
+
 void GLCanvas3D::_render_imex_ghost_tooltip()
 {
     if (m_hover_ghost_head < 0)
@@ -9711,7 +9877,29 @@ void GLCanvas3D::_render_objects(GLVolumeCollection::ERenderType type, bool with
 
     if (m_picking_enabled)
         // Update the layer editing selection to the first object selected, update the current object maximum Z.
-        m_layers_editing.select_object(*m_model, this->is_layers_editing_enabled() ? m_selection.get_object_idx() : -1);
+    {
+        // With nothing selected, the editor works on the whole current plate, through its tallest object.
+        int              object_id = -1;
+        std::vector<int> plate_object_ids;
+        if (this->is_layers_editing_enabled()) {
+            object_id = m_selection.get_object_idx();
+            if (m_selection.is_empty()) {
+                double max_z = SINKING_Z_THRESHOLD;
+                if (PartPlate* plate = wxGetApp().plater()->get_partplate_list().get_curr_plate())
+                    for (ModelObject* object : plate->get_objects_on_this_plate()) {
+                        auto it = std::find(m_model->objects.begin(), m_model->objects.end(), object);
+                        if (it == m_model->objects.end() || object->max_z() <= SINKING_Z_THRESHOLD)
+                            continue;
+                        plate_object_ids.push_back(int(it - m_model->objects.begin()));
+                        if (object->max_z() > max_z) {
+                            max_z     = object->max_z();
+                            object_id = plate_object_ids.back();
+                        }
+                    }
+            }
+        }
+        m_layers_editing.select_object(*m_model, object_id, std::move(plate_object_ids));
+    }
 
     if (const BuildVolume &build_volume = m_bed.build_volume(); build_volume.valid()) {
         switch (build_volume.type()) {
@@ -9831,11 +10019,10 @@ void GLCanvas3D::_render_objects(GLVolumeCollection::ERenderType type, bool with
             if (dynamic_cast<GLGizmoPainterBase*>(gm.get_current()) == nullptr)
             {
                 if (m_picking_enabled && m_layers_editing.is_enabled() && (m_layers_editing.last_object_id != -1) && (m_layers_editing.object_max_z() > 0.0f)) {
-                    int object_id = m_layers_editing.last_object_id;
                 const Camera& camera = wxGetApp().plater()->get_camera();
-                m_volumes.render(type, false, camera.get_view_matrix(), camera.get_projection_matrix(), cvn_size, [object_id](const GLVolume& volume) {
+                m_volumes.render(type, false, camera.get_view_matrix(), camera.get_projection_matrix(), cvn_size, [this](const GLVolume& volume) {
                     // Which volume to paint without the layer height profile shader?
-                    return volume.is_active && (volume.is_modifier || volume.composite_id.object_id != object_id);
+                    return volume.is_active && (volume.is_modifier || !m_layers_editing.is_edited_object(volume.composite_id.object_id));
                     });
                     m_layers_editing.render_volumes(*this, m_volumes);
                 }

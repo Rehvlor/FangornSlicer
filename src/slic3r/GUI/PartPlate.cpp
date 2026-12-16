@@ -88,6 +88,7 @@
 
 #include "I18N.hpp"
 #include "GUI_App.hpp"
+#include "ParamsPanel.hpp"
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "BackgroundSlicingProcess.hpp"
@@ -7006,6 +7007,13 @@ int PartPlateList::select_plate(int index)
 
 	m_current_plate = index;
 	m_plate_list[m_current_plate]->set_selected();
+
+	// The Plate mode of the process settings follows the selected plate.
+	if (previous_index != index && m_intialized)
+		wxGetApp().CallAfter([]() {
+			if (ParamsPanel* panel = wxGetApp().params_panel())
+				panel->on_current_plate_changed();
+		});
 
 	//BBS
 	if(m_model)

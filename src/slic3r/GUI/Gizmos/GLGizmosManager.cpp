@@ -635,11 +635,12 @@ bool GLGizmosManager::is_allow_select_all() {
     return false;
 }
 
-// Ctrl+click and Alt+click grow the selection only where that serves the gizmo: the Move gizmo aligns and distributes
-// several objects or parts, while Scale uses Ctrl for single sided scaling.
+// Ctrl+click and Alt+click grow the selection only where that serves the gizmo: Move, Rotate and Scale act on
+// several objects or parts at once. Scale reads Ctrl for single sided scaling only when a grabber is dragged,
+// which a click on an object does not do.
 bool GLGizmosManager::is_allow_multi_select_parts_or_objects() const
 {
-    return m_current == Undefined || m_current == EType::Move;
+    return m_current == Undefined || m_current == EType::Move || m_current == EType::Rotate || m_current == EType::Scale;
 }
 
 std::optional<ClippingPlane> GLGizmosManager::get_clipping_plane() const

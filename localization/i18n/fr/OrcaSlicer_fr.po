@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:21+0800\n"
+"POT-Creation-Date: 2026-11-17 13:42+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: Guislain Cyril, Thomas Lété\n"
@@ -1072,10 +1072,8 @@ msgstr "Après la coupe"
 msgid "Cut to parts"
 msgstr "Couper en plusieurs pièces"
 
-# AI Translated
-#. TRN: Part assignments are the upper/lower cut groups changed by right-clicking parts.
-msgid "Reset the cutting plane, remove connectors, and clear part assignments."
-msgstr "Réinitialiser le plan de coupe, retirer les connecteurs et effacer les affectations des pièces."
+msgid "Reset cutting plane and remove connectors"
+msgstr "Réinitialiser le plan de coupe et retirer les connecteurs"
 
 msgid "Reset Cut"
 msgstr "Réinitialiser la découpe"
@@ -3270,8 +3268,9 @@ msgstr "Cloner"
 msgid "Simplify Model"
 msgstr "Simplifier le Modèle"
 
-msgid "Subdivision mesh (Lost color)"
-msgstr "Maillage par subdivision (Couleur perdue)"
+# AI Translated
+msgid "Subdivision mesh"
+msgstr "Subdivision du maillage"
 
 msgid "Center"
 msgstr "Centrer"
@@ -3489,11 +3488,11 @@ msgstr "La suppression de la dernière partie pleine n'est pas autorisée."
 msgid "Delete part"
 msgstr "Supprimer la pièce"
 
-msgid "The target object contains only one part and can not be split."
-msgstr "L'objet cible ne contient qu'une seule pièce et ne peut pas être divisé."
-
 msgid "Split to parts"
 msgstr "Scinder en pièces"
+
+msgid "The target object contains only one part and can not be split."
+msgstr "L'objet cible ne contient qu'une seule pièce et ne peut pas être divisé."
 
 msgid "Assembly"
 msgstr "Assemblé"
@@ -5651,10 +5650,6 @@ msgstr "Réglez « Ordre des changements d'outil » sur « Cyclique » pour util
 # AI Translated
 msgid "Enable the prime tower and either disable purging in the prime tower or disable single extruder multimaterial mode."
 msgstr "Activez la tour d’amorçage et désactivez soit « Purge dans la tour d’amorçage », soit le mode « Multi-matériaux pour extrudeur unique »."
-
-# AI Translated
-msgid "The Type 1 prime tower takes the prime volume from each filament, on its Multimaterial page."
-msgstr "La tour d’amorçage de type 1 prend le volume d’amorçage de chaque filament, sur sa page Multi-matériaux."
 
 # AI Translated
 msgid "Enable the prime tower to use this setting."
@@ -8878,6 +8873,10 @@ msgstr "Nouveau plug-in réseau disponible."
 msgid "Details"
 msgstr "Détails"
 
+# AI Translated
+msgid "Updates are available for your OrcaCloud plugins."
+msgstr "Des mises à jour sont disponibles pour vos plugins OrcaCloud."
+
 msgid "New printer config available."
 msgstr "Nouvelle configuration de l’imprimante disponible."
 
@@ -9029,29 +9028,6 @@ msgstr ""
 
 msgid "Error loading shaders"
 msgstr "Erreur lors du chargement des shaders"
-
-# AI Translated
-#. TRN The OpenGL context could not be made current, so nothing can be drawn in the 3D view.
-msgid "OpenGL could not be activated for the 3D view, so it cannot be shown."
-msgstr "OpenGL n’a pas pu être activé pour la vue 3D, elle ne peut donc pas être affichée."
-
-# AI Translated
-#. TRN %1% is the name of a graphics card or display adapter as Windows reports it, such as "Microsoft Basic Display Adapter".
-#, boost-format
-msgid "The window is on a display driven by \"%1%\"."
-msgstr "La fenêtre se trouve sur un écran piloté par « %1% »."
-
-# AI Translated
-msgid "Make sure the display adapter driving this window's display is enabled and its driver is installed and up to date."
-msgstr "Assurez-vous que l’adaptateur graphique qui pilote l’écran de cette fenêtre est activé et que son pilote est installé et à jour."
-
-# AI Translated
-msgid "If the computer has more than one graphics card, connecting the monitor to another one may help."
-msgstr "Si l’ordinateur possède plusieurs cartes graphiques, brancher l’écran sur une autre peut aider."
-
-# AI Translated
-msgid "If the problem remains, close any overlay or screen capture software and try again."
-msgstr "Si le problème persiste, fermez tout logiciel de superposition ou de capture d’écran et réessayez."
 
 msgctxt "Layers"
 msgid "Top"
@@ -9383,8 +9359,8 @@ msgid "Span"
 msgstr "Span"
 
 # AI Translated
-msgid "Drives every sliced path. Always tool 1 — use Tool 1 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
-msgstr "Pilote tous les parcours découpés. Toujours l'outil 1 — utilisez « Position de l'outil 1 » ci-dessus pour choisir le coin du plateau qu'il occupe. Il ne peut pas être modifié depuis la grille."
+msgid "Drives every sliced path. Always tool 0 — use Tool 0 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
+msgstr "Pilote tous les parcours découpés. Toujours l'outil 0 — utilisez « Position de l'outil 0 » ci-dessus pour choisir le coin du plateau qu'il occupe. Il ne peut pas être modifié depuis la grille."
 
 # AI Translated
 msgid "Follows the Primary at the firmware level, printing the same paths offset into its own zone."
@@ -9696,10 +9672,6 @@ msgstr "Les informations de type et de couleur du filament ont été synchronis�
 msgid "Do you want to save changes to \"%1%\"?"
 msgstr "Voulez-vous enregistrer les modifications apportées à \"%1%\" ?"
 
-# AI Translated
-msgid "UV Editor"
-msgstr "Éditeur UV"
-
 #, c-format, boost-format
 msgid "Successfully unmounted. The device %s (%s) can now be safely removed from the computer."
 msgstr "Démonté avec succès. Le périphérique %s(%s) peut maintenant être retiré en toute sécurité de l'ordinateur."
@@ -9735,6 +9707,17 @@ msgstr "Réduire la barre latérale"
 #, c-format, boost-format
 msgid "Loading file: %s"
 msgstr "Chargement du fichier : %s"
+
+# AI Translated
+msgid "Some imported objects contain modifiers or parts with individual settings. They are shown as assemblies so that these settings remain visible."
+msgstr "Certains objets importés contiennent des modificateurs ou des pièces avec des réglages individuels. Ils sont affichés comme assemblages afin que ces réglages restent visibles."
+
+# AI Translated
+msgid "Geometry import"
+msgstr "Importation de géométrie"
+
+msgid "The file does not contain any geometry data."
+msgstr "Le fichier ne contient pas de données géométriques."
 
 msgid "Load 3MF"
 msgstr "Charger 3MF"
@@ -9871,9 +9854,6 @@ msgstr "Voulez-vous synchroniser les informations de l'imprimante et changer aut
 # AI Translated
 msgid "This project contains a model made in the Design tab and no other geometry. Enable \"CAD feature (experimental)\" in Preferences and restart to see and edit it; it is kept when the project is saved."
 msgstr "Ce projet contient un modèle créé dans l’onglet Conception et aucune autre géométrie. Activez « Fonctionnalité CAO (expérimentale) » dans les Préférences et redémarrez pour le voir et le modifier ; il est conservé lors de l’enregistrement du projet."
-
-msgid "The file does not contain any geometry data."
-msgstr "Le fichier ne contient pas de données géométriques."
 
 msgid "Your object appears to be too large, do you want to scale it down to fit the print bed automatically?"
 msgstr "Votre objet semble trop grand. Voulez-vous le réduire pour l'adapter automatiquement au plateau d'impression ?"
@@ -10069,6 +10049,10 @@ msgid ""
 msgstr ""
 "Les points d'attention suivants ont été détectés pour le mode parallèle IDEX/IQEX :\n"
 "\n"
+
+# AI Translated
+msgid "UV Editor"
+msgstr "Éditeur UV"
 
 msgid "Network plug-in switched successfully."
 msgstr "Plug-in réseau changé avec succès."
@@ -10746,11 +10730,49 @@ msgstr "Effectuer le rendu sur le GPU dédié"
 msgid "On a computer with two GPUs, run OrcaSlicer on the discrete GPU instead of the one that drives the display. Some Wayland systems cannot show frames rendered on the other GPU, or fail to open the window at all. Turn this off if the 3D view stays empty; if OrcaSlicer no longer starts, start it once with DRI_PRIME=0 in the environment to get back here."
 msgstr "Sur un ordinateur doté de deux GPU, exécute OrcaSlicer sur le GPU dédié plutôt que sur celui qui gère l’affichage. Certains systèmes Wayland ne peuvent pas afficher les images rendues sur l’autre GPU, voire ne parviennent pas du tout à ouvrir la fenêtre. Désactivez cette option si la vue 3D reste vide ; si OrcaSlicer ne démarre plus, lancez-le une fois avec DRI_PRIME=0 dans l’environnement pour revenir ici."
 
-msgid "Downloads folder"
-msgstr "Dossier de téléchargements"
+msgid "Features"
+msgstr "Fonctionnalités"
 
-msgid "Target folder for downloaded items"
-msgstr "Dossier cible pour les éléments téléchargés"
+msgid "Multi device management"
+msgstr "Gestion multi appareils"
+
+msgid "With this option enabled, you can send a task to multiple devices at the same time and manage multiple devices."
+msgstr "Si cette option est activée, vous pouvez envoyer une tâche à plusieurs appareils en même temps et gérer plusieurs appareils."
+
+# AI Translated
+msgid "CAD feature (experimental)"
+msgstr "Fonctionnalité CAO (expérimentale)"
+
+msgid "With this option enabled, the Design tab is shown, where models can be built and edited parametrically. This feature is experimental and still under development."
+msgstr "Avec cette option activée, l'onglet Conception s'affiche et permet de construire et modifier des modèles de façon paramétrique. Cette fonctionnalité est expérimentale et encore en cours de développement."
+
+msgid "Pop up to select filament grouping mode"
+msgstr "Fenêtre contextuelle pour sélectionner le mode de regroupement des filaments"
+
+msgid "Clear my choice on..."
+msgstr "Effacer mon choix sur…"
+
+msgid "Unsaved projects"
+msgstr "Projets non sauvegardés"
+
+msgid "Clear my choice on the unsaved projects."
+msgstr "Efface mon choix sur les projets non enregistrés."
+
+msgid "Unsaved presets"
+msgstr "Préréglages non sauvegardés"
+
+msgid "Clear my choice on the unsaved presets."
+msgstr "Efface mon choix sur les préréglages non enregistrés."
+
+msgid "Synchronizing printer preset"
+msgstr "Synchronisation du préréglage d'imprimante"
+
+msgid "Clear my choice for synchronizing printer preset after loading the file."
+msgstr "Effacer mon choix pour la synchronisation du préréglage d'imprimante après le chargement du fichier."
+
+# AI Translated
+msgid "Files"
+msgstr "Fichiers"
 
 msgid "Load All"
 msgstr "Tout charger"
@@ -10776,6 +10798,12 @@ msgstr "Sauvegarde automatique"
 msgid "Backup your project periodically to help with restoring from an occasional crash."
 msgstr "Sauvegardez votre projet périodiquement pour faciliter la restauration après un plantage occasionnel."
 
+msgid "Store full source file paths in projects"
+msgstr "Stocker les chemins complets des fichiers source dans les projets"
+
+msgid "If enabled, saved projects store the absolute path to imported source files (STEP/STL/...), so \"Reload from disk\" still works when the source file is kept in a different folder than the project. If disabled, only the filename is stored, which keeps projects portable and avoids embedding absolute paths."
+msgstr "Si activé, les projets enregistrés stockent le chemin absolu des fichiers source importés (STEP/STL/…), afin que « Recharger à partir du disque » fonctionne toujours lorsque le fichier source est conservé dans un dossier différent du projet. Si désactivé, seul le nom du fichier est stocké, ce qui garde les projets portables et évite d’intégrer des chemins absolus."
+
 msgid "Maximum recent files"
 msgstr "Nombre maximum de fichiers récents"
 
@@ -10785,17 +10813,61 @@ msgstr "Nombre maximum de fichiers récents"
 msgid "Add STL/STEP files to recent files list"
 msgstr "Ajouter les fichiers STL/STEP à la liste des fichiers récents"
 
+# AI Translated
+msgid "Folder paths"
+msgstr "Chemins des dossiers"
+
+msgid "Downloads folder"
+msgstr "Dossier de téléchargements"
+
+msgid "Target folder for downloaded items"
+msgstr "Dossier cible pour les éléments téléchargés"
+
+# AI Translated
+msgid "File import"
+msgstr "Importation de fichiers"
+
+# AI Translated
+msgid "Ask how to handle unsupported characters in imported names"
+msgstr "Demander comment traiter les caractères non pris en charge dans les noms importés"
+
+# AI Translated
+msgid "Show the removal or replacement choices when original names contain unsupported characters."
+msgstr "Afficher les choix de suppression ou de remplacement lorsque les noms d’origine contiennent des caractères non pris en charge."
+
+# AI Translated
+msgid "3MF import"
+msgstr "Importation 3MF"
+
+# AI Translated
+msgid "Show options when importing"
+msgstr "Afficher les options lors de l'importation"
+
+# AI Translated
+msgid "Show original-name and sorting options when importing a 3MF without project settings into the current project."
+msgstr "Afficher les options de noms d’origine et de tri lors de l’importation d’un 3MF sans réglages de projet dans le projet actuel."
+
+# AI Translated
+msgid "Keep original names"
+msgstr "Conserver les noms d’origine"
+
+# AI Translated
+msgid "Use the body names stored in the imported file when it contains them."
+msgstr "Utiliser les noms de corps enregistrés dans le fichier importé, s’il en contient."
+
 msgid "Don't warn when loading 3MF with modified G-code"
 msgstr "Pas d'avertissement lors du chargement de 3MF avec des G-codes modifiés"
 
-msgid "Show options when importing STEP file"
-msgstr "Afficher les options lors de l'importation d'un fichier STEP"
+# AI Translated
+msgid "STEP import"
+msgstr "Importation STEP"
 
 msgid "If enabled, a parameter settings dialog will appear during STEP file import."
 msgstr "Si activé, une boîte de dialogue de paramètres apparaîtra lors de l'importation d'un fichier STEP."
 
-msgid "STEP importing: linear deflection"
-msgstr "Import STEP : déviation linéaire"
+# AI Translated
+msgid "Linear deflection"
+msgstr "Déflexion linéaire"
 
 msgid ""
 "Linear deflection used when meshing imported STEP files.\n"
@@ -10808,8 +10880,9 @@ msgstr ""
 "Utilisée par défaut dans la fenêtre d’import, ou directement lorsque la fenêtre d’import est désactivée.\n"
 "Par défaut : 0,003 mm."
 
-msgid "STEP importing: angle deflection"
-msgstr "Import STEP : déviation angulaire"
+# AI Translated
+msgid "Angle deflection"
+msgstr "Déflexion angulaire"
 
 msgid ""
 "Angle deflection used when meshing imported STEP files.\n"
@@ -10822,17 +10895,31 @@ msgstr ""
 "Utilisée par défaut dans la fenêtre d’import, ou directement lorsque la fenêtre d’import est désactivée.\n"
 "Par défaut : 0,5."
 
-msgid "STEP importing: Split into multiple objects"
-msgstr "Import STEP : diviser en plusieurs objets"
+# AI Translated
+msgid "Split into multiple objects"
+msgstr "Diviser en plusieurs objets"
 
+# AI Translated
 msgid ""
 "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
 "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
-"Default: disabled."
+"Default: enabled."
 msgstr ""
 "Si activé, les formes compound et compsolid des fichiers STEP importés sont divisées en plusieurs objets.\n"
 "Utilisé par défaut dans la fenêtre d’import, ou directement lorsque la fenêtre d’import est désactivée.\n"
-"Par défaut : désactivé."
+"Par défaut : activé."
+
+# AI Translated
+msgid "AMF import"
+msgstr "Importation AMF"
+
+# AI Translated
+msgid "Show body grouping, original-name and sorting options when importing geometry into the current project."
+msgstr "Afficher les options de regroupement des corps, de noms d’origine et de tri lors de l’importation de géométrie dans le projet actuel."
+
+# AI Translated
+msgid "DRC export"
+msgstr "Exportation DRC"
 
 msgid "Quality level for Draco export"
 msgstr "Niveau de qualité pour l'exportation Draco"
@@ -10849,11 +10936,122 @@ msgstr ""
 "0 = compression sans perte (la géométrie est préservée en pleine précision). Les valeurs avec perte valides vont de 8 à 30.\n"
 "Des valeurs plus basses produisent des fichiers plus petits mais perdent plus de détails géométriques ; des valeurs plus élevées préservent plus de détails au prix de fichiers plus volumineux."
 
-msgid "Store full source file paths in projects"
-msgstr "Stocker les chemins complets des fichiers source dans les projets"
+msgid "Associate files to OrcaSlicer"
+msgstr "Associer des fichiers à Orca Slicer"
 
-msgid "If enabled, saved projects store the absolute path to imported source files (STEP/STL/...), so \"Reload from disk\" still works when the source file is kept in a different folder than the project. If disabled, only the filename is stored, which keeps projects portable and avoids embedding absolute paths."
-msgstr "Si activé, les projets enregistrés stockent le chemin absolu des fichiers source importés (STEP/STL/…), afin que « Recharger à partir du disque » fonctionne toujours lorsque le fichier source est conservé dans un dossier différent du projet. Si désactivé, seul le nom du fichier est stocké, ce qui garde les projets portables et évite d’intégrer des chemins absolus."
+msgid "File associations for the Microsoft Store version are managed by Windows Settings."
+msgstr "Les associations de fichiers de la version Microsoft Store sont gérées par les paramètres Windows."
+
+msgid "Open Windows Default Apps Settings"
+msgstr "Ouvrir les paramètres des applications par défaut de Windows"
+
+msgid "Associate 3MF files to OrcaSlicer"
+msgstr "Associer les fichiers 3MF à OrcaSlicer"
+
+msgid "If enabled, this sets OrcaSlicer as the default application to open 3MF files."
+msgstr "Si activé, définit OrcaSlicer comme application par défaut pour ouvrir les fichiers 3MF."
+
+msgid "Associate DRC files to OrcaSlicer"
+msgstr "Associer les fichiers DRC à OrcaSlicer"
+
+msgid "If enabled, sets OrcaSlicer as default application to open DRC files."
+msgstr "Si activé, définit OrcaSlicer comme application par défaut pour ouvrir les fichiers DRC."
+
+msgid "Associate STL files to OrcaSlicer"
+msgstr "Associer les fichiers STL à OrcaSlicer"
+
+msgid "If enabled, this sets OrcaSlicer as the default application to open STL files."
+msgstr "Si activé, définit OrcaSlicer comme application par défaut pour ouvrir les fichiers STL."
+
+msgid "Associate STEP files to OrcaSlicer"
+msgstr "Associer les fichiers STEP à OrcaSlicer"
+
+msgid "If enabled, this sets OrcaSlicer as the default application to open STEP files."
+msgstr "Si activé, définit OrcaSlicer comme application par défaut pour ouvrir les fichiers STEP."
+
+msgid "Associate web links to OrcaSlicer"
+msgstr "Associer des liens web à OrcaSlicer"
+
+msgid "Behaviour"
+msgstr "Comportement"
+
+msgid "Auto flush after changing..."
+msgstr "Purge automatique après modification…"
+
+msgid "Auto calculate flushing volumes when selected values changed"
+msgstr "Calculer automatiquement les volumes de purge lorsque les valeurs sélectionnées changent"
+
+msgid "Auto arrange plate after cloning"
+msgstr "Arrangement automatique de la plaque après le clonage"
+
+msgid "Auto slice after changes"
+msgstr "Tranchage automatique après modifications"
+
+msgid "If enabled, OrcaSlicer will re-slice automatically whenever slicing-related settings change."
+msgstr "Si activé, OrcaSlicer retranchera automatiquement chaque fois que les paramètres liés au tranchage changent."
+
+msgid "Delay in seconds before auto slicing starts, allowing multiple edits to be grouped. Use 0 to slice immediately."
+msgstr "Délai en secondes avant le début du tranchage automatique, permettant de regrouper plusieurs modifications. Utilisez 0 pour trancher immédiatement."
+
+# AI Translated
+msgid "Show options when adding a primitive"
+msgstr "Afficher les options lors de l'ajout d'une primitive"
+
+# AI Translated
+msgid "If enabled, a dialog asks for the dimensions of a primitive shape before it is added."
+msgstr "Si activé, une boîte de dialogue demande les dimensions d'une primitive avant son ajout."
+
+msgid "Remove mixed temperature restriction"
+msgstr "Supprimer la restriction de température mixte"
+
+msgid "With this option enabled, you can print materials with a large temperature difference together."
+msgstr "Avec cette option activée, vous pouvez imprimer ensemble des matériaux avec une grande différence de température."
+
+# AI Translated
+msgid "Remember last print action"
+msgstr "Mémoriser la dernière action d’impression"
+
+# AI Translated
+msgid "If enabled, OrcaSlicer will remember the last selected option in the print button's dropdown (e.g. Print, Export plate sliced file, Export G-code file) and use it as the default on next startup."
+msgstr "Si cette option est activée, OrcaSlicer mémorise la dernière option sélectionnée dans le menu déroulant du bouton d’impression (par ex. Imprimer, Exporter le fichier découpé de la plaque, Exporter le fichier G-code) et l’utilise par défaut au prochain démarrage."
+
+# AI Translated
+msgid "Default view type"
+msgstr "Type de vue par défaut"
+
+# AI Translated
+msgid ""
+"The color scheme the sliced preview opens with.\n"
+"Automatic: Filament for multi material prints, Line Type for single material ones.\n"
+"Last used: the view type you selected last.\n"
+"Any other value always opens that view type.\n"
+"You can still switch the view type in the preview afterwards."
+msgstr ""
+"Le jeu de couleurs avec lequel s’ouvre l’aperçu découpé.\n"
+"Automatique : Filament pour les impressions multi-matériaux, Type de ligne pour les impressions mono-matériau.\n"
+"Dernier utilisé : le dernier type de vue que vous avez sélectionné.\n"
+"Toute autre valeur ouvre toujours ce type de vue.\n"
+"Vous pouvez ensuite toujours changer de type de vue dans l’aperçu."
+
+# AI Translated
+msgid "Dim lower layers"
+msgstr "Assombrir les couches inférieures"
+
+# AI Translated
+msgid "When scrubbing the layer slider in the sliced preview, render the layers below the current one darkened so that only the layer being viewed is shown at full brightness."
+msgstr "Lors du défilement du curseur de couche dans l'aperçu découpé, affiche les couches situées sous la couche actuelle assombries, de sorte que seule la couche visualisée soit affichée en pleine luminosité."
+
+# AI Translated
+msgid "Dimmed layer brightness"
+msgstr "Luminosité des couches assombries"
+
+# AI Translated
+msgid ""
+"How brightly the dimmed layers are rendered when \"Dim lower layers\" is enabled.\n"
+"99% is barely darkened, 0% renders them black. Capped at 99% because 100% would be the same as disabling the option."
+msgstr ""
+"Luminosité de rendu des couches assombries lorsque « Assombrir les couches inférieures » est activé.\n"
+"99% correspond à un assombrissement à peine perceptible, 0% les affiche en noir. Limité à 99% car 100% reviendrait à désactiver l’option."
 
 msgid "Preset"
 msgstr "Préréglage"
@@ -10891,14 +11089,35 @@ msgstr "Afficher la notification de profils partagés"
 msgid "Show a notification with a link to browse shared profiles when the selected printer is changed."
 msgstr "Afficher une notification avec un lien pour parcourir les profils partagés lorsque l’imprimante sélectionnée change."
 
-msgid "Features"
-msgstr "Fonctionnalités"
+# AI Translated
+msgid "Visible plugin pages"
+msgstr "Pages de plugins visibles"
 
-msgid "Multi device management"
-msgstr "Gestion multi appareils"
+# AI Translated
+msgid "pages"
+msgstr "pages"
 
-msgid "With this option enabled, you can send a task to multiple devices at the same time and manage multiple devices."
-msgstr "Si cette option est activée, vous pouvez envoyer une tâche à plusieurs appareils en même temps et gérer plusieurs appareils."
+# AI Translated
+msgid "Number of plugin pages shown as fixed tabs before the remaining pages collapse into a dropdown on the last tab."
+msgstr "Nombre de pages de plugins affichées sous forme d’onglets fixes avant que les pages restantes ne soient regroupées dans un menu déroulant sur le dernier onglet."
+
+msgid "Draw mate connectors as a face"
+msgstr "Dessiner les connecteurs de liaison sous forme de face"
+
+# AI Translated
+msgid "In the Design tab, draw a mate connector as a small face instead of the conventional disc with a roll quadrant. A face shows its orientation at a glance, without learning the disc convention. Turn this off for the conventional CAD representation."
+msgstr "Dans l’onglet Conception, dessine un connecteur de liaison comme une petite face au lieu du disque conventionnel avec un quadrant de roulis. Une face montre son orientation d’un coup d’œil, sans avoir à apprendre la convention du disque. Désactivez cette option pour la représentation CAO conventionnelle."
+
+msgid "Auto-close sketch loops"
+msgstr "Fermer automatiquement les boucles d'esquisse"
+
+# AI Translated
+msgid "Treat sketch endpoints within 0.001 mm as one joint and weld the loop shut. Off: only exactly coincident endpoints join, so a loop with a tiny gap is shown as open instead of being closed for you. Saved with each design; applies to designs started after the change."
+msgstr "Considère les extrémités d’esquisse distantes de moins de 0,001 mm comme un seul point de jonction et referme la boucle. Désactivé : seules les extrémités exactement coïncidentes sont jointes ; une boucle avec un minuscule espace est alors affichée comme ouverte au lieu d’être fermée automatiquement. Enregistré avec chaque conception ; s’applique aux conceptions commencées après la modification."
+
+# AI Translated
+msgid "Speed dial"
+msgstr "Accès rapide"
 
 msgid "Open the Speed Dial from the keyboard"
 msgstr "Ouvrir l'accès rapide depuis le clavier"
@@ -10917,71 +11136,6 @@ msgstr "actions"
 
 msgid "How many recently launched actions to show at the top of the Speed Dial. Set to 0 to hide recent actions."
 msgstr "Nombre d'actions lancées récemment à afficher en haut de l'accès rapide. Mettez 0 pour masquer les actions récentes."
-
-# AI Translated
-msgid "CAD feature (experimental)"
-msgstr "Fonctionnalité CAO (expérimentale)"
-
-msgid "With this option enabled, the Design tab is shown, where models can be built and edited parametrically. This feature is experimental and still under development."
-msgstr "Avec cette option activée, l'onglet Conception s'affiche et permet de construire et modifier des modèles de façon paramétrique. Cette fonctionnalité est expérimentale et encore en cours de développement."
-
-msgid "Pop up to select filament grouping mode"
-msgstr "Fenêtre contextuelle pour sélectionner le mode de regroupement des filaments"
-
-# AI Translated
-msgid "Visible plugin pages"
-msgstr "Pages de plugins visibles"
-
-# AI Translated
-msgid "pages"
-msgstr "pages"
-
-# AI Translated
-msgid "Number of plugin pages shown as fixed tabs before the remaining pages collapse into a dropdown on the last tab."
-msgstr "Nombre de pages de plugins affichées sous forme d’onglets fixes avant que les pages restantes ne soient regroupées dans un menu déroulant sur le dernier onglet."
-
-msgid "Behavior"
-msgstr "Comportement"
-
-msgid "Auto flush after changing..."
-msgstr "Purge automatique après modification…"
-
-msgid "Auto calculate flushing volumes when selected values changed"
-msgstr "Calculer automatiquement les volumes de purge lorsque les valeurs sélectionnées changent"
-
-msgid "Auto arrange plate after cloning"
-msgstr "Arrangement automatique de la plaque après le clonage"
-
-# AI Translated
-msgid "Show options when adding a primitive"
-msgstr "Afficher les options lors de l'ajout d'une primitive"
-
-# AI Translated
-msgid "If enabled, a dialog asks for the dimensions of a primitive shape before it is added."
-msgstr "Si activé, une boîte de dialogue demande les dimensions d'une primitive avant son ajout."
-
-msgid "Auto slice after changes"
-msgstr "Tranchage automatique après modifications"
-
-msgid "If enabled, OrcaSlicer will re-slice automatically whenever slicing-related settings change."
-msgstr "Si activé, OrcaSlicer retranchera automatiquement chaque fois que les paramètres liés au tranchage changent."
-
-msgid "Delay in seconds before auto slicing starts, allowing multiple edits to be grouped. Use 0 to slice immediately."
-msgstr "Délai en secondes avant le début du tranchage automatique, permettant de regrouper plusieurs modifications. Utilisez 0 pour trancher immédiatement."
-
-msgid "Remove mixed temperature restriction"
-msgstr "Supprimer la restriction de température mixte"
-
-msgid "With this option enabled, you can print materials with a large temperature difference together."
-msgstr "Avec cette option activée, vous pouvez imprimer ensemble des matériaux avec une grande différence de température."
-
-# AI Translated
-msgid "Remember last print action"
-msgstr "Mémoriser la dernière action d’impression"
-
-# AI Translated
-msgid "If enabled, OrcaSlicer will remember the last selected option in the print button's dropdown (e.g. Print, Export plate sliced file, Export G-code file) and use it as the default on next startup."
-msgstr "Si cette option est activée, OrcaSlicer mémorise la dernière option sélectionnée dans le menu déroulant du bouton d’impression (par ex. Imprimer, Exporter le fichier découpé de la plaque, Exporter le fichier G-code) et l’utilise par défaut au prochain démarrage."
 
 msgid "Camera"
 msgstr "Caméra"
@@ -11025,20 +11179,6 @@ msgstr "Inverser le zoom de la souris"
 msgid "If enabled, reverses the direction of zoom with mouse wheel."
 msgstr "Si cette option est activée, elle inverse le sens du zoom avec la molette de la souris."
 
-msgid "Draw mate connectors as a face"
-msgstr "Dessiner les connecteurs de liaison sous forme de face"
-
-# AI Translated
-msgid "In the Design tab, draw a mate connector as a small face instead of the conventional disc with a roll quadrant. A face shows its orientation at a glance, without learning the disc convention. Turn this off for the conventional CAD representation."
-msgstr "Dans l’onglet Conception, dessine un connecteur de liaison comme une petite face au lieu du disque conventionnel avec un quadrant de roulis. Une face montre son orientation d’un coup d’œil, sans avoir à apprendre la convention du disque. Désactivez cette option pour la représentation CAO conventionnelle."
-
-msgid "Auto-close sketch loops"
-msgstr "Fermer automatiquement les boucles d'esquisse"
-
-# AI Translated
-msgid "Treat sketch endpoints within 0.001 mm as one joint and weld the loop shut. Off: only exactly coincident endpoints join, so a loop with a tiny gap is shown as open instead of being closed for you. Saved with each design; applies to designs started after the change."
-msgstr "Considère les extrémités d’esquisse distantes de moins de 0,001 mm comme un seul point de jonction et referme la boucle. Désactivé : seules les extrémités exactement coïncidentes sont jointes ; une boucle avec un minuscule espace est alors affichée comme ouverte au lieu d’être fermée automatiquement. Enregistré avec chaque conception ; s’applique aux conceptions commencées après la modification."
-
 msgid "Pan"
 msgstr "Panoramique"
 
@@ -11072,27 +11212,6 @@ msgstr "Raccourcis clavier"
 msgid "Choose the key for each action."
 msgstr "Choisissez la touche de chaque action."
 
-msgid "Clear my choice on..."
-msgstr "Effacer mon choix sur…"
-
-msgid "Unsaved projects"
-msgstr "Projets non sauvegardés"
-
-msgid "Clear my choice on the unsaved projects."
-msgstr "Efface mon choix sur les projets non enregistrés."
-
-msgid "Unsaved presets"
-msgstr "Préréglages non sauvegardés"
-
-msgid "Clear my choice on the unsaved presets."
-msgstr "Efface mon choix sur les préréglages non enregistrés."
-
-msgid "Synchronizing printer preset"
-msgstr "Synchronisation du préréglage d'imprimante"
-
-msgid "Clear my choice for synchronizing printer preset after loading the file."
-msgstr "Effacer mon choix pour la synchronisation du préréglage d'imprimante après le chargement du fichier."
-
 msgid "Graphics"
 msgstr "Graphismes"
 
@@ -11108,6 +11227,14 @@ msgstr ""
 "Applique des normales lissées au modèle.\n"
 "\n"
 "Nécessite un rechargement manuel de la scène pour prendre effet (clic droit sur la vue 3D → « Recharger tout »)."
+
+# AI Translated
+msgid "Translucent filaments"
+msgstr "Filaments translucides"
+
+# AI Translated
+msgid "Draw the toolpaths of filaments whose color is partly transparent as see-through, as the 3D view draws their objects. Turn it off to draw every filament opaque."
+msgstr "Dessine en transparence les parcours d’outils des filaments dont la couleur est en partie transparente, comme la vue 3D le fait pour leurs objets. Désactivez cette option pour dessiner chaque filament de façon opaque."
 
 msgid "Phong shading"
 msgstr "Ombrage de Phong"
@@ -11300,56 +11427,6 @@ msgstr "Lancer"
 msgid "Replaces the current project with the OrcaSliced Combo, then measures the frame rate and render timings while the camera turns around it in Prepare and Preview, and while the layer slider moves through the sliced layers."
 msgstr "Remplace le projet actuel par l’OrcaSliced Combo, puis mesure la fréquence d’images et les temps de rendu pendant que la caméra tourne autour dans Préparer et Aperçu, et pendant que le curseur de couche parcourt les couches découpées."
 
-# AI Translated
-msgid "G-code Preview"
-msgstr "Aperçu du G-code"
-
-# AI Translated
-msgid "Default view type"
-msgstr "Type de vue par défaut"
-
-# AI Translated
-msgid ""
-"The color scheme the sliced preview opens with.\n"
-"Automatic: Filament for multi material prints, Line Type for single material ones.\n"
-"Last used: the view type you selected last.\n"
-"Any other value always opens that view type.\n"
-"You can still switch the view type in the preview afterwards."
-msgstr ""
-"Le jeu de couleurs avec lequel s’ouvre l’aperçu découpé.\n"
-"Automatique : Filament pour les impressions multi-matériaux, Type de ligne pour les impressions mono-matériau.\n"
-"Dernier utilisé : le dernier type de vue que vous avez sélectionné.\n"
-"Toute autre valeur ouvre toujours ce type de vue.\n"
-"Vous pouvez ensuite toujours changer de type de vue dans l’aperçu."
-
-# AI Translated
-msgid "Dim lower layers"
-msgstr "Assombrir les couches inférieures"
-
-# AI Translated
-msgid "When scrubbing the layer slider in the sliced preview, render the layers below the current one darkened so that only the layer being viewed is shown at full brightness."
-msgstr "Lors du défilement du curseur de couche dans l'aperçu découpé, affiche les couches situées sous la couche actuelle assombries, de sorte que seule la couche visualisée soit affichée en pleine luminosité."
-
-# AI Translated
-msgid "Dimmed layer brightness"
-msgstr "Luminosité des couches assombries"
-
-# AI Translated
-msgid ""
-"How brightly the dimmed layers are rendered when \"Dim lower layers\" is enabled.\n"
-"99% is barely darkened, 0% renders them black. Capped at 99% because 100% would be the same as disabling the option."
-msgstr ""
-"Luminosité de rendu des couches assombries lorsque « Assombrir les couches inférieures » est activé.\n"
-"99% correspond à un assombrissement à peine perceptible, 0% les affiche en noir. Limité à 99% car 100% reviendrait à désactiver l’option."
-
-# AI Translated
-msgid "Translucent filaments"
-msgstr "Filaments translucides"
-
-# AI Translated
-msgid "Draw the toolpaths of filaments whose color is partly transparent as see-through, as the 3D view draws their objects. Turn it off to draw every filament opaque."
-msgstr "Dessine en transparence les parcours d’outils des filaments dont la couleur est en partie transparente, comme la vue 3D le fait pour leurs objets. Désactivez cette option pour dessiner chaque filament de façon opaque."
-
 msgid "Login region"
 msgstr "Région d'origine"
 
@@ -11427,45 +11504,6 @@ msgstr "Version du plug-in réseau"
 
 msgid "Select the network plug-in version to use"
 msgstr "Sélectionner la version du plug-in réseau à utiliser"
-
-msgid "Associate"
-msgstr "Associer"
-
-msgid "Associate files to OrcaSlicer"
-msgstr "Associer des fichiers à Orca Slicer"
-
-msgid "File associations for the Microsoft Store version are managed by Windows Settings."
-msgstr "Les associations de fichiers de la version Microsoft Store sont gérées par les paramètres Windows."
-
-msgid "Open Windows Default Apps Settings"
-msgstr "Ouvrir les paramètres des applications par défaut de Windows"
-
-msgid "Associate 3MF files to OrcaSlicer"
-msgstr "Associer les fichiers 3MF à OrcaSlicer"
-
-msgid "If enabled, this sets OrcaSlicer as the default application to open 3MF files."
-msgstr "Si activé, définit OrcaSlicer comme application par défaut pour ouvrir les fichiers 3MF."
-
-msgid "Associate DRC files to OrcaSlicer"
-msgstr "Associer les fichiers DRC à OrcaSlicer"
-
-msgid "If enabled, sets OrcaSlicer as default application to open DRC files."
-msgstr "Si activé, définit OrcaSlicer comme application par défaut pour ouvrir les fichiers DRC."
-
-msgid "Associate STL files to OrcaSlicer"
-msgstr "Associer les fichiers STL à OrcaSlicer"
-
-msgid "If enabled, this sets OrcaSlicer as the default application to open STL files."
-msgstr "Si activé, définit OrcaSlicer comme application par défaut pour ouvrir les fichiers STL."
-
-msgid "Associate STEP files to OrcaSlicer"
-msgstr "Associer les fichiers STEP à OrcaSlicer"
-
-msgid "If enabled, this sets OrcaSlicer as the default application to open STEP files."
-msgstr "Si activé, définit OrcaSlicer comme application par défaut pour ouvrir les fichiers STEP."
-
-msgid "Associate web links to OrcaSlicer"
-msgstr "Associer des liens web à OrcaSlicer"
 
 msgid "Developer"
 msgstr "Développeur"
@@ -12964,8 +13002,10 @@ msgstr "Autres couches"
 msgid "Overhang speed"
 msgstr "Vitesse de surplomb"
 
-msgid "This is the speed for various overhang degrees. Overhang degrees are expressed as a percentage of line width. 0 speed means no slowing down for the overhang degree range and wall speed is used"
-msgstr "Il s'agit de la vitesse pour différents degrés de surplomb. Les degrés de surplomb sont exprimés en pourcentage de la largeur de la ligne. 0 vitesse signifie qu'il n'y a pas de ralentissement pour la plage de degrés du surplomb et que la vitesse par défaut des périmètres est utilisée"
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Overhang is the unsupported fraction of the wall line width. Speeds are interpolated between targets at 10%, 25%, 50%, 75% and 87%. The reference speed is the outer or inner wall speed after volumetric and scarf-seam limits; percentage values use this reference. Targets above it print faster only with Allow overhang speeds above wall speed enabled; other targets retain existing path-speed limits. Setting the first target to 0 disables interpolation below 10%. For the remaining targets, 0 uses wall speed at that point; neighboring targets can still change speed in between."
+msgstr "Le surplomb est la part non soutenue de la largeur de ligne de la paroi. Les vitesses sont interpolées entre les vitesses cibles définies à 10%, 25%, 50%, 75% et 87%. La vitesse de référence est la vitesse de la paroi extérieure ou intérieure après application des limites de vitesse volumétrique et de couture en biseau ; les valeurs en pourcentage sont calculées sur cette référence. Les cibles supérieures à cette référence n’accélèrent l’impression que si l’option « Autoriser des vitesses de surplomb supérieures à la vitesse de paroi » est activée ; les autres cibles restent soumises aux limites de vitesse existantes du chemin d’extrusion. Régler la première cible sur 0 désactive l’interpolation en dessous de 10%. Pour les autres cibles, 0 applique la vitesse de paroi à ce point ; les cibles voisines peuvent toutefois faire varier la vitesse entre ces points."
 
 msgid "Set speed for external and internal bridges"
 msgstr "Définir la vitesse pour les ponts externes et internes"
@@ -13178,9 +13218,6 @@ msgstr "G-code de fin de filament"
 msgid "Wipe tower parameters"
 msgstr "Paramètres de la tour d’amorçage"
 
-msgid "Prime volume"
-msgstr "Volume d’amorçage"
-
 msgid "Multi Filament"
 msgstr "Multi-filament"
 
@@ -13261,14 +13298,6 @@ msgstr "L’imprimante sélectionnée ne prend pas en charge le contrôle de la 
 # AI Translated
 msgid "Set nonzero volumetric speed coefficients before enabling adaptive volumetric speed."
 msgstr "Définissez des « Coefficients polynomiaux de la vitesse volumétrique maximale » non nuls avant d’activer « Vitesse volumétrique adaptative »."
-
-# AI Translated
-msgid "Select wipe tower Type 1 in the printer settings to use this setting."
-msgstr "Sélectionnez « Type 1 » pour « Type de tour d'amorçage » dans les paramètres de l’imprimante pour utiliser ce réglage."
-
-# AI Translated
-msgid "Select wipe tower Type 1 on a printer whose extruder holds more than one nozzle to use this setting."
-msgstr "Sélectionnez « Type 1 » pour « Type de tour d'amorçage » sur une imprimante dont l’extrudeur a plus d’une buse pour utiliser ce réglage."
 
 # AI Translated
 msgid "Enable multitool ramming to edit this setting."
@@ -13786,12 +13815,6 @@ msgctxt "Nozzle flow type"
 msgid "XHF"
 msgstr "XHF"
 
-# AI Translated
-#. TRN Printer settings extruder tab: the extruder's name, e.g. "Extruder 2", and its nozzle flow tag, e.g. "HF".
-#, c-format, boost-format
-msgid "%s: %s"
-msgstr "%s : %s"
-
 msgid "No modifications need to be copied."
 msgstr "Aucune modification à copier."
 
@@ -13805,12 +13828,6 @@ msgstr "Modifier les paramètres de %s"
 #, c-format, boost-format
 msgid "Do you want to modify the following parameters of the %s to that of the %s?"
 msgstr "Voulez-vous modifier les paramètres suivants de %s pour correspondre à ceux de %s ?"
-
-# AI Translated
-#. TRN %1% is the extruder (or nozzle variant) the values are copied from, %2% the list of those they are copied to, as the switch names them, e.g. "T2 HF, T3 HF".
-#, boost-format
-msgid "Do you want to copy the following parameters of %1% to %2%?"
-msgstr "Voulez-vous copier les paramètres suivants de %1% vers %2% ?"
 
 msgid "Click to reset current value and attach to the global value."
 msgstr "Cliquez pour réinitialiser la valeur actuelle et l'attacher à la valeur globale."
@@ -13956,18 +13973,6 @@ msgid ""
 msgstr ""
 "\n"
 "Vous pouvez ignorer les valeurs prédéfinies que vous avez modifiées ou choisir de transférer les valeurs modifiées dans le nouveau projet"
-
-# AI Translated
-msgid "Click the compare button to see the full value."
-msgstr "Cliquez sur le bouton de comparaison pour voir la valeur complète."
-
-# AI Translated
-msgid "Process settings"
-msgstr "Paramètres de traitement"
-
-# AI Translated
-msgid "Compare the full values"
-msgstr "Comparer les valeurs complètes"
 
 msgid "Extruder count"
 msgstr "Nombre d'extrudeurs"
@@ -14695,6 +14700,10 @@ msgstr "Ouvrir le fichier de certificat CA"
 msgid "HTTPS CA file is optional. It is only needed if you use HTTPS with a self-signed certificate."
 msgstr "Le fichier CA HTTPS est facultatif. Il n'est nécessaire que si vous utilisez HTTPS avec un certificat auto-signé."
 
+# AI Translated
+msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
+msgstr "Ce système utilise les certificats HTTPS du magasin de certificats du système ou du trousseau. Pour utiliser un fichier CA personnalisé, importez-le à cet endroit."
+
 msgid "Printer model"
 msgstr "Modèle d’imprimante"
 
@@ -14712,10 +14721,6 @@ msgstr "Se connecter"
 
 msgid "Manual Setup"
 msgstr "Configuration manuelle"
-
-# AI Translated
-msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
-msgstr "Ce système utilise les certificats HTTPS du magasin de certificats du système ou du trousseau. Pour utiliser un fichier CA personnalisé, importez-le à cet endroit."
 
 msgid "IP and Access Code Verified! You may close the window"
 msgstr "IP et code d’accès vérifiés ! Vous pouvez fermer la fenêtre"
@@ -15025,13 +15030,13 @@ msgstr "Le modificateur %1% « %2% » de « %3% » (%4% au total) couvre un pér
 
 # AI Translated
 #, boost-format
-msgid "modifier \"%1%\" of \"%2%\" had no effect on the seam (it might not reach the centerline of the printed perimeter)"
-msgstr "le modificateur « %1% » de « %2% » n’a eu aucun effet sur la couture (il n’atteint peut-être pas la ligne médiane du périmètre imprimé)"
+msgid "modifier \"%1%\" of \"%2%\" had no effect on the seam"
+msgstr "le modificateur « %1% » de « %2% » n’a eu aucun effet sur la couture"
 
 # AI Translated
 #, boost-format
-msgid "modifier \"%1%\" of \"%2%\" (%3% in total) had no effect on the seam (it might not reach the centerline of the printed perimeter)"
-msgstr "le modificateur « %1% » de « %2% » (%3% au total) n’a eu aucun effet sur la couture (il n’atteint peut-être pas la ligne médiane du périmètre imprimé)"
+msgid "modifier \"%1%\" of \"%2%\" (%3% in total) had no effect on the seam"
+msgstr "le modificateur « %1% » de « %2% » (%3% au total) n’a eu aucun effet sur la couture"
 
 # AI Translated
 msgid "Seam placement may differ from expected."
@@ -15193,13 +15198,13 @@ msgid "Multi-color prints in IDEX/IQEX parallel modes require a Span tool on the
 msgstr "Les impressions multicolores en modes parallèles IDEX/IQEX nécessitent un outil Span sur le portique de l'outil principal — sans lui, le mode ne déclare aucun partenaire multicolore sur le même portique. Réduisez l'impression à un seul filament, passez en mode Principal (Primary), ou ouvrez l'éditeur des modes IDEX/IQEX dans les paramètres de l'imprimante et marquez un outil du portique de l'outil principal comme Span."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number.
+#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% isn't routed to any tool. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "Dans ce mode Span, les couleurs sont imprimées uniquement par %1%, mais le filament %2% n’est acheminé vers aucun outil. Utilisez des filaments acheminés vers %1%, ou passez cette plaque en mode Principal (Primary)."
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number, %3% a tool number.
+#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number, %3% a tool number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% is routed to T%3%. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "Dans ce mode Span, les couleurs sont imprimées uniquement par %1%, mais le filament %2% est acheminé vers T%3%. Utilisez des filaments acheminés vers %1%, ou passez cette plaque en mode Principal (Primary)."
@@ -15242,6 +15247,11 @@ msgstr "%1% croise un volume de collision pour l’extrudeur %2%."
 msgid "%1% is too close to others, and collisions may be caused."
 msgstr "%1% est trop proche des autres, cela pourrait provoquer des collisions."
 
+# AI Translated
+#, boost-format
+msgid "%1% is printed later than its place in the object list, to avoid a collision."
+msgstr "%1% est imprimé plus tard que ne le prévoit sa place dans la liste des objets, afin d'éviter une collision."
+
 #, boost-format
 msgid "%1% is too tall, and collisions will be caused."
 msgstr "%1% est trop grand, cela pourrait provoquer des collisions."
@@ -15282,10 +15292,6 @@ msgid "Prime tower is too close to the clumping detection area. There may be col
 msgstr "La tour d’amorçage est trop proche de la zone de détection d’agglomération. Des collisions peuvent survenir lors de l’impression."
 
 # AI Translated
-msgid "The extruder printable areas share no common area, so the prime tower cannot be printed.\n"
-msgstr "Les zones imprimables des extrudeurs n’ont aucune zone commune ; la tour d’amorçage ne peut donc pas être imprimée.\n"
-
-# AI Translated
 # Needs human review: Unsettled glossary term (⚠) "Prime tower / Wipe tower": this entry uses "tour d’amorçage"; align it once the term is settled.
 msgid "Prime tower is partially outside the printable area, and it cannot be printed.\n"
 msgstr "La tour d’amorçage est partiellement en dehors de la zone imprimable et ne peut pas être imprimée.\n"
@@ -15296,23 +15302,8 @@ msgstr "Les températures de buse sélectionnées sont incompatibles. La tempér
 msgid "Invalid recommended nozzle temperature range. The lower bound must be lower than the upper bound."
 msgstr "Plage de température de buse recommandée non valide. La borne inférieure doit être plus basse que la borne supérieure."
 
-msgid "If you still want to print, you can enable the option in Preferences / Control / Slicing / Remove mixed temperature restriction."
-msgstr "Si vous souhaitez tout de même imprimer, vous pouvez activer l’option dans Préférences / Contrôle / Découpe / Supprimer la restriction de températures mixtes."
-
-msgid "A prime tower requires that all objects have the same layer height."
-msgstr "La tour d’amorçage nécessite que tous les objets aient la même hauteur de couche"
-
-msgid "A prime tower requires that all objects are printed over the same number of raft layers."
-msgstr "La tour d’amorçage nécessite que tous les objets soient imprimés sur le même nombre de couche de radeau"
-
-msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
-msgstr "La tour d’amorçage n’est prise en charge pour plusieurs objets que s’ils sont imprimés avec la même valeur de support_top_z_distance."
-
-msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "La tour d’amorçage nécessite que tous les objets soient découpés avec la même hauteur de couche."
-
-msgid "The prime tower is only supported if all objects have the same variable layer height."
-msgstr "La tour d’amorçage n'est prise en charge que si tous les objets ont la même hauteur de couche variable"
+msgid "If you still want to print, you can enable the option in Preferences / Behaviour / Prepare / Remove mixed temperature restriction."
+msgstr "Si vous souhaitez tout de même imprimer, vous pouvez activer l’option dans Préférences / Comportement / Préparer / Supprimer la restriction de température mixte."
 
 msgid "No extrusions under current settings."
 msgstr "Aucune extrusion dans les paramètres actuels."
@@ -15409,6 +15400,12 @@ msgstr "Veuillez sélectionner la séquence d'impression \"Par objet\" pour impr
 msgid "Spiral (vase) mode does not work when an object contains more than one material."
 msgstr "Le mode vase en spirale ne fonctionne pas lorsqu'un objet contient plusieurs matériaux."
 
+# AI Translated
+#. TRN %1% is the object name.
+#, boost-format
+msgid "Spiral vase mode needs no sparse infill, one wall loop and no top shell layers, but the object %1% uses other values, so it will not print as a continuous spiral."
+msgstr "Le mode vase spirale nécessite l’absence de remplissage, une seule paroi et aucune couche supérieure de la coque, mais l’objet %1% utilise d’autres valeurs : il ne sera donc pas imprimé en spirale continue."
+
 #, boost-format
 msgid "While the object %1% itself fits the build volume, it exceeds the maximum build volume height because of material shrinkage compensation."
 msgstr "Bien que l’objet %1% corresponde au volume de construction, il dépasse la hauteur maximale du volume de construction en raison de la compensation du rétrécissement du matériau."
@@ -15452,6 +15449,21 @@ msgstr "La tour d’amorçage n'est pas prise en charge lorsque la hauteur de co
 
 msgid "A prime tower requires any “support gap” to be a multiple of layer height."
 msgstr "La tour d’amorçage nécessite que \"l'écart de support\" soit un multiple de la hauteur de la couche"
+
+msgid "A prime tower requires that all objects have the same layer height."
+msgstr "La tour d’amorçage nécessite que tous les objets aient la même hauteur de couche"
+
+msgid "A prime tower requires that all objects are printed over the same number of raft layers."
+msgstr "La tour d’amorçage nécessite que tous les objets soient imprimés sur le même nombre de couche de radeau"
+
+msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
+msgstr "La tour d’amorçage n’est prise en charge pour plusieurs objets que s’ils sont imprimés avec la même valeur de support_top_z_distance."
+
+msgid "A prime tower requires that all objects are sliced with the same layer height."
+msgstr "La tour d’amorçage nécessite que tous les objets soient découpés avec la même hauteur de couche."
+
+msgid "The prime tower is only supported if all objects have the same variable layer height."
+msgstr "La tour d’amorçage n'est prise en charge que si tous les objets ont la même hauteur de couche variable"
 
 msgid "One or more object were assigned an extruder that the printer does not have."
 msgstr "Un ou plusieurs objets se sont vus attribuer un extrudeur que l’imprimante ne possède pas."
@@ -15561,8 +15573,15 @@ msgid "Adaptive pressure advance is enabled for one or more extruders, but no me
 msgstr "Le Pressure Advance adaptatif est activé pour un ou plusieurs extrudeurs, mais aucune mesure n'a été saisie dans leur modèle de Pressure Advance adaptatif."
 
 # AI Translated
-msgid "The Adaptive Pressure Advance model for one or more extruders may contain invalid values."
-msgstr "Le modèle de Pressure Advance adaptatif d’un ou plusieurs extrudeurs peut contenir des valeurs non valides."
+#. TRN %1% is the filament number as shown in the filament list, starting from 1; %2% names the invalid line.
+#. one warning per filament, the notifications stack
+#, boost-format
+msgid ""
+"The Adaptive Pressure Advance model of filament %1% contains invalid values.\n"
+"%2%"
+msgstr ""
+"Le modèle de Pressure Advance adaptatif du filament %1% contient des valeurs non valides.\n"
+"%2%"
 
 msgid "Filament shrinkage will not be used because filament shrinkage for the used filaments does not match."
 msgstr "Le rétrécissement du filament ne sera pas utilisé car le rétrécissement des filaments utilisés ne correspond pas."
@@ -16402,7 +16421,7 @@ msgid ""
 "3. If artifacts still appear, enable Extrusion Rate Smoothing (ERS) to further smooth the flow transitions.\n"
 "\n"
 "Note: When this option is enabled, overhang perimeters are treated like overhangs, meaning the overhang speed is applied even if the overhanging perimeter is part of a bridge.\n"
-"For example, when the perimeters are 100% overhanging, with no wall supporting them from underneath, the 75% overhang speed will be applied, limited by the bridge speed."
+"For example, when the perimeters are 100% overhanging, with no wall supporting them from underneath, the 75–100% overhang speed will be applied, limited by the bridge speed."
 msgstr ""
 "Activez cette option pour ralentir l’impression dans les zones où les périmètres risquent de s’être recourbés vers le haut.\n"
 "Par exemple, un ralentissement supplémentaire est appliqué lors de l’impression de surplombs sur des angles vifs, comme l’avant de la coque du Benchy, réduisant le tuilage qui s’amplifie au fil des couches.\n"
@@ -16417,10 +16436,73 @@ msgstr ""
 "3. Si des artefacts persistent, activez le lissage du taux d’extrusion (ERS) pour adoucir davantage les transitions de débit.\n"
 "\n"
 "Remarque : lorsque cette option est activée, les périmètres en surplomb sont traités comme des surplombs : la vitesse de surplomb s’applique même si le périmètre en surplomb fait partie d’un pont.\n"
-"Par exemple, lorsque les périmètres sont à 100 % en surplomb, sans paroi pour les soutenir par en dessous, la vitesse de surplomb à 75 % est appliquée, limitée par la vitesse du pont."
+"Par exemple, lorsque les périmètres sont à 100 % en surplomb, sans paroi pour les soutenir par en dessous, la vitesse de surplomb à 75–100 % est appliquée, limitée par la vitesse du pont."
+
+# AI Translated
+msgid "Allow overhang speeds above wall speed"
+msgstr "Autoriser des vitesses de surplomb supérieures à la vitesse de paroi"
+
+# AI Translated
+# Needs human review: "overhang walls" is the Overhang wall feature type (walls printed as bridges), so it is quoted as « Paroi en surplomb » to keep it apart from the overhanging walls of the first sentence; check it reads right.
+msgid ""
+"Print overhanging outer and inner walls faster when their overhang speed is set above the wall speed, up to the maximum volumetric speed of the filament. When disabled, overhang speeds never make a wall print faster than it would without the overhang.\n"
+"Bridges, overhang walls, fully unsupported walls, scarf seams and walls whose speed other settings change, such as small perimeters or resonance avoidance, are never sped up."
+msgstr ""
+"Imprime plus vite les parois extérieures et intérieures en surplomb lorsque leur vitesse de surplomb est réglée au-dessus de la vitesse de paroi, dans la limite de la vitesse volumétrique maximale du filament. Si cette option est désactivée, les vitesses de surplomb ne rendent jamais l’impression d’une paroi plus rapide qu’en l’absence de surplomb.\n"
+"Les ponts, les parois de type « Paroi en surplomb », les parois entièrement non soutenues, les coutures en biseau et les parois dont la vitesse est modifiée par d’autres réglages, comme les petits périmètres ou l’évitement de résonance, ne sont jamais accélérés."
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "0–10%"
+msgstr "0–10%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 10% of the wall line width is unsupported. Overhangs up to the Resolution plus 0.0025 mm count as slicing inaccuracy and keep the actual wall speed. With the Arachne wall generator, the Maximum wall deviation replaces the Resolution if it is larger. From there to 10%, speed is linearly interpolated from the actual wall speed to this value. If the inaccuracy reaches 10%, the speed changes to this value at 10%. A value of 0 disables this initial interpolation. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "Vitesse cible lorsque la paroi est non soutenue sur 10% de sa largeur de ligne. Les surplombs jusqu’à « Résolution » plus 0.0025 mm sont considérés comme des imprécisions du découpage et conservent la vitesse réelle de la paroi. Avec le générateur de paroi Arachné, « Écart maximal des parois » remplace « Résolution » s’il est plus grand. De là jusqu’à 10%, la vitesse est interpolée linéairement entre la vitesse réelle de la paroi et cette valeur. Si l’imprécision atteint 10%, la vitesse passe à cette valeur à 10%. Une valeur de 0 désactive cette interpolation initiale. Si la valeur est exprimée en %, elle sera calculée sur la vitesse de paroi de référence. Une cible supérieure à cette référence n’accélère l’impression que si l’option « Autoriser des vitesses de surplomb supérieures à la vitesse de paroi » est activée, sous réserve des limites de débit volumétrique, du refroidissement et du ralentissement pour périmètres courbés."
 
 msgid "mm/s or %"
 msgstr "mm/s ou %"
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "10–25%"
+msgstr "10–25%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 25% of the wall line width is unsupported. Between 10% and 25%, speed is linearly interpolated from the preceding control point to this value. A value of 0 uses the wall speed at this control point, subject to existing speed limits. Adjacent targets can still change the speed between control points. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "Vitesse cible lorsque la paroi est non soutenue sur 25% de sa largeur de ligne. Entre 10% et 25%, la vitesse est interpolée linéairement entre la vitesse du point de contrôle précédent et cette valeur. Une valeur de 0 applique la vitesse de paroi à ce point de contrôle, dans le respect des limites de vitesse existantes. Les cibles voisines peuvent toutefois modifier la vitesse entre les points de contrôle. Si la valeur est exprimée en %, elle sera calculée sur la vitesse de paroi de référence. Une cible supérieure à cette référence n’accélère l’impression que si l’option « Autoriser des vitesses de surplomb supérieures à la vitesse de paroi » est activée, sous réserve des limites de débit volumétrique, du refroidissement et du ralentissement pour périmètres courbés."
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "25–50%"
+msgstr "25–50%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 50% of the wall line width is unsupported. Between 25% and 50%, speed is linearly interpolated from the preceding control point to this value. A value of 0 uses the wall speed at this control point, subject to existing speed limits. Adjacent targets can still change the speed between control points. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "Vitesse cible lorsque la paroi est non soutenue sur 50% de sa largeur de ligne. Entre 25% et 50%, la vitesse est interpolée linéairement entre la vitesse du point de contrôle précédent et cette valeur. Une valeur de 0 applique la vitesse de paroi à ce point de contrôle, dans le respect des limites de vitesse existantes. Les cibles voisines peuvent toutefois modifier la vitesse entre les points de contrôle. Si la valeur est exprimée en %, elle sera calculée sur la vitesse de paroi de référence. Une cible supérieure à cette référence n’accélère l’impression que si l’option « Autoriser des vitesses de surplomb supérieures à la vitesse de paroi » est activée, sous réserve des limites de débit volumétrique, du refroidissement et du ralentissement pour périmètres courbés."
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "50–75%"
+msgstr "50–75%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 75% of the wall line width is unsupported. Between 50% and 75%, speed is linearly interpolated from the preceding control point to this value. A value of 0 uses the wall speed at this control point, subject to existing speed limits. Adjacent targets can still change the speed between control points. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "Vitesse cible lorsque la paroi est non soutenue sur 75% de sa largeur de ligne. Entre 50% et 75%, la vitesse est interpolée linéairement entre la vitesse du point de contrôle précédent et cette valeur. Une valeur de 0 applique la vitesse de paroi à ce point de contrôle, dans le respect des limites de vitesse existantes. Les cibles voisines peuvent toutefois modifier la vitesse entre les points de contrôle. Si la valeur est exprimée en %, elle sera calculée sur la vitesse de paroi de référence. Une cible supérieure à cette référence n’accélère l’impression que si l’option « Autoriser des vitesses de surplomb supérieures à la vitesse de paroi » est activée, sous réserve des limites de débit volumétrique, du refroidissement et du ralentissement pour périmètres courbés."
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "75–100%"
+msgstr "75–100%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 87% of the wall line width is unsupported. Between 75% and 87%, speed is linearly interpolated from the preceding control point to this value. With Slow down for curled perimeters disabled, speed is interpolated from this value at 87% to the external bridge speed at 100%; the bridge target is limited to the original path speed. With it enabled, this value is used throughout the 87% to 100% range, except that a value above the wall speed falls back to the original path speed at 100%. A value of 0 uses the wall speed at this control point, subject to existing speed limits. Adjacent targets can still change the speed between control points. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "Vitesse cible lorsque la paroi est non soutenue sur 87% de sa largeur de ligne. Entre 75% et 87%, la vitesse est interpolée linéairement entre la vitesse du point de contrôle précédent et cette valeur. Si l’option « Ralentir lors des périmètres courbés » est désactivée, la vitesse est interpolée entre cette valeur à 87% et la vitesse des ponts externes à 100% ; cette cible de pont est limitée à la vitesse d’origine du chemin d’extrusion. Si elle est activée, cette valeur s’applique sur toute la plage de 87% à 100%, à ceci près qu’une valeur supérieure à la vitesse de paroi est ramenée à la vitesse d’origine du chemin d’extrusion à 100%. Une valeur de 0 applique la vitesse de paroi à ce point de contrôle, dans le respect des limites de vitesse existantes. Les cibles voisines peuvent toutefois modifier la vitesse entre les points de contrôle. Si la valeur est exprimée en %, elle sera calculée sur la vitesse de paroi de référence. Une cible supérieure à cette référence n’accélère l’impression que si l’option « Autoriser des vitesses de surplomb supérieures à la vitesse de paroi » est activée, sous réserve des limites de débit volumétrique, du refroidissement et du ralentissement pour périmètres courbés."
 
 # AI Translated
 msgid ""
@@ -18963,8 +19045,9 @@ msgstr "Activer la compensation des débits pour les petites zones de remplissag
 msgid "Flow Compensation Model"
 msgstr "Modèle de compensation de débit"
 
-msgid "Flow Compensation Model, used to adjust the flow for small infill areas. The model is expressed as a comma separated pair of values for extrusion length and flow correction factor. Each pair is on a separate line, followed by a semicolon, in the following format: \"1.234, 5.678;\""
-msgstr "Modèle de compensation de débit, utilisé pour ajuster le débit pour les petites zones de remplissage. Le modèle est exprimé sous forme de paires de valeurs séparées par des virgules pour la longueur d'extrusion et le facteur de correction de débit. Chaque paire est sur une ligne séparée, suivie d'un point-virgule, au format suivant : \"1.234, 5.678;\""
+# AI Translated
+msgid "Flow Compensation Model, used to adjust the flow for small infill areas. The model is a curve through points, each a pair of an extrusion length in mm and a flow correction factor. An extrusion gets the factor the curve gives for its length. The points are edited on a graph or in a table in the editor that the button opens."
+msgstr "Modèle de compensation de débit, utilisé pour ajuster le débit pour les petites zones de remplissage. Le modèle est une courbe passant par des points, chacun formé d’une longueur d’extrusion en mm et d’un facteur de correction de débit. Chaque extrusion reçoit le facteur que la courbe donne pour sa longueur. Les points se modifient sur un graphe ou dans un tableau, dans l’éditeur qu’ouvre le bouton."
 
 msgid "Maximum speed X"
 msgstr "Vitesse maximale X"
@@ -20193,12 +20276,12 @@ msgid "Number of independent toolheads per gantry along X. 2 for IDEX-style."
 msgstr "Nombre de têtes d'outil indépendantes par portique le long de X. 2 pour le type IDEX."
 
 # AI Translated
-msgid "Tool 1 Position"
-msgstr "Position de l'outil 1"
+msgid "Tool 0 Position"
+msgstr "Position de l'outil 0"
 
 # AI Translated
-msgid "Physical position on the bed where tool T1 is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
-msgstr "Position physique de l'outil T1 sur le plateau. Détermine la correspondance entre les indices d'outil et les zones du plateau. Pour les configurations à un seul portique (IDEX), seuls gauche/droite comptent ; pour les configurations à double portique (IQEX), les quatre coins peuvent être sélectionnés (avant = Y le plus bas / près de l'opérateur, arrière = Y le plus haut / fond de la machine)."
+msgid "Physical position on the bed where tool T0 (index 0) is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
+msgstr "Position physique de l'outil T0 (indice 0) sur le plateau. Détermine la correspondance entre les indices d'outil et les zones du plateau. Pour les configurations à un seul portique (IDEX), seuls gauche/droite comptent ; pour les configurations à double portique (IQEX), les quatre coins peuvent être sélectionnés (avant = Y le plus bas / près de l'opérateur, arrière = Y le plus haut / fond de la machine)."
 
 # AI Translated
 msgid "Nozzle Clearance X"
@@ -21124,6 +21207,9 @@ msgstr "Multiplicateur de purge (mode rapide)"
 # AI Translated
 msgid "The flush multiplier used in fast purge mode."
 msgstr "Le multiplicateur de purge utilisé en mode de purge rapide."
+
+msgid "Prime volume"
+msgstr "Volume d’amorçage"
 
 msgid "This is the volume of material to prime the extruder with on the tower."
 msgstr "Le volume de matériau pour amorcer l'extrudeur sur la tour."
@@ -22091,6 +22177,14 @@ msgstr "Temps d'impression estimé en mode normal (c.-à-d. pas en mode silencie
 
 msgid "Estimated print time when printed in normal mode (i.e. not in silent mode). Same as normal_print_time."
 msgstr "Temps d'impression estimé en mode normal (c.-à-d. pas en mode silencieux). Identique à normal_print_time."
+
+# AI Translated
+msgid "Used filament types"
+msgstr "Types de filament utilisés"
+
+# AI Translated
+msgid "Underscore-separated list of all filament types used during the print."
+msgstr "Liste de tous les types de filament utilisés pendant l'impression, séparés par des tirets bas."
 
 msgid "Print time (silent mode)"
 msgstr "Temps d'impression (mode silencieux)"
@@ -24378,11 +24472,6 @@ msgid "Enable IFS"
 msgstr "Activer l’IFS"
 
 # AI Translated
-# Needs human review: Checkbox in the Flashforge send dialog that turns on the Creator 5 firmware's own flow calibration before the print; check the wording against the printer's own name for it.
-msgid "Flow calibration"
-msgstr "Calibration du débit"
-
-# AI Translated
 #, c-format, boost-format
 msgid "Detected %d IFS slot on printer."
 msgid_plural "Detected %d IFS slots on printer."
@@ -26148,6 +26237,34 @@ msgstr "Veuillez saisir une valeur valide (0,01 < déflexion angulaire < 1,0)"
 msgid "Split compound and compsolid into multiple objects"
 msgstr "Diviser les composés et les solides composés en plusieurs objets"
 
+# AI Translated
+msgid "Loads each body of a multi-body part separately. Needed to keep the bodies' original names."
+msgstr "Charge séparément chaque corps d’une pièce à plusieurs corps. Nécessaire pour conserver les noms d’origine des corps."
+
+# AI Translated
+msgid "Load as an assembly"
+msgstr "Charger en tant qu’assemblage"
+
+# AI Translated
+msgid "Load as a single object (can be split later)"
+msgstr "Charger en tant qu’objet unique (peut être scindé plus tard)"
+
+# AI Translated
+msgid "The original bodies and names are kept inside the object. Use Split to parts to show them as separate parts."
+msgstr "Les corps et les noms d’origine sont conservés dans l’objet. Utilisez « Scinder en pièces » pour les afficher comme pièces séparées."
+
+# AI Translated
+msgid "Use the body names stored in the file, when there are any. Needs Split compound for parts with several bodies."
+msgstr "Utiliser les noms de corps enregistrés dans le fichier, s’il y en a. Nécessite « Diviser les composés » pour les pièces à plusieurs corps."
+
+# AI Translated
+msgid "Sort parts by name"
+msgstr "Trier les pièces par nom"
+
+# AI Translated
+msgid "Sort the parts inside each imported assembly in the object list. This does not change the order used for slicing. Available when Keep original names is on."
+msgstr "Trier les pièces de chaque assemblage importé dans la liste des objets. Cela ne modifie pas l’ordre utilisé pour la découpe. Disponible lorsque « Conserver les noms d’origine » est activé."
+
 msgid "Number of triangular facets"
 msgstr "Nombre de facettes triangulaires"
 
@@ -26156,6 +26273,96 @@ msgstr "Calcul en cours, veuillez patienter…"
 
 msgid "If enabled, the values above are stored as the defaults used for future STEP imports (and shown in Preferences)."
 msgstr "Si activé, les valeurs ci-dessus sont stockées comme valeurs par défaut pour les futurs imports STEP (et affichées dans les Préférences)."
+
+# AI Translated
+msgid "Don't ask again"
+msgstr "Ne plus demander"
+
+# AI Translated
+msgid "Save these choices and apply them without asking next time. You can show this dialog again in Preferences."
+msgstr "Enregistrer ces choix et les appliquer sans demander la prochaine fois. Vous pouvez afficher de nouveau cette boîte de dialogue dans les Préférences."
+
+# AI Translated
+msgid "3MF geometry import options"
+msgstr "Options d’importation de géométrie 3MF"
+
+# AI Translated
+msgid "AMF geometry import options"
+msgstr "Options d’importation de géométrie AMF"
+
+# AI Translated
+msgid "Choose how to name and order the parts of this file."
+msgstr "Choisissez comment nommer et ordonner les pièces de ce fichier."
+
+# AI Translated
+msgid "Choose how to load the bodies in this file."
+msgstr "Choisissez comment charger les corps de ce fichier."
+
+# AI Translated
+msgid "Load as separate objects"
+msgstr "Charger en tant qu’objets séparés"
+
+# AI Translated
+msgid "Each object in the file is loaded on its own, as OrcaSlicer always loaded AMF files."
+msgstr "Chaque objet du fichier est chargé séparément, comme OrcaSlicer l’a toujours fait pour les fichiers AMF."
+
+# AI Translated
+msgid "The bodies of each group in the file become parts of one object, in their relative positions."
+msgstr "Les corps de chaque groupe du fichier deviennent les pièces d’un même objet, dans leurs positions relatives."
+
+# AI Translated
+msgid "Use the body names stored in the file, when there are any. When disabled, the usual OrcaSlicer names are used; existing project names are kept."
+msgstr "Utiliser les noms de corps enregistrés dans le fichier, s’il y en a. Si cette option est désactivée, les noms habituels d’OrcaSlicer sont utilisés ; les noms déjà présents dans le projet sont conservés."
+
+# AI Translated
+msgid "Use these choices as defaults next time. The dialog still opens."
+msgstr "Utiliser ces choix par défaut la prochaine fois. La boîte de dialogue s’ouvre quand même."
+
+# AI Translated
+msgid "A name in the file is not valid Unicode. The geometry was not imported."
+msgstr "Un nom du fichier n’est pas en Unicode valide. La géométrie n’a pas été importée."
+
+# AI Translated
+msgid "Invalid name"
+msgstr "Nom non valide"
+
+# AI Translated
+msgid "Unsupported characters in names"
+msgstr "Caractères non pris en charge dans les noms"
+
+# AI Translated
+msgid "Some original names contain characters that OrcaSlicer cannot use. Choose how to change them before importing."
+msgstr "Certains noms d’origine contiennent des caractères qu’OrcaSlicer ne peut pas utiliser. Choisissez comment les modifier avant l’importation."
+
+# AI Translated
+msgid "Remove unsupported characters"
+msgstr "Supprimer les caractères non pris en charge"
+
+# AI Translated
+msgid "Replace with:"
+msgstr "Remplacer par :"
+
+# AI Translated
+msgid "Each unsupported character is replaced with this text. It may be longer than one character."
+msgstr "Chaque caractère non pris en charge est remplacé par ce texte. Il peut contenir plus d’un caractère."
+
+# AI Translated
+msgid "Use this rule as the default next time. The dialog still opens."
+msgstr "Utiliser cette règle par défaut la prochaine fois. La boîte de dialogue s’ouvre quand même."
+
+# AI Translated
+msgid "Save this rule and apply it without asking next time. You can show this dialog again in Preferences."
+msgstr "Enregistrer cette règle et l’appliquer sans demander la prochaine fois. Vous pouvez afficher de nouveau cette boîte de dialogue dans les Préférences."
+
+# AI Translated
+msgid "Enter a non-empty replacement containing only supported characters, or choose removal."
+msgstr "Saisissez un texte de remplacement non vide contenant uniquement des caractères pris en charge, ou choisissez la suppression."
+
+# AI Translated
+#. TRN The placeholders are the original name and its imported replacement.
+#, boost-format
+msgid "%1% → %2%"
+msgstr "%1% → %2%"
 
 msgid "PresetBundle"
 msgstr "Paquet de préréglages"
@@ -28107,17 +28314,6 @@ msgstr "Choisissez un outil, ou appuyez sur Menu pour afficher la liste."
 msgid "Constraints"
 msgstr "Contraintes"
 
-msgid "No constraints yet"
-msgstr "Aucune contrainte pour l'instant"
-
-# AI Translated
-msgid "Zoom to selection"
-msgstr "Zoom sur la sélection"
-
-# AI Translated
-msgid "Delete constraint"
-msgstr "Supprimer la contrainte"
-
 msgid "Feature tree"
 msgstr "Arbre des fonctions"
 
@@ -28149,6 +28345,10 @@ msgstr "Descendre"
 # AI Translated
 msgid "Show / hide"
 msgstr "Afficher / masquer"
+
+# AI Translated
+msgid "Zoom to selection"
+msgstr "Zoom sur la sélection"
 
 # AI Translated
 msgid "Check interference — find overlapping bodies"
@@ -28322,12 +28522,6 @@ msgstr[1] "%d degrés de liberté"
 #, c-format, boost-format
 msgid "Sketch %d"
 msgstr "Esquisse %d"
-
-# AI Translated
-#. TRN %1% is the name of the sketch being edited, as its Feature tree row shows it.
-#, boost-format
-msgid "Editing: %1%   ·   N = look normal to the plane   ·   Confirm or Cancel in the toolbar"
-msgstr "Modification : %1%   ·   N = vue normale au plan   ·   Confirmer ou Annuler dans la barre d’outils"
 
 # AI Translated
 #, c-format, boost-format
@@ -28969,9 +29163,8 @@ msgstr "Faites glisser un coin pour mettre à l’échelle, le centre pour dépl
 msgid "  ·  Esc goes back to Select"
 msgstr "  ·  Échap revient à Sélection"
 
-# AI Translated
-msgid "  ·  click a constraint badge to select it"
-msgstr "  ·  cliquez sur un badge de contrainte pour la sélectionner"
+msgid "  ·  click a constraint badge to remove it"
+msgstr "  ·  cliquez sur un badge de contrainte pour la retirer"
 
 # AI Translated
 #, c-format, boost-format
@@ -29388,11 +29581,12 @@ msgstr "Contrainte"
 msgid "Constraints (%d)"
 msgstr "Contraintes (%d)"
 
+msgid "No constraints yet"
+msgstr "Aucune contrainte pour l'instant"
+
 # AI Translated
-#. TRN Design tab status line. %1% names the selected sketch constraint, e.g. "Horizontal E0·P0 — E0·P1".
-#, boost-format
-msgid "%1% selected — Delete removes it"
-msgstr "%1% sélectionnée — Suppr la supprime"
+msgid "Delete constraint"
+msgstr "Supprimer la contrainte"
 
 # AI Translated
 msgid "Constraint deleted"
@@ -33693,6 +33887,71 @@ msgid "Note:"
 msgstr "Remarque :"
 
 # AI Translated
+#. TRN %1% is a setting's label and %2% the plugin capability name stored in that setting.
+#, boost-format
+msgid "• %1%: %2%"
+msgstr "• %1% : %2%"
+
+# AI Translated
+#. TRN %1% is a preset name, %2% a setting's label and %3% the plugin capability name.
+#, boost-format
+msgid "• %1% — %2%: %3%"
+msgstr "• %1% – %2% : %3%"
+
+# AI Translated
+#, boost-format
+msgid ""
+"The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
+"\n"
+"%1%\n"
+"\n"
+"If you save anyway, the preset won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
+msgstr ""
+"Les réglages suivants font référence à des plugins qu'Orca Slicer ne parvient pas à identifier sur cet ordinateur :\n"
+"\n"
+"%1%\n"
+"\n"
+"Si vous enregistrez quand même, le préréglage ne conservera pas les références aux plugins pour ces réglages. Sur un autre ordinateur, Orca Slicer ne saura pas quels plugins proposer, et ces réglages risquent de ne pas y fonctionner."
+
+# AI Translated
+#, boost-format
+msgid ""
+"The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
+"\n"
+"%1%\n"
+"\n"
+"If you save anyway, the project won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
+msgstr ""
+"Les réglages suivants font référence à des plugins qu'Orca Slicer ne parvient pas à identifier sur cet ordinateur :\n"
+"\n"
+"%1%\n"
+"\n"
+"Si vous enregistrez quand même, le projet ne conservera pas les références aux plugins pour ces réglages. Sur un autre ordinateur, Orca Slicer ne saura pas quels plugins proposer, et ces réglages risquent de ne pas y fonctionner."
+
+# AI Translated
+msgid "Plugin Not Identified"
+msgstr "Plugin non identifié"
+
+# AI Translated
+msgid "Save anyway"
+msgstr "Enregistrer quand même"
+
+# AI Translated
+#, boost-format
+msgid ""
+"The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n"
+"\n"
+"%1%\n"
+"\n"
+"If you save anyway, the presets won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
+msgstr ""
+"Les préréglages en cours d'enregistrement font référence à des plugins qu'Orca Slicer ne parvient pas à identifier sur cet ordinateur :\n"
+"\n"
+"%1%\n"
+"\n"
+"Si vous enregistrez quand même, les préréglages ne conserveront pas les références aux plugins pour ces réglages. Sur un autre ordinateur, Orca Slicer ne saura pas quels plugins proposer, et ces réglages risquent de ne pas y fonctionner."
+
+# AI Translated
 msgctxt "Texture Displacement"
 msgid "Bake"
 msgstr "Intégrer"
@@ -37732,6 +37991,226 @@ msgstr "Temps estimé :"
 msgid "Remaining time:"
 msgstr "Temps restant :"
 
+# AI Translated
+msgid "Visible range"
+msgstr "Plage visible"
+
+# AI Translated
+msgid "Minimum"
+msgstr "Min."
+
+# AI Translated
+msgid "Maximum"
+msgstr "Max."
+
+# AI Translated
+msgid "Show range"
+msgstr "Plage"
+
+# AI Translated
+msgid "Show table"
+msgstr "Tableau"
+
+msgid ""
+"Touchpad: two-finger scroll moves the graph in both directions.\n"
+"Pinch zooms both axes around the pointer."
+msgstr ""
+"Pavé tactile : deux doigts déplacent le graphe.\n"
+"Pincez pour zoomer les deux axes autour du pointeur."
+
+# AI Translated
+#. TRN The four %s are names of modifier keys, in this order: Shift (move vertically), Ctrl (zoom horizontally),
+#. then Ctrl and Shift (zoom vertically). Ctrl is the Command key on macOS. Keep the placeholders in this order.
+#, c-format, boost-format
+msgid ""
+"Drag a point to move it, or edit its values in the table.\n"
+"\n"
+"Mouse wheel: move horizontally.\n"
+"%s + mouse wheel: move vertically.\n"
+"%s + mouse wheel: zoom horizontally.\n"
+"%s + %s + mouse wheel: zoom vertically.\n"
+"\n"
+"Show range: enter exact bounds and press Enter or Apply.\n"
+"Show table: show or hide the point values.\n"
+"Reset View: show the full curve.\n"
+"Reset to defaults: restore the model's default points."
+msgstr ""
+"Déplacez un point ou éditez ses valeurs dans le tableau.\n"
+"\n"
+"Molette : déplacement horizontal.\n"
+"%s + molette : déplacement vertical.\n"
+"%s + molette : zoom horizontal.\n"
+"%s + %s + molette : zoom vertical.\n"
+"\n"
+"Plage : bornes exactes, puis Entrée ou « Appliquer ».\n"
+"Tableau : afficher ou masquer les valeurs des points.\n"
+"Vue totale : afficher toute la courbe.\n"
+"Points par défaut : restaurer les points initiaux du modèle."
+
+# AI Translated
+msgid "Middle mouse button: drag to pan both axes."
+msgstr "Bouton du milieu : glissez sur les 2 axes."
+
+# AI Translated
+msgid "Graph controls"
+msgstr "Commandes"
+
+# AI Translated
+msgid "Reset View"
+msgstr "Vue totale"
+
+# AI Translated
+msgid "Show the full curve."
+msgstr "Voir toute la courbe."
+
+# AI Translated
+msgid "Export CSV"
+msgstr "Exporter CSV"
+
+# AI Translated
+msgid "Export the current points to CSV. This does not save changes to the preset."
+msgstr "Exporte les points en CSV sans enregistrer les changements du préréglage."
+
+msgid "Import CSV"
+msgstr "Importer CSV"
+
+# AI Translated
+#, c-format, boost-format
+msgid "Maximum number of points: %d."
+msgstr "Maximum de points : %d."
+
+# AI Translated
+msgid "Import points from two CSV columns in table order. Comma or semicolon separators are supported."
+msgstr "Importe les points de deux colonnes CSV dans l’ordre du tableau. Séparateurs : virgule ou point-virgule."
+
+# AI Translated
+msgid "Add point"
+msgstr "Ajouter un point"
+
+# AI Translated
+msgid "Remove point"
+msgstr "Supprimer un point"
+
+# AI Translated
+msgid "Reset to defaults"
+msgstr "Points par défaut"
+
+# AI Translated
+msgid "CSV files (*.csv)|*.csv"
+msgstr "Fichiers CSV (*.csv)|*.csv"
+
+# AI Translated
+msgid "Could not read the CSV file."
+msgstr "Lecture du CSV impossible."
+
+# AI Translated
+#. TRN %d is a one-based line number of the CSV text, %s is the error found in that line.
+#, c-format, boost-format
+msgid "CSV line %d: %s"
+msgstr "Ligne CSV %d : %s"
+
+# AI Translated
+msgid "Could not write the CSV file."
+msgstr "Écriture du CSV impossible."
+
+# AI Translated
+#. TRN %d is a one-based table row number, %s is the validation message for that row.
+#, c-format, boost-format
+msgid "Table row %d: %s"
+msgstr "Ligne du tableau %d : %s"
+
+# AI Translated
+#. TRN A line of the tooltip of a graph point. %1% is the name of an axis, e.g. "Extrusion length (mm)", %2% is the point's value on that axis.
+#, boost-format
+msgid "%1%: %2%"
+msgstr "%1% : %2%"
+
+# AI Translated
+msgid "Changes only the visible range of the graph, not the model values. Press Enter or Apply to update."
+msgstr "Change la plage du graphe, pas le modèle. Validez avec Entrée ou « Appliquer »."
+
+# AI Translated
+#, c-format, boost-format
+msgid "Allowed range: %s to %s."
+msgstr "Plage admise : %s à %s."
+
+# AI Translated
+msgid ""
+"Drag points on the graph or edit their extrusion length and flow correction factor in the table.\n"
+"Lengths and factors must strictly increase. The first length must be 0 and the last factor must be 1."
+msgstr ""
+"Déplacez les points du graphe ou modifiez leur longueur extrudée et coeff. corr. du débit dans le tableau.\n"
+"Longueurs et facteurs doivent croître strictement. Première longueur : 0, dernier facteur : 1."
+
+# AI Translated
+msgid "Extrusion length (mm)"
+msgstr "Long. extrudée (mm)"
+
+# AI Translated
+msgid "Flow correction factor"
+msgstr "Coeff. corr. du débit"
+
+# AI Translated
+msgid "CSV must contain exactly two columns per line."
+msgstr "Chaque ligne CSV doit avoir deux colonnes."
+
+# AI Translated
+msgid "The curve contains too many points."
+msgstr "La courbe contient trop de points."
+
+# AI Translated
+msgid "The CSV file contains no points."
+msgstr "Le CSV ne contient aucun point."
+
+# AI Translated
+msgid "Enter finite bounds with minimum less than maximum."
+msgstr "Bornes finies : minimum inférieur au maximum."
+
+# AI Translated
+msgid "Visible range bounds are outside the allowed limits."
+msgstr "La plage visible dépasse les limites admises."
+
+# AI Translated
+msgid "The visible range is too small."
+msgstr "Plage visible trop petite."
+
+# AI Translated
+msgid "Enter a finite number in each cell."
+msgstr "Un nombre fini par cellule."
+
+# AI Translated
+msgid "The model must contain at least two points."
+msgstr "Le modèle doit avoir au moins deux points."
+
+# AI Translated
+msgid "The first extrusion length must be 0."
+msgstr "Première longueur extrudée : 0 requis."
+
+# AI Translated
+msgid "Extrusion lengths must strictly increase."
+msgstr "Longueurs extrudées : hausse stricte."
+
+# AI Translated
+msgid "Flow correction factors must strictly increase."
+msgstr "Coeff. corr. du débit : hausse stricte."
+
+# AI Translated
+msgid "The last flow correction factor must be 1."
+msgstr "Dernier coeff. corr. du débit : 1 requis."
+
+# AI Translated
+msgid "The extrusion length limit depends on the current printer's bed size and model points."
+msgstr "La limite de longueur d’extrusion dépend du lit de l’imprimante actuelle et des points du modèle."
+
+# AI Translated
+msgid "The model is empty. No flow compensation will be applied."
+msgstr "Modèle vide. Aucune compensation de débit."
+
+#. TRN %s is the reason the small area flow compensation model is invalid.
+#, c-format, boost-format
+msgid "Flow Compensation Model: %s"
+msgstr "Modèle de compensation de débit : %s"
+
 #: resources/data/hints.ini: [hint:Precise wall]
 msgid ""
 "Precise wall\n"
@@ -38031,3 +38510,75 @@ msgid ""
 msgstr ""
 "Éviter la déformation\n"
 "Saviez-vous que lors de l’impression de matériaux susceptibles de se déformer, tels que l’ABS, une augmentation appropriée de la température du plateau chauffant peut réduire la probabilité de déformation?"
+
+#~ msgid "Show options when importing STEP file"
+#~ msgstr "Afficher les options lors de l'importation d'un fichier STEP"
+
+#~ msgid "STEP importing: linear deflection"
+#~ msgstr "Import STEP : déviation linéaire"
+
+#~ msgid "STEP importing: angle deflection"
+#~ msgstr "Import STEP : déviation angulaire"
+
+#~ msgid "STEP importing: Split into multiple objects"
+#~ msgstr "Import STEP : diviser en plusieurs objets"
+
+#~ msgid ""
+#~ "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
+#~ "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
+#~ "Default: disabled."
+#~ msgstr ""
+#~ "Si activé, les formes compound et compsolid des fichiers STEP importés sont divisées en plusieurs objets.\n"
+#~ "Utilisé par défaut dans la fenêtre d’import, ou directement lorsque la fenêtre d’import est désactivée.\n"
+#~ "Par défaut : désactivé."
+
+#~ msgid "Behavior"
+#~ msgstr "Comportement"
+
+# AI Translated
+#~ msgid "G-code Preview"
+#~ msgstr "Aperçu du G-code"
+
+#~ msgid "Associate"
+#~ msgstr "Associer"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "Retirer des favoris"
+
+# AI Translated
+#, c-format, boost-format
+#~ msgid ""
+#~ "Plugin \"%s\" is requesting to create the following file:\n"
+#~ "%s"
+#~ msgid_plural ""
+#~ "Plugin \"%s\" is requesting to create the following files:\n"
+#~ "%s"
+#~ msgstr[0] ""
+#~ "Le plugin « %s » demande à créer le fichier suivant :\n"
+#~ "%s"
+#~ msgstr[1] ""
+#~ "Le plugin « %s » demande à créer les fichiers suivants :\n"
+#~ "%s"
+
+# AI Translated
+#, c-format, boost-format
+#~ msgid ""
+#~ "Plugin \"%s\" is requesting to delete the following file:\n"
+#~ "%s"
+#~ msgid_plural ""
+#~ "Plugin \"%s\" is requesting to delete the following files:\n"
+#~ "%s"
+#~ msgstr[0] ""
+#~ "Le plugin « %s » demande à supprimer le fichier suivant :\n"
+#~ "%s"
+#~ msgstr[1] ""
+#~ "Le plugin « %s » demande à supprimer les fichiers suivants :\n"
+#~ "%s"
+
+# AI Translated
+#~ msgid "import SVG failed: could not open svg."
+#~ msgstr "échec de l’import SVG : impossible d’ouvrir le SVG."
+
+# AI Translated
+#~ msgid "import SVG failed: could not parse imported svg data."
+#~ msgstr "échec de l’import SVG : impossible d’analyser les données SVG importées."

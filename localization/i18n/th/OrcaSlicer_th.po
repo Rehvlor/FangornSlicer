@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:21+0800\n"
+"POT-Creation-Date: 2026-11-17 13:42+0100\n"
 "PO-Revision-Date: 2026-06-19 13:40+0700\n"
 "Last-Translator: Icezaza\n"
 "Language-Team: Thai\n"
@@ -1102,10 +1102,8 @@ msgstr "หลังจากตัดแล้ว"
 msgid "Cut to parts"
 msgstr "ตัดเป็นชิ้นส่วน"
 
-# AI Translated
-#. TRN: Part assignments are the upper/lower cut groups changed by right-clicking parts.
-msgid "Reset the cutting plane, remove connectors, and clear part assignments."
-msgstr "รีเซ็ตระนาบการตัด ถอดตัวเชื่อมต่อออก และล้างการกำหนดชิ้นส่วน"
+msgid "Reset cutting plane and remove connectors"
+msgstr "รีเซ็ตระนาบการตัดและถอดตัวเชื่อมต่อออก"
 
 # AI Translated
 msgid "Reset Cut"
@@ -3318,8 +3316,9 @@ msgstr "โคลน"
 msgid "Simplify Model"
 msgstr "ลดความซับซ้อนของโมเดล"
 
-msgid "Subdivision mesh (Lost color)"
-msgstr "แบ่งตาข่าย (สีที่หายไป)"
+# AI Translated
+msgid "Subdivision mesh"
+msgstr "แบ่งย่อยเมช"
 
 msgid "Center"
 msgstr "กึ่งกลาง"
@@ -3551,11 +3550,11 @@ msgstr "ไม่อนุญาตให้ลบส่วนที่เป็
 msgid "Delete part"
 msgstr "ลบชิ้นส่วน"
 
-msgid "The target object contains only one part and can not be split."
-msgstr "วัตถุเป้าหมายมีเพียงส่วนเดียวและไม่สามารถแยกออกได้"
-
 msgid "Split to parts"
 msgstr "แยกเป็นส่วนๆ"
+
+msgid "The target object contains only one part and can not be split."
+msgstr "วัตถุเป้าหมายมีเพียงส่วนเดียวและไม่สามารถแยกออกได้"
 
 msgid "Assembly"
 msgstr "การประกอบ"
@@ -5751,10 +5750,6 @@ msgstr "เลือกลำดับการเปลี่ยนเครื
 # AI Translated
 msgid "Enable the prime tower and either disable purging in the prime tower or disable single extruder multimaterial mode."
 msgstr "เปิดใช้งาน Prime Tower และปิดการไล่เส้นใน Prime Tower หรือปิดใช้งานโหมดชุดดันเส้นเดี่ยวหลายวัสดุ"
-
-# AI Translated
-msgid "The Type 1 prime tower takes the prime volume from each filament, on its Multimaterial page."
-msgstr "Prime Tower ประเภทที่ 1 จะใช้ปริมาตร Prime จากเส้นพลาสติกแต่ละเส้น ในหน้า หลากหลายวัสดุ ของเส้นพลาสติกนั้น"
 
 # AI Translated
 msgid "Enable the prime tower to use this setting."
@@ -9013,6 +9008,10 @@ msgstr "มีปลั๊กอินเครือข่ายใหม่ใ
 msgid "Details"
 msgstr "รายละเอียด"
 
+# AI Translated
+msgid "Updates are available for your OrcaCloud plugins."
+msgstr "มีอัปเดตสำหรับปลั๊กอิน OrcaCloud ของคุณ"
+
 msgid "New printer config available."
 msgstr "มีการกำหนดค่าเครื่องพิมพ์ใหม่ให้ใช้งาน"
 
@@ -9160,29 +9159,6 @@ msgstr ""
 
 msgid "Error loading shaders"
 msgstr "เกิดข้อผิดพลาดในการโหลดเชเดอร์"
-
-# AI Translated
-#. TRN The OpenGL context could not be made current, so nothing can be drawn in the 3D view.
-msgid "OpenGL could not be activated for the 3D view, so it cannot be shown."
-msgstr "ไม่สามารถเปิดใช้งาน OpenGL สำหรับมุมมอง 3D ได้ จึงไม่สามารถแสดงผลได้"
-
-# AI Translated
-#. TRN %1% is the name of a graphics card or display adapter as Windows reports it, such as "Microsoft Basic Display Adapter".
-#, boost-format
-msgid "The window is on a display driven by \"%1%\"."
-msgstr "หน้าต่างนี้อยู่บนจอแสดงผลที่ควบคุมโดย \"%1%\""
-
-# AI Translated
-msgid "Make sure the display adapter driving this window's display is enabled and its driver is installed and up to date."
-msgstr "ตรวจสอบว่าการ์ดแสดงผลที่ควบคุมจอของหน้าต่างนี้เปิดใช้งานอยู่ และติดตั้งไดรเวอร์เวอร์ชันล่าสุดแล้ว"
-
-# AI Translated
-msgid "If the computer has more than one graphics card, connecting the monitor to another one may help."
-msgstr "หากคอมพิวเตอร์มีการ์ดจอมากกว่าหนึ่งตัว การเชื่อมต่อจอภาพเข้ากับการ์ดตัวอื่นอาจช่วยได้"
-
-# AI Translated
-msgid "If the problem remains, close any overlay or screen capture software and try again."
-msgstr "หากปัญหายังคงอยู่ ให้ปิดซอฟต์แวร์โอเวอร์เลย์หรือบันทึกหน้าจอทั้งหมด แล้วลองอีกครั้ง"
 
 msgctxt "Layers"
 msgid "Top"
@@ -9518,8 +9494,8 @@ msgid "Span"
 msgstr "Span"
 
 # AI Translated
-msgid "Drives every sliced path. Always tool 1 — use Tool 1 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
-msgstr "ควบคุมทุกเส้นทางที่สไลซ์ เป็นเครื่องมือ 1 เสมอ — ใช้ ตำแหน่งเครื่องมือ 1 ด้านบนเพื่อเลือกว่าเครื่องมือนี้อยู่ที่มุมใดของฐานพิมพ์ ไม่สามารถย้ายออกจากตารางได้"
+msgid "Drives every sliced path. Always tool 0 — use Tool 0 Position above to choose which corner of the bed it occupies. It cannot be moved from the grid."
+msgstr "ควบคุมทุกเส้นทางที่สไลซ์ เป็นเครื่องมือ 0 เสมอ — ใช้ ตำแหน่งเครื่องมือ 0 ด้านบนเพื่อเลือกว่าเครื่องมือนี้อยู่ที่มุมใดของฐานพิมพ์ ไม่สามารถย้ายออกจากตารางได้"
 
 # AI Translated
 msgid "Follows the Primary at the firmware level, printing the same paths offset into its own zone."
@@ -9829,10 +9805,6 @@ msgstr "ข้อมูลประเภทเส้นพลาสติกแ
 msgid "Do you want to save changes to \"%1%\"?"
 msgstr "คุณต้องการบันทึกการเปลี่ยนแปลงใน \"%1%\" หรือไม่?"
 
-# AI Translated
-msgid "UV Editor"
-msgstr "ตัวแก้ไข UV"
-
 #, c-format, boost-format
 msgid "Successfully unmounted. The device %s (%s) can now be safely removed from the computer."
 msgstr "ยกเลิกการต่อเชื่อมสำเร็จแล้ว ขณะนี้สามารถลบอุปกรณ์ %s (%s) ออกจากคอมพิวเตอร์ได้อย่างปลอดภัยแล้ว"
@@ -9868,6 +9840,17 @@ msgstr "ยุบแถบด้านข้าง"
 #, c-format, boost-format
 msgid "Loading file: %s"
 msgstr "กำลังโหลดไฟล์: %s"
+
+# AI Translated
+msgid "Some imported objects contain modifiers or parts with individual settings. They are shown as assemblies so that these settings remain visible."
+msgstr "วัตถุที่นำเข้าบางรายการมีตัวปรับแต่งหรือชิ้นส่วนที่มีการตั้งค่าเฉพาะ จึงแสดงเป็นชุดประกอบเพื่อให้ยังมองเห็นการตั้งค่าเหล่านี้ได้"
+
+# AI Translated
+msgid "Geometry import"
+msgstr "การนำเข้าข้อมูลเรขาคณิต"
+
+msgid "The file does not contain any geometry data."
+msgstr "ไฟล์นี้ไม่มีข้อมูลเรขาคณิตใดๆ"
 
 msgid "Load 3MF"
 msgstr "โหลด 3MF"
@@ -10006,9 +9989,6 @@ msgstr "คุณต้องการซิงค์ข้อมูลเคร
 # AI Translated
 msgid "This project contains a model made in the Design tab and no other geometry. Enable \"CAD feature (experimental)\" in Preferences and restart to see and edit it; it is kept when the project is saved."
 msgstr "โปรเจกต์นี้มีโมเดลที่สร้างในแท็บออกแบบและไม่มีรูปทรงเรขาคณิตอื่น เปิดใช้ \"ฟังก์ชัน CAD (ทดลอง)\" ในการตั้งค่าแล้วรีสตาร์ทเพื่อดูและแก้ไขโมเดลนี้ โมเดลจะยังคงอยู่เมื่อบันทึกโปรเจกต์"
-
-msgid "The file does not contain any geometry data."
-msgstr "ไฟล์นี้ไม่มีข้อมูลเรขาคณิตใดๆ"
 
 msgid "Your object appears to be too large, do you want to scale it down to fit the print bed automatically?"
 msgstr "วัตถุของคุณดูใหญ่เกินไป คุณต้องการย่อขนาดให้พอดีกับฐานพิมพ์โดยอัตโนมัติหรือไม่"
@@ -10207,6 +10187,10 @@ msgid ""
 msgstr ""
 "ตรวจพบข้อควรระวังของโหมดขนาน IDEX/IQEX ดังต่อไปนี้:\n"
 "\n"
+
+# AI Translated
+msgid "UV Editor"
+msgstr "ตัวแก้ไข UV"
 
 msgid "Network plug-in switched successfully."
 msgstr "สลับปลั๊กอินเครือข่ายสำเร็จแล้ว"
@@ -10889,11 +10873,50 @@ msgstr "เรนเดอร์บน GPU แยก"
 msgid "On a computer with two GPUs, run OrcaSlicer on the discrete GPU instead of the one that drives the display. Some Wayland systems cannot show frames rendered on the other GPU, or fail to open the window at all. Turn this off if the 3D view stays empty; if OrcaSlicer no longer starts, start it once with DRI_PRIME=0 in the environment to get back here."
 msgstr "บนคอมพิวเตอร์ที่มี GPU สองตัว ให้รัน OrcaSlicer บน GPU แยกแทน GPU ที่ใช้แสดงผลหน้าจอ ระบบ Wayland บางระบบไม่สามารถแสดงเฟรมที่เรนเดอร์บน GPU อีกตัวได้ หรือเปิดหน้าต่างไม่ได้เลย ให้ปิดตัวเลือกนี้หากมุมมอง 3 มิติว่างเปล่า หาก OrcaSlicer เปิดไม่ขึ้นอีก ให้เริ่มโปรแกรมหนึ่งครั้งโดยตั้งค่า DRI_PRIME=0 ในตัวแปรสภาพแวดล้อม เพื่อกลับมาที่หน้านี้"
 
-msgid "Downloads folder"
-msgstr "โฟลเดอร์ดาวน์โหลด"
+msgid "Features"
+msgstr "คุณสมบัติ"
 
-msgid "Target folder for downloaded items"
-msgstr "โฟลเดอร์เป้าหมายสำหรับรายการที่ดาวน์โหลด"
+msgid "Multi device management"
+msgstr "การจัดการอุปกรณ์หลายเครื่อง"
+
+msgid "With this option enabled, you can send a task to multiple devices at the same time and manage multiple devices."
+msgstr "เมื่อเปิดใช้งานตัวเลือกนี้ คุณสามารถส่งงานไปยังอุปกรณ์หลายเครื่องพร้อมกันและจัดการอุปกรณ์หลายเครื่องได้"
+
+# AI Translated
+msgid "CAD feature (experimental)"
+msgstr "ฟังก์ชัน CAD (ทดลอง)"
+
+# AI Translated
+msgid "With this option enabled, the Design tab is shown, where models can be built and edited parametrically. This feature is experimental and still under development."
+msgstr "เมื่อเปิดใช้ตัวเลือกนี้ จะแสดงแท็บออกแบบ ซึ่งสามารถสร้างและแก้ไขโมเดลแบบพาราเมตริกได้ ฟังก์ชันนี้อยู่ในขั้นทดลองและยังอยู่ระหว่างการพัฒนา"
+
+msgid "Pop up to select filament grouping mode"
+msgstr "ปรากฏขึ้นเพื่อเลือกโหมดการจัดกลุ่มเส้นพลาสติก"
+
+msgid "Clear my choice on..."
+msgstr "ล้างตัวเลือกของฉันใน..."
+
+msgid "Unsaved projects"
+msgstr "โปรเจ็กต์ที่ยังไม่ได้บันทึก"
+
+msgid "Clear my choice on the unsaved projects."
+msgstr "ล้างตัวเลือกของฉันในโครงการที่ยังไม่ได้บันทึก"
+
+msgid "Unsaved presets"
+msgstr "ค่าที่ตั้งล่วงหน้าที่ไม่ได้บันทึกไว้"
+
+msgid "Clear my choice on the unsaved presets."
+msgstr "ล้างตัวเลือกของฉันในการตั้งค่าล่วงหน้าที่ยังไม่ได้บันทึก"
+
+msgid "Synchronizing printer preset"
+msgstr "กำลังซิงโครไนซ์การตั้งค่าเครื่องพิมพ์ล่วงหน้า"
+
+msgid "Clear my choice for synchronizing printer preset after loading the file."
+msgstr "ล้างตัวเลือกของฉันในการซิงโครไนซ์พรีเซ็ตเครื่องพิมพ์หลังจากโหลดไฟล์"
+
+# AI Translated
+msgid "Files"
+msgstr "ไฟล์"
 
 msgid "Load All"
 msgstr "โหลดทั้งหมด"
@@ -10919,6 +10942,14 @@ msgstr "การสำรองข้อมูลอัตโนมัติ"
 msgid "Backup your project periodically to help with restoring from an occasional crash."
 msgstr "สำรองข้อมูลโปรเจ็กต์ของคุณเป็นระยะเพื่อกู้คืนจากข้อขัดข้องเป็นครั้งคราว"
 
+# AI Translated
+msgid "Store full source file paths in projects"
+msgstr "จัดเก็บพาธไฟล์ต้นฉบับแบบเต็มในโปรเจกต์"
+
+# AI Translated
+msgid "If enabled, saved projects store the absolute path to imported source files (STEP/STL/...), so \"Reload from disk\" still works when the source file is kept in a different folder than the project. If disabled, only the filename is stored, which keeps projects portable and avoids embedding absolute paths."
+msgstr "หากเปิดใช้งาน โปรเจกต์ที่บันทึกจะจัดเก็บพาธแบบสัมบูรณ์ไปยังไฟล์ต้นฉบับที่นำเข้า (STEP/STL/...) ดังนั้น \"Reload from disk\" จะยังคงทำงานได้เมื่อไฟล์ต้นฉบับถูกเก็บไว้ในโฟลเดอร์อื่นที่ไม่ใช่โฟลเดอร์ของโปรเจกต์ หากปิดใช้งาน จะจัดเก็บเฉพาะชื่อไฟล์ ซึ่งช่วยให้โปรเจกต์พกพาได้และหลีกเลี่ยงการฝังพาธแบบสัมบูรณ์"
+
 msgid "Maximum recent files"
 msgstr "ไฟล์ล่าสุดสูงสุด"
 
@@ -10928,18 +10959,61 @@ msgstr "จำนวนไฟล์ล่าสุดสูงสุด"
 msgid "Add STL/STEP files to recent files list"
 msgstr "เพิ่มไฟล์ STL/STEP ไปยังรายการไฟล์ล่าสุด"
 
+# AI Translated
+msgid "Folder paths"
+msgstr "พาธโฟลเดอร์"
+
+msgid "Downloads folder"
+msgstr "โฟลเดอร์ดาวน์โหลด"
+
+msgid "Target folder for downloaded items"
+msgstr "โฟลเดอร์เป้าหมายสำหรับรายการที่ดาวน์โหลด"
+
+# AI Translated
+msgid "File import"
+msgstr "การนำเข้าไฟล์"
+
+# AI Translated
+msgid "Ask how to handle unsupported characters in imported names"
+msgstr "ถามวิธีจัดการอักขระที่ไม่รองรับในชื่อที่นำเข้า"
+
+# AI Translated
+msgid "Show the removal or replacement choices when original names contain unsupported characters."
+msgstr "แสดงตัวเลือกการลบหรือแทนที่เมื่อชื่อต้นฉบับมีอักขระที่ไม่รองรับ"
+
+# AI Translated
+msgid "3MF import"
+msgstr "การนำเข้า 3MF"
+
+# AI Translated
+msgid "Show options when importing"
+msgstr "แสดงตัวเลือกเมื่อนำเข้า"
+
+# AI Translated
+msgid "Show original-name and sorting options when importing a 3MF without project settings into the current project."
+msgstr "แสดงตัวเลือกชื่อต้นฉบับและการเรียงลำดับเมื่อนำเข้า 3MF ที่ไม่มีการตั้งค่าโปรเจกต์เข้าสู่โปรเจกต์ปัจจุบัน"
+
+# AI Translated
+msgid "Keep original names"
+msgstr "เก็บชื่อต้นฉบับไว้"
+
+# AI Translated
+msgid "Use the body names stored in the imported file when it contains them."
+msgstr "ใช้ชื่อบอดี้ที่เก็บไว้ในไฟล์ที่นำเข้า หากไฟล์มีชื่อเหล่านั้น"
+
 msgid "Don't warn when loading 3MF with modified G-code"
 msgstr "อย่าเตือนเมื่อโหลด 3MF ด้วย G-code ที่แก้ไขแล้ว"
 
-msgid "Show options when importing STEP file"
-msgstr "แสดงตัวเลือกเมื่อนำเข้าไฟล์ STEP"
+# AI Translated
+msgid "STEP import"
+msgstr "การนำเข้า STEP"
 
 msgid "If enabled, a parameter settings dialog will appear during STEP file import."
 msgstr "หากเปิดใช้งาน กล่องโต้ตอบการตั้งค่าพารามิเตอร์จะปรากฏขึ้นระหว่างการนำเข้าไฟล์ STEP"
 
 # AI Translated
-msgid "STEP importing: linear deflection"
-msgstr "การนำเข้า STEP: การเบี่ยงเบนเชิงเส้น"
+msgid "Linear deflection"
+msgstr "การโก่งตัวเชิงเส้น"
 
 # AI Translated
 msgid ""
@@ -10954,8 +11028,8 @@ msgstr ""
 "ค่าเริ่มต้น: 0.003 mm"
 
 # AI Translated
-msgid "STEP importing: angle deflection"
-msgstr "การนำเข้า STEP: การเบี่ยงเบนเชิงมุม"
+msgid "Angle deflection"
+msgstr "การโก่งตัวของมุม"
 
 # AI Translated
 msgid ""
@@ -10970,18 +11044,30 @@ msgstr ""
 "ค่าเริ่มต้น: 0.5"
 
 # AI Translated
-msgid "STEP importing: Split into multiple objects"
-msgstr "การนำเข้า STEP: แยกเป็นหลายวัตถุ"
+msgid "Split into multiple objects"
+msgstr "แยกเป็นหลายวัตถุ"
 
 # AI Translated
 msgid ""
 "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
 "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
-"Default: disabled."
+"Default: enabled."
 msgstr ""
 "หากเปิดใช้งาน รูปทรง compound และ compsolid ในไฟล์ STEP ที่นำเข้าจะถูกแยกเป็นหลายวัตถุ\n"
 "ใช้เป็นค่าเริ่มต้นในกล่องโต้ตอบการนำเข้า หรือใช้โดยตรงเมื่อปิดกล่องโต้ตอบการนำเข้า\n"
-"ค่าเริ่มต้น: ปิดใช้งาน"
+"ค่าเริ่มต้น: เปิดใช้งาน"
+
+# AI Translated
+msgid "AMF import"
+msgstr "การนำเข้า AMF"
+
+# AI Translated
+msgid "Show body grouping, original-name and sorting options when importing geometry into the current project."
+msgstr "แสดงตัวเลือกการจัดกลุ่มบอดี้ ชื่อต้นฉบับ และการเรียงลำดับ เมื่อนำเข้าข้อมูลเรขาคณิตเข้าสู่โปรเจกต์ปัจจุบัน"
+
+# AI Translated
+msgid "DRC export"
+msgstr "การส่งออก DRC"
 
 msgid "Quality level for Draco export"
 msgstr "ระดับคุณภาพสำหรับการส่งออกของ Draco"
@@ -10998,13 +11084,122 @@ msgstr ""
 "0 = การบีบอัดแบบไม่สูญเสีย (รูปทรงเรขาคณิตจะถูกรักษาไว้อย่างแม่นยำเต็มที่) ค่าการสูญเสียที่ถูกต้องมีตั้งแต่ 8 ถึง 30\n"
 "ค่าที่ต่ำกว่าจะทำให้ไฟล์มีขนาดเล็กลง แต่สูญเสียรายละเอียดทางเรขาคณิตมากขึ้น ค่าที่สูงกว่าจะรักษารายละเอียดได้มากขึ้นโดยที่ไฟล์มีขนาดใหญ่กว่า"
 
-# AI Translated
-msgid "Store full source file paths in projects"
-msgstr "จัดเก็บพาธไฟล์ต้นฉบับแบบเต็มในโปรเจกต์"
+msgid "Associate files to OrcaSlicer"
+msgstr "เชื่อมโยงไฟล์กับ OrcaSlicer"
+
+msgid "File associations for the Microsoft Store version are managed by Windows Settings."
+msgstr "การเชื่อมโยงไฟล์สำหรับเวอร์ชัน Microsoft Store จัดการผ่านการตั้งค่า Windows"
+
+msgid "Open Windows Default Apps Settings"
+msgstr "เปิดการตั้งค่าแอปเริ่มต้นของ Windows"
+
+msgid "Associate 3MF files to OrcaSlicer"
+msgstr "เชื่อมโยงไฟล์ 3MF กับ OrcaSlicer"
+
+msgid "If enabled, this sets OrcaSlicer as the default application to open 3MF files."
+msgstr "หากเปิดใช้งาน ให้ตั้งค่า OrcaSlicer เป็นแอปพลิเคชันเริ่มต้นเพื่อเปิดไฟล์ 3MF"
+
+msgid "Associate DRC files to OrcaSlicer"
+msgstr "เชื่อมโยงไฟล์ DRC กับ OrcaSlicer"
+
+msgid "If enabled, sets OrcaSlicer as default application to open DRC files."
+msgstr "หากเปิดใช้งาน ให้ตั้งค่า OrcaSlicer เป็นแอปพลิเคชันเริ่มต้นเพื่อเปิดไฟล์ DRC"
+
+msgid "Associate STL files to OrcaSlicer"
+msgstr "เชื่อมโยงไฟล์ STL กับ OrcaSlicer"
+
+msgid "If enabled, this sets OrcaSlicer as the default application to open STL files."
+msgstr "หากเปิดใช้งาน ให้ตั้งค่า OrcaSlicer เป็นแอปพลิเคชันเริ่มต้นเพื่อเปิดไฟล์ STL"
+
+msgid "Associate STEP files to OrcaSlicer"
+msgstr "เชื่อมโยงไฟล์ STEP กับ OrcaSlicer"
+
+msgid "If enabled, this sets OrcaSlicer as the default application to open STEP files."
+msgstr "หากเปิดใช้งาน ให้ตั้งค่า OrcaSlicer เป็นแอปพลิเคชันเริ่มต้นเพื่อเปิดไฟล์ STEP"
+
+msgid "Associate web links to OrcaSlicer"
+msgstr "เชื่อมโยงเว็บลิงก์กับ OrcaSlicer"
+
+msgid "Behaviour"
+msgstr "พฤติกรรม"
+
+msgid "Auto flush after changing..."
+msgstr "ไล่เส้นอัตโนมัติหลังเปลี่ยน..."
+
+msgid "Auto calculate flushing volumes when selected values changed"
+msgstr "คำนวณปริมาณการไล่เส้นชิ่งอัตโนมัติเมื่อค่าที่เลือกมีการเปลี่ยนแปลง"
+
+msgid "Auto arrange plate after cloning"
+msgstr "จัดเรียงจานอัตโนมัติหลังจากการโคลน"
+
+msgid "Auto slice after changes"
+msgstr "แบ่งส่วนอัตโนมัติหลังจากการเปลี่ยนแปลง"
+
+msgid "If enabled, OrcaSlicer will re-slice automatically whenever slicing-related settings change."
+msgstr "หากเปิดใช้งาน OrcaSlicer จะแบ่งส่วนใหม่โดยอัตโนมัติทุกครั้งที่การตั้งค่าที่เกี่ยวข้องกับการแบ่งมีการเปลี่ยนแปลง"
+
+msgid "Delay in seconds before auto slicing starts, allowing multiple edits to be grouped. Use 0 to slice immediately."
+msgstr "หน่วงเวลาเป็นวินาทีก่อนที่การแบ่งส่วนอัตโนมัติจะเริ่มขึ้น ทำให้สามารถจัดกลุ่มการแก้ไขได้หลายรายการ ใช้ 0 เพื่อสไลซ์ทันที"
 
 # AI Translated
-msgid "If enabled, saved projects store the absolute path to imported source files (STEP/STL/...), so \"Reload from disk\" still works when the source file is kept in a different folder than the project. If disabled, only the filename is stored, which keeps projects portable and avoids embedding absolute paths."
-msgstr "หากเปิดใช้งาน โปรเจกต์ที่บันทึกจะจัดเก็บพาธแบบสัมบูรณ์ไปยังไฟล์ต้นฉบับที่นำเข้า (STEP/STL/...) ดังนั้น \"Reload from disk\" จะยังคงทำงานได้เมื่อไฟล์ต้นฉบับถูกเก็บไว้ในโฟลเดอร์อื่นที่ไม่ใช่โฟลเดอร์ของโปรเจกต์ หากปิดใช้งาน จะจัดเก็บเฉพาะชื่อไฟล์ ซึ่งช่วยให้โปรเจกต์พกพาได้และหลีกเลี่ยงการฝังพาธแบบสัมบูรณ์"
+msgid "Show options when adding a primitive"
+msgstr "แสดงตัวเลือกเมื่อเพิ่มรูปทรงพื้นฐาน"
+
+# AI Translated
+msgid "If enabled, a dialog asks for the dimensions of a primitive shape before it is added."
+msgstr "หากเปิดใช้งาน กล่องโต้ตอบจะถามขนาดของรูปทรงพื้นฐานก่อนเพิ่ม"
+
+msgid "Remove mixed temperature restriction"
+msgstr "ลบข้อจำกัดอุณหภูมิแบบผสม"
+
+msgid "With this option enabled, you can print materials with a large temperature difference together."
+msgstr "เมื่อเปิดใช้งานตัวเลือกนี้ คุณสามารถพิมพ์วัสดุที่มีอุณหภูมิแตกต่างกันมากร่วมกันได้"
+
+# AI Translated
+msgid "Remember last print action"
+msgstr "จดจำการดำเนินการพิมพ์ล่าสุด"
+
+# AI Translated
+msgid "If enabled, OrcaSlicer will remember the last selected option in the print button's dropdown (e.g. Print, Export plate sliced file, Export G-code file) and use it as the default on next startup."
+msgstr "หากเปิดใช้งาน OrcaSlicer จะจดจำตัวเลือกล่าสุดที่เลือกในเมนูดรอปดาวน์ของปุ่มพิมพ์ (เช่น พิมพ์, ส่งออกไฟล์เพลตที่สไลซ์แล้ว, ส่งออกไฟล์ G-code) และใช้เป็นค่าเริ่มต้นเมื่อเปิดโปรแกรมครั้งถัดไป"
+
+# AI Translated
+msgid "Default view type"
+msgstr "ประเภทมุมมองเริ่มต้น"
+
+# AI Translated
+msgid ""
+"The color scheme the sliced preview opens with.\n"
+"Automatic: Filament for multi material prints, Line Type for single material ones.\n"
+"Last used: the view type you selected last.\n"
+"Any other value always opens that view type.\n"
+"You can still switch the view type in the preview afterwards."
+msgstr ""
+"รูปแบบสีที่ใช้เมื่อเปิดพรีวิวที่สไลซ์แล้ว\n"
+"อัตโนมัติ: เส้นพลาสติก สำหรับงานพิมพ์หลายวัสดุ และประเภทเส้น สำหรับงานพิมพ์วัสดุเดียว\n"
+"ใช้ล่าสุด: ประเภทมุมมองที่คุณเลือกครั้งล่าสุด\n"
+"ค่าอื่น ๆ จะเปิดประเภทมุมมองนั้นเสมอ\n"
+"คุณยังสามารถสลับประเภทมุมมองในพรีวิวได้ในภายหลัง"
+
+# AI Translated
+msgid "Dim lower layers"
+msgstr "หรี่เลเยอร์ด้านล่าง"
+
+# AI Translated
+msgid "When scrubbing the layer slider in the sliced preview, render the layers below the current one darkened so that only the layer being viewed is shown at full brightness."
+msgstr "เมื่อเลื่อนแถบเลเยอร์ในตัวอย่างที่สไลซ์แล้ว จะแสดงเลเยอร์ที่อยู่ต่ำกว่าเลเยอร์ปัจจุบันแบบมืดลง เพื่อให้เห็นเฉพาะเลเยอร์ที่กำลังดูอยู่ด้วยความสว่างเต็มที่"
+
+# AI Translated
+msgid "Dimmed layer brightness"
+msgstr "ความสว่างของเลเยอร์ที่หรี่"
+
+# AI Translated
+msgid ""
+"How brightly the dimmed layers are rendered when \"Dim lower layers\" is enabled.\n"
+"99% is barely darkened, 0% renders them black. Capped at 99% because 100% would be the same as disabling the option."
+msgstr ""
+"ความสว่างในการแสดงผลของเลเยอร์ที่ถูกหรี่ เมื่อเปิดใช้งาน \"หรี่เลเยอร์ด้านล่าง\"\n"
+"99% คือหรี่ลงเพียงเล็กน้อย ส่วน 0% จะแสดงเป็นสีดำ ค่าสูงสุดถูกจำกัดไว้ที่ 99% เพราะ 100% จะให้ผลเหมือนกับการปิดตัวเลือกนี้"
 
 msgid "Preset"
 msgstr "พรีเซ็ต"
@@ -11042,14 +11237,37 @@ msgstr "แสดงการแจ้งเตือนโปรไฟล์ท
 msgid "Show a notification with a link to browse shared profiles when the selected printer is changed."
 msgstr "แสดงการแจ้งเตือนพร้อมลิงก์เพื่อเรียกดูโปรไฟล์ที่แชร์เมื่อเครื่องพิมพ์ที่เลือกมีการเปลี่ยนแปลง"
 
-msgid "Features"
-msgstr "คุณสมบัติ"
+# AI Translated
+msgid "Visible plugin pages"
+msgstr "หน้าปลั๊กอินที่แสดง"
 
-msgid "Multi device management"
-msgstr "การจัดการอุปกรณ์หลายเครื่อง"
+# AI Translated
+msgid "pages"
+msgstr "หน้า"
 
-msgid "With this option enabled, you can send a task to multiple devices at the same time and manage multiple devices."
-msgstr "เมื่อเปิดใช้งานตัวเลือกนี้ คุณสามารถส่งงานไปยังอุปกรณ์หลายเครื่องพร้อมกันและจัดการอุปกรณ์หลายเครื่องได้"
+# AI Translated
+msgid "Number of plugin pages shown as fixed tabs before the remaining pages collapse into a dropdown on the last tab."
+msgstr "จำนวนหน้าปลั๊กอินที่แสดงเป็นแท็บถาวร ก่อนที่หน้าที่เหลือจะถูกยุบรวมเป็นเมนูแบบเลื่อนลงในแท็บสุดท้าย"
+
+# AI Translated
+msgid "Draw mate connectors as a face"
+msgstr "วาดตัวเชื่อมเมทเป็นผิวหน้า"
+
+# AI Translated
+msgid "In the Design tab, draw a mate connector as a small face instead of the conventional disc with a roll quadrant. A face shows its orientation at a glance, without learning the disc convention. Turn this off for the conventional CAD representation."
+msgstr "ในแท็บออกแบบ วาดตัวเชื่อมเมทเป็นผิวหน้าขนาดเล็กแทนแผ่นกลมแบบดั้งเดิมที่มีควอดแรนต์แสดงการหมุน ผิวหน้าแสดงทิศทางได้ในทันทีโดยไม่ต้องเรียนรู้รูปแบบของแผ่นกลม ปิดตัวเลือกนี้เพื่อใช้การแสดงผลแบบ CAD ดั้งเดิม"
+
+# AI Translated
+msgid "Auto-close sketch loops"
+msgstr "ปิดลูปสเก็ตช์อัตโนมัติ"
+
+# AI Translated
+msgid "Treat sketch endpoints within 0.001 mm as one joint and weld the loop shut. Off: only exactly coincident endpoints join, so a loop with a tiny gap is shown as open instead of being closed for you. Saved with each design; applies to designs started after the change."
+msgstr "ถือว่าจุดปลายของสเก็ตช์ที่ห่างกันไม่เกิน 0.001 มม. เป็นจุดต่อเดียวกัน และเชื่อมลูปให้ปิด ปิด: เชื่อมเฉพาะจุดปลายที่ทับกันพอดีเท่านั้น ลูปที่มีช่องว่างเล็กน้อยจึงแสดงเป็นลูปเปิด แทนที่จะถูกปิดให้โดยอัตโนมัติ บันทึกไว้กับแต่ละงานออกแบบ และมีผลกับงานออกแบบที่เริ่มหลังจากการเปลี่ยนแปลง"
+
+# AI Translated
+msgid "Speed dial"
+msgstr "Speed Dial"
 
 # AI Translated
 msgid "Open the Speed Dial from the keyboard"
@@ -11071,72 +11289,6 @@ msgstr "คำสั่ง"
 # AI Translated
 msgid "How many recently launched actions to show at the top of the Speed Dial. Set to 0 to hide recent actions."
 msgstr "จำนวนคำสั่งที่เรียกใช้ล่าสุดที่จะแสดงที่ด้านบนของ Speed Dial ตั้งค่าเป็น 0 เพื่อซ่อนคำสั่งล่าสุด"
-
-# AI Translated
-msgid "CAD feature (experimental)"
-msgstr "ฟังก์ชัน CAD (ทดลอง)"
-
-# AI Translated
-msgid "With this option enabled, the Design tab is shown, where models can be built and edited parametrically. This feature is experimental and still under development."
-msgstr "เมื่อเปิดใช้ตัวเลือกนี้ จะแสดงแท็บออกแบบ ซึ่งสามารถสร้างและแก้ไขโมเดลแบบพาราเมตริกได้ ฟังก์ชันนี้อยู่ในขั้นทดลองและยังอยู่ระหว่างการพัฒนา"
-
-msgid "Pop up to select filament grouping mode"
-msgstr "ปรากฏขึ้นเพื่อเลือกโหมดการจัดกลุ่มเส้นพลาสติก"
-
-# AI Translated
-msgid "Visible plugin pages"
-msgstr "หน้าปลั๊กอินที่แสดง"
-
-# AI Translated
-msgid "pages"
-msgstr "หน้า"
-
-# AI Translated
-msgid "Number of plugin pages shown as fixed tabs before the remaining pages collapse into a dropdown on the last tab."
-msgstr "จำนวนหน้าปลั๊กอินที่แสดงเป็นแท็บถาวร ก่อนที่หน้าที่เหลือจะถูกยุบรวมเป็นเมนูแบบเลื่อนลงในแท็บสุดท้าย"
-
-msgid "Behavior"
-msgstr "พฤติกรรม"
-
-msgid "Auto flush after changing..."
-msgstr "ไล่เส้นอัตโนมัติหลังเปลี่ยน..."
-
-msgid "Auto calculate flushing volumes when selected values changed"
-msgstr "คำนวณปริมาณการไล่เส้นชิ่งอัตโนมัติเมื่อค่าที่เลือกมีการเปลี่ยนแปลง"
-
-msgid "Auto arrange plate after cloning"
-msgstr "จัดเรียงจานอัตโนมัติหลังจากการโคลน"
-
-# AI Translated
-msgid "Show options when adding a primitive"
-msgstr "แสดงตัวเลือกเมื่อเพิ่มรูปทรงพื้นฐาน"
-
-# AI Translated
-msgid "If enabled, a dialog asks for the dimensions of a primitive shape before it is added."
-msgstr "หากเปิดใช้งาน กล่องโต้ตอบจะถามขนาดของรูปทรงพื้นฐานก่อนเพิ่ม"
-
-msgid "Auto slice after changes"
-msgstr "แบ่งส่วนอัตโนมัติหลังจากการเปลี่ยนแปลง"
-
-msgid "If enabled, OrcaSlicer will re-slice automatically whenever slicing-related settings change."
-msgstr "หากเปิดใช้งาน OrcaSlicer จะแบ่งส่วนใหม่โดยอัตโนมัติทุกครั้งที่การตั้งค่าที่เกี่ยวข้องกับการแบ่งมีการเปลี่ยนแปลง"
-
-msgid "Delay in seconds before auto slicing starts, allowing multiple edits to be grouped. Use 0 to slice immediately."
-msgstr "หน่วงเวลาเป็นวินาทีก่อนที่การแบ่งส่วนอัตโนมัติจะเริ่มขึ้น ทำให้สามารถจัดกลุ่มการแก้ไขได้หลายรายการ ใช้ 0 เพื่อสไลซ์ทันที"
-
-msgid "Remove mixed temperature restriction"
-msgstr "ลบข้อจำกัดอุณหภูมิแบบผสม"
-
-msgid "With this option enabled, you can print materials with a large temperature difference together."
-msgstr "เมื่อเปิดใช้งานตัวเลือกนี้ คุณสามารถพิมพ์วัสดุที่มีอุณหภูมิแตกต่างกันมากร่วมกันได้"
-
-# AI Translated
-msgid "Remember last print action"
-msgstr "จดจำการดำเนินการพิมพ์ล่าสุด"
-
-# AI Translated
-msgid "If enabled, OrcaSlicer will remember the last selected option in the print button's dropdown (e.g. Print, Export plate sliced file, Export G-code file) and use it as the default on next startup."
-msgstr "หากเปิดใช้งาน OrcaSlicer จะจดจำตัวเลือกล่าสุดที่เลือกในเมนูดรอปดาวน์ของปุ่มพิมพ์ (เช่น พิมพ์, ส่งออกไฟล์เพลตที่สไลซ์แล้ว, ส่งออกไฟล์ G-code) และใช้เป็นค่าเริ่มต้นเมื่อเปิดโปรแกรมครั้งถัดไป"
 
 msgid "Camera"
 msgstr "กล้อง"
@@ -11180,22 +11332,6 @@ msgstr "ย้อนกลับการซูมเมาส์"
 msgid "If enabled, reverses the direction of zoom with mouse wheel."
 msgstr "หากเปิดใช้งาน จะกลับทิศทางการซูมด้วยล้อเลื่อนของเมาส์"
 
-# AI Translated
-msgid "Draw mate connectors as a face"
-msgstr "วาดตัวเชื่อมเมทเป็นผิวหน้า"
-
-# AI Translated
-msgid "In the Design tab, draw a mate connector as a small face instead of the conventional disc with a roll quadrant. A face shows its orientation at a glance, without learning the disc convention. Turn this off for the conventional CAD representation."
-msgstr "ในแท็บออกแบบ วาดตัวเชื่อมเมทเป็นผิวหน้าขนาดเล็กแทนแผ่นกลมแบบดั้งเดิมที่มีควอดแรนต์แสดงการหมุน ผิวหน้าแสดงทิศทางได้ในทันทีโดยไม่ต้องเรียนรู้รูปแบบของแผ่นกลม ปิดตัวเลือกนี้เพื่อใช้การแสดงผลแบบ CAD ดั้งเดิม"
-
-# AI Translated
-msgid "Auto-close sketch loops"
-msgstr "ปิดลูปสเก็ตช์อัตโนมัติ"
-
-# AI Translated
-msgid "Treat sketch endpoints within 0.001 mm as one joint and weld the loop shut. Off: only exactly coincident endpoints join, so a loop with a tiny gap is shown as open instead of being closed for you. Saved with each design; applies to designs started after the change."
-msgstr "ถือว่าจุดปลายของสเก็ตช์ที่ห่างกันไม่เกิน 0.001 มม. เป็นจุดต่อเดียวกัน และเชื่อมลูปให้ปิด ปิด: เชื่อมเฉพาะจุดปลายที่ทับกันพอดีเท่านั้น ลูปที่มีช่องว่างเล็กน้อยจึงแสดงเป็นลูปเปิด แทนที่จะถูกปิดให้โดยอัตโนมัติ บันทึกไว้กับแต่ละงานออกแบบ และมีผลกับงานออกแบบที่เริ่มหลังจากการเปลี่ยนแปลง"
-
 msgid "Pan"
 msgstr "แพน"
 
@@ -11229,27 +11365,6 @@ msgstr "แป้นพิมพ์ลัด"
 msgid "Choose the key for each action."
 msgstr "เลือกปุ่มสำหรับแต่ละคำสั่ง"
 
-msgid "Clear my choice on..."
-msgstr "ล้างตัวเลือกของฉันใน..."
-
-msgid "Unsaved projects"
-msgstr "โปรเจ็กต์ที่ยังไม่ได้บันทึก"
-
-msgid "Clear my choice on the unsaved projects."
-msgstr "ล้างตัวเลือกของฉันในโครงการที่ยังไม่ได้บันทึก"
-
-msgid "Unsaved presets"
-msgstr "ค่าที่ตั้งล่วงหน้าที่ไม่ได้บันทึกไว้"
-
-msgid "Clear my choice on the unsaved presets."
-msgstr "ล้างตัวเลือกของฉันในการตั้งค่าล่วงหน้าที่ยังไม่ได้บันทึก"
-
-msgid "Synchronizing printer preset"
-msgstr "กำลังซิงโครไนซ์การตั้งค่าเครื่องพิมพ์ล่วงหน้า"
-
-msgid "Clear my choice for synchronizing printer preset after loading the file."
-msgstr "ล้างตัวเลือกของฉันในการซิงโครไนซ์พรีเซ็ตเครื่องพิมพ์หลังจากโหลดไฟล์"
-
 msgid "Graphics"
 msgstr "กราฟิก"
 
@@ -11265,6 +11380,14 @@ msgstr ""
 "ใช้เส้นปกติแบบเรียบกับโมเดล\n"
 "\n"
 "ต้องโหลดฉากใหม่ด้วยตนเองเพื่อให้มีผล (คลิกขวาบนมุมมอง 3D → \"Reload All\")"
+
+# AI Translated
+msgid "Translucent filaments"
+msgstr "เส้นพลาสติกโปร่งแสง"
+
+# AI Translated
+msgid "Draw the toolpaths of filaments whose color is partly transparent as see-through, as the 3D view draws their objects. Turn it off to draw every filament opaque."
+msgstr "แสดงเส้นทางเครื่องมือของเส้นพลาสติกที่มีสีโปร่งใสบางส่วนให้มองทะลุได้ เหมือนที่มุมมอง 3D แสดงวัตถุของเส้นพลาสติกเหล่านั้น ปิดตัวเลือกนี้เพื่อแสดงเส้นพลาสติกทุกเส้นแบบทึบ"
 
 msgid "Phong shading"
 msgstr "การแรเงาแบบ Phong"
@@ -11461,56 +11584,6 @@ msgstr "เรียกใช้"
 msgid "Replaces the current project with the OrcaSliced Combo, then measures the frame rate and render timings while the camera turns around it in Prepare and Preview, and while the layer slider moves through the sliced layers."
 msgstr "แทนที่โปรเจกต์ปัจจุบันด้วย OrcaSliced Combo จากนั้นวัดอัตราเฟรมและเวลาในการเรนเดอร์ขณะที่กล้องหมุนรอบโมเดลในเตรียมพิมพ์และพรีวิว และขณะที่แถบเลื่อนเลเยอร์เคลื่อนผ่านเลเยอร์ที่สไลซ์แล้ว"
 
-# AI Translated
-msgid "G-code Preview"
-msgstr "ตัวอย่าง G-code"
-
-# AI Translated
-msgid "Default view type"
-msgstr "ประเภทมุมมองเริ่มต้น"
-
-# AI Translated
-msgid ""
-"The color scheme the sliced preview opens with.\n"
-"Automatic: Filament for multi material prints, Line Type for single material ones.\n"
-"Last used: the view type you selected last.\n"
-"Any other value always opens that view type.\n"
-"You can still switch the view type in the preview afterwards."
-msgstr ""
-"รูปแบบสีที่ใช้เมื่อเปิดพรีวิวที่สไลซ์แล้ว\n"
-"อัตโนมัติ: เส้นพลาสติก สำหรับงานพิมพ์หลายวัสดุ และประเภทเส้น สำหรับงานพิมพ์วัสดุเดียว\n"
-"ใช้ล่าสุด: ประเภทมุมมองที่คุณเลือกครั้งล่าสุด\n"
-"ค่าอื่น ๆ จะเปิดประเภทมุมมองนั้นเสมอ\n"
-"คุณยังสามารถสลับประเภทมุมมองในพรีวิวได้ในภายหลัง"
-
-# AI Translated
-msgid "Dim lower layers"
-msgstr "หรี่เลเยอร์ด้านล่าง"
-
-# AI Translated
-msgid "When scrubbing the layer slider in the sliced preview, render the layers below the current one darkened so that only the layer being viewed is shown at full brightness."
-msgstr "เมื่อเลื่อนแถบเลเยอร์ในตัวอย่างที่สไลซ์แล้ว จะแสดงเลเยอร์ที่อยู่ต่ำกว่าเลเยอร์ปัจจุบันแบบมืดลง เพื่อให้เห็นเฉพาะเลเยอร์ที่กำลังดูอยู่ด้วยความสว่างเต็มที่"
-
-# AI Translated
-msgid "Dimmed layer brightness"
-msgstr "ความสว่างของเลเยอร์ที่หรี่"
-
-# AI Translated
-msgid ""
-"How brightly the dimmed layers are rendered when \"Dim lower layers\" is enabled.\n"
-"99% is barely darkened, 0% renders them black. Capped at 99% because 100% would be the same as disabling the option."
-msgstr ""
-"ความสว่างในการแสดงผลของเลเยอร์ที่ถูกหรี่ เมื่อเปิดใช้งาน \"หรี่เลเยอร์ด้านล่าง\"\n"
-"99% คือหรี่ลงเพียงเล็กน้อย ส่วน 0% จะแสดงเป็นสีดำ ค่าสูงสุดถูกจำกัดไว้ที่ 99% เพราะ 100% จะให้ผลเหมือนกับการปิดตัวเลือกนี้"
-
-# AI Translated
-msgid "Translucent filaments"
-msgstr "เส้นพลาสติกโปร่งแสง"
-
-# AI Translated
-msgid "Draw the toolpaths of filaments whose color is partly transparent as see-through, as the 3D view draws their objects. Turn it off to draw every filament opaque."
-msgstr "แสดงเส้นทางเครื่องมือของเส้นพลาสติกที่มีสีโปร่งใสบางส่วนให้มองทะลุได้ เหมือนที่มุมมอง 3D แสดงวัตถุของเส้นพลาสติกเหล่านั้น ปิดตัวเลือกนี้เพื่อแสดงเส้นพลาสติกทุกเส้นแบบทึบ"
-
 msgid "Login region"
 msgstr "เข้าสู่ระบบภูมิภาค"
 
@@ -11588,45 +11661,6 @@ msgstr "เวอร์ชันปลั๊กอินเครือข่า
 
 msgid "Select the network plug-in version to use"
 msgstr "เลือกเวอร์ชันปลั๊กอินเครือข่ายที่จะใช้"
-
-msgid "Associate"
-msgstr "เชื่อมโยง"
-
-msgid "Associate files to OrcaSlicer"
-msgstr "เชื่อมโยงไฟล์กับ OrcaSlicer"
-
-msgid "File associations for the Microsoft Store version are managed by Windows Settings."
-msgstr "การเชื่อมโยงไฟล์สำหรับเวอร์ชัน Microsoft Store จัดการผ่านการตั้งค่า Windows"
-
-msgid "Open Windows Default Apps Settings"
-msgstr "เปิดการตั้งค่าแอปเริ่มต้นของ Windows"
-
-msgid "Associate 3MF files to OrcaSlicer"
-msgstr "เชื่อมโยงไฟล์ 3MF กับ OrcaSlicer"
-
-msgid "If enabled, this sets OrcaSlicer as the default application to open 3MF files."
-msgstr "หากเปิดใช้งาน ให้ตั้งค่า OrcaSlicer เป็นแอปพลิเคชันเริ่มต้นเพื่อเปิดไฟล์ 3MF"
-
-msgid "Associate DRC files to OrcaSlicer"
-msgstr "เชื่อมโยงไฟล์ DRC กับ OrcaSlicer"
-
-msgid "If enabled, sets OrcaSlicer as default application to open DRC files."
-msgstr "หากเปิดใช้งาน ให้ตั้งค่า OrcaSlicer เป็นแอปพลิเคชันเริ่มต้นเพื่อเปิดไฟล์ DRC"
-
-msgid "Associate STL files to OrcaSlicer"
-msgstr "เชื่อมโยงไฟล์ STL กับ OrcaSlicer"
-
-msgid "If enabled, this sets OrcaSlicer as the default application to open STL files."
-msgstr "หากเปิดใช้งาน ให้ตั้งค่า OrcaSlicer เป็นแอปพลิเคชันเริ่มต้นเพื่อเปิดไฟล์ STL"
-
-msgid "Associate STEP files to OrcaSlicer"
-msgstr "เชื่อมโยงไฟล์ STEP กับ OrcaSlicer"
-
-msgid "If enabled, this sets OrcaSlicer as the default application to open STEP files."
-msgstr "หากเปิดใช้งาน ให้ตั้งค่า OrcaSlicer เป็นแอปพลิเคชันเริ่มต้นเพื่อเปิดไฟล์ STEP"
-
-msgid "Associate web links to OrcaSlicer"
-msgstr "เชื่อมโยงเว็บลิงก์กับ OrcaSlicer"
 
 msgid "Developer"
 msgstr "นักพัฒนา"
@@ -13154,8 +13188,10 @@ msgstr "ความเร็วเลเยอร์อื่นๆ"
 msgid "Overhang speed"
 msgstr "ความเร็วส่วนยื่น"
 
-msgid "This is the speed for various overhang degrees. Overhang degrees are expressed as a percentage of line width. 0 speed means no slowing down for the overhang degree range and wall speed is used"
-msgstr "นี่คือความเร็วขององศาส่วนยื่นต่างๆ องศาที่ยื่นออกมาจะแสดงเป็นเปอร์เซ็นต์ของความกว้างของเส้น ความเร็ว 0 หมายถึงไม่มีการชะลอความเร็วสำหรับช่วงองศายื่นและใช้ความเร็วของผนัง"
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Overhang is the unsupported fraction of the wall line width. Speeds are interpolated between targets at 10%, 25%, 50%, 75% and 87%. The reference speed is the outer or inner wall speed after volumetric and scarf-seam limits; percentage values use this reference. Targets above it print faster only with Allow overhang speeds above wall speed enabled; other targets retain existing path-speed limits. Setting the first target to 0 disables interpolation below 10%. For the remaining targets, 0 uses wall speed at that point; neighboring targets can still change speed in between."
+msgstr "ส่วนยื่นคือสัดส่วนของความกว้างเส้นผนังที่ไม่มีส่วนรองรับ ความเร็วจะถูกประมาณค่าในช่วงระหว่างค่าเป้าหมายที่ 10%, 25%, 50%, 75% และ 87% ความเร็วอ้างอิงคือความเร็วผนังด้านนอกหรือผนังด้านในหลังจากใช้ขีดจำกัดความเร็วปริมาตรและขีดจำกัดของรอยต่อ Scarf แล้ว ค่าเปอร์เซ็นต์สัมพันธ์กับความเร็วอ้างอิงนี้ ค่าเป้าหมายที่สูงกว่าความเร็วนี้จะทำให้พิมพ์เร็วขึ้นเฉพาะเมื่อเปิดใช้งาน \"อนุญาตความเร็วส่วนยื่นที่สูงกว่าความเร็วผนัง\" เท่านั้น ส่วนค่าเป้าหมายอื่นยังคงอยู่ภายใต้ขีดจำกัดความเร็วของเส้นทางเครื่องมือที่มีอยู่ การตั้งค่าเป้าหมายแรกเป็น 0 จะปิดการประมาณค่าในช่วงที่ต่ำกว่า 10% สำหรับค่าเป้าหมายที่เหลือ ค่า 0 จะใช้ความเร็วผนัง ณ จุดนั้น ทั้งนี้ค่าเป้าหมายที่อยู่ติดกันยังคงเปลี่ยนความเร็วในช่วงระหว่างจุดได้"
 
 msgid "Set speed for external and internal bridges"
 msgstr "ตั้งค่าความเร็วสำหรับบริดจ์ภายนอกและภายใน"
@@ -13377,9 +13413,6 @@ msgstr "G-code สิ้นสุดของเส้นพลาสติก"
 msgid "Wipe tower parameters"
 msgstr "พารามิเตอร์ Wipe Tower"
 
-msgid "Prime volume"
-msgstr "ปริมาตร Prime"
-
 msgid "Multi Filament"
 msgstr "เส้นพลาสติกแบบหลากหลาย"
 
@@ -13460,14 +13493,6 @@ msgstr "เครื่องพิมพ์ที่เลือกไม่ร
 # AI Translated
 msgid "Set nonzero volumetric speed coefficients before enabling adaptive volumetric speed."
 msgstr "ตั้งค่าค่าสัมประสิทธิ์ความเร็วปริมาตรที่ไม่เป็นศูนย์ก่อนเปิดใช้งานความเร็วตามปริมาตรแบบปรับได้"
-
-# AI Translated
-msgid "Select wipe tower Type 1 in the printer settings to use this setting."
-msgstr "เลือก \"ประเภทที่ 1\" ใน \"ชนิด Wipe Tower\" ในการตั้งค่าเครื่องพิมพ์เพื่อใช้การตั้งค่านี้"
-
-# AI Translated
-msgid "Select wipe tower Type 1 on a printer whose extruder holds more than one nozzle to use this setting."
-msgstr "เลือก \"ประเภทที่ 1\" ใน \"ชนิด Wipe Tower\" บนเครื่องพิมพ์ที่ชุดดันเส้นมีหัวฉีดมากกว่าหนึ่งหัวเพื่อใช้การตั้งค่านี้"
 
 # AI Translated
 # Needs human review: Ramming has no settled glossary term; this quotes the label 'เปิดใช้งานการกระแทกสำหรับการตั้งค่าหลายเครื่องมือ' (Enable ramming for multi-tool setups).
@@ -13983,12 +14008,6 @@ msgid "XHF"
 msgstr "XHF"
 
 # AI Translated
-#. TRN Printer settings extruder tab: the extruder's name, e.g. "Extruder 2", and its nozzle flow tag, e.g. "HF".
-#, c-format, boost-format
-msgid "%s: %s"
-msgstr "%s: %s"
-
-# AI Translated
 msgid "No modifications need to be copied."
 msgstr "ไม่มีการแก้ไขที่ต้องคัดลอก"
 
@@ -14005,12 +14024,6 @@ msgstr "แก้ไขพารามิเตอร์ของ %s"
 #, c-format, boost-format
 msgid "Do you want to modify the following parameters of the %s to that of the %s?"
 msgstr "คุณต้องการแก้ไขพารามิเตอร์ต่อไปนี้ของ %s ให้เป็นของ %s หรือไม่?"
-
-# AI Translated
-#. TRN %1% is the extruder (or nozzle variant) the values are copied from, %2% the list of those they are copied to, as the switch names them, e.g. "T2 HF, T3 HF".
-#, boost-format
-msgid "Do you want to copy the following parameters of %1% to %2%?"
-msgstr "คุณต้องการคัดลอกพารามิเตอร์ต่อไปนี้ของ %1% ไปยัง %2% หรือไม่?"
 
 msgid "Click to reset current value and attach to the global value."
 msgstr "คลิกเพื่อรีเซ็ตค่าปัจจุบันและแนบไปกับค่าส่วนกลาง"
@@ -14156,18 +14169,6 @@ msgid ""
 msgstr ""
 "\n"
 "คุณสามารถละทิ้งค่าที่ตั้งไว้ล่วงหน้าที่คุณได้แก้ไข หรือเลือกที่จะถ่ายโอนค่าที่แก้ไขไปยังโปรเจ็กต์ใหม่"
-
-# AI Translated
-msgid "Click the compare button to see the full value."
-msgstr "คลิกปุ่มเปรียบเทียบเพื่อดูค่าทั้งหมด"
-
-# AI Translated
-msgid "Process settings"
-msgstr "การตั้งค่ากระบวนการ"
-
-# AI Translated
-msgid "Compare the full values"
-msgstr "เปรียบเทียบค่าทั้งหมด"
 
 msgid "Extruder count"
 msgstr "จำนวนชุดดันเส้น"
@@ -14923,6 +14924,10 @@ msgstr "เปิดไฟล์ใบรับรอง CA"
 msgid "HTTPS CA file is optional. It is only needed if you use HTTPS with a self-signed certificate."
 msgstr "ไฟล์ HTTPS CA เป็นทางเลือก จำเป็นเฉพาะเมื่อคุณใช้ HTTPS กับใบรับรองที่ลงนามด้วยตนเอง"
 
+# AI Translated
+msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
+msgstr "ระบบนี้ใช้ใบรับรอง HTTPS จากที่จัดเก็บใบรับรองของระบบหรือพวงกุญแจ หากต้องการใช้ไฟล์ CA แบบกำหนดเอง ให้นำเข้าไฟล์ไปที่นั่น"
+
 msgid "Printer model"
 msgstr "รุ่นเครื่องพิมพ์"
 
@@ -14941,10 +14946,6 @@ msgstr "เชื่อมต่อ"
 
 msgid "Manual Setup"
 msgstr "การตั้งค่าด้วยตนเอง"
-
-# AI Translated
-msgid "This system uses HTTPS certificates from the system Certificate Store or Keychain. To use a custom CA file, import it there."
-msgstr "ระบบนี้ใช้ใบรับรอง HTTPS จากที่จัดเก็บใบรับรองของระบบหรือพวงกุญแจ หากต้องการใช้ไฟล์ CA แบบกำหนดเอง ให้นำเข้าไฟล์ไปที่นั่น"
 
 msgid "IP and Access Code Verified! You may close the window"
 msgstr "ตรวจสอบ IP และรหัสการเข้าถึงแล้ว! คุณสามารถปิดหน้าต่างได้"
@@ -15256,13 +15257,13 @@ msgstr "ตัวปรับแต่ง %1% \"%2%\" ของ \"%3%\" (ทั�
 
 # AI Translated
 #, boost-format
-msgid "modifier \"%1%\" of \"%2%\" had no effect on the seam (it might not reach the centerline of the printed perimeter)"
-msgstr "ตัวปรับแต่ง \"%1%\" ของ \"%2%\" ไม่มีผลต่อรอยตะเข็บ (อาจไม่ถึงเส้นกึ่งกลางของเส้นรอบวงที่พิมพ์)"
+msgid "modifier \"%1%\" of \"%2%\" had no effect on the seam"
+msgstr "ตัวปรับแต่ง \"%1%\" ของ \"%2%\" ไม่มีผลต่อรอยตะเข็บ"
 
 # AI Translated
 #, boost-format
-msgid "modifier \"%1%\" of \"%2%\" (%3% in total) had no effect on the seam (it might not reach the centerline of the printed perimeter)"
-msgstr "ตัวปรับแต่ง \"%1%\" ของ \"%2%\" (ทั้งหมด %3% รายการ) ไม่มีผลต่อรอยตะเข็บ (อาจไม่ถึงเส้นกึ่งกลางของเส้นรอบวงที่พิมพ์)"
+msgid "modifier \"%1%\" of \"%2%\" (%3% in total) had no effect on the seam"
+msgstr "ตัวปรับแต่ง \"%1%\" ของ \"%2%\" (ทั้งหมด %3% รายการ) ไม่มีผลต่อรอยตะเข็บ"
 
 # AI Translated
 msgid "Seam placement may differ from expected."
@@ -15424,13 +15425,13 @@ msgid "Multi-color prints in IDEX/IQEX parallel modes require a Span tool on the
 msgstr "การพิมพ์หลายสีในโหมดขนาน IDEX/IQEX ต้องมีเครื่องมือ Span บนแกนทรีของเครื่องมือหลัก — หากไม่มี โหมดนี้จะไม่ได้ระบุคู่พิมพ์หลายสีภายในแกนทรีเดียวกัน ให้ลดงานพิมพ์เหลือเส้นพลาสติกเดียว สลับไปใช้โหมดหลัก (Primary) หรือเปิดตัวแก้ไขโหมด IDEX/IQEX ในการตั้งค่าเครื่องพิมพ์ แล้วกำหนดเครื่องมือบนแกนทรีของเครื่องมือหลักเป็น Span"
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number.
+#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% isn't routed to any tool. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "ในโหมด Span นี้ สีจะถูกพิมพ์โดย %1% เท่านั้น แต่เส้นพลาสติก %2% ไม่ได้ส่งไปยังเครื่องมือใดเลย ใช้เส้นพลาสติกที่ส่งไปยัง %1% หรือสลับเพลตนี้เป็นโหมดหลัก (Primary)"
 
 # AI Translated
-#. TRN %1% is a list of tools such as "T1/T2", %2% a filament number, %3% a tool number.
+#. TRN %1% is a list of tools such as "T0/T1", %2% a filament number, %3% a tool number.
 #, boost-format
 msgid "In this Span mode, colors are printed only by %1%, but filament %2% is routed to T%3%. Use filaments routed to %1%, or switch this plate to Primary mode."
 msgstr "ในโหมด Span นี้ สีจะถูกพิมพ์โดย %1% เท่านั้น แต่เส้นพลาสติก %2% ถูกส่งไปยัง T%3% ใช้เส้นพลาสติกที่ส่งไปยัง %1% หรือสลับเพลตนี้เป็นโหมดหลัก (Primary)"
@@ -15473,6 +15474,11 @@ msgstr "%1% ตัดกับปริมาตรการชนของช�
 msgid "%1% is too close to others, and collisions may be caused."
 msgstr "%1% อยู่ใกล้ผู้อื่นมากเกินไป และอาจเกิดการชนกันได้"
 
+# AI Translated
+#, boost-format
+msgid "%1% is printed later than its place in the object list, to avoid a collision."
+msgstr "%1% จะถูกพิมพ์ช้ากว่าตำแหน่งในรายการวัตถุ เพื่อหลีกเลี่ยงการชน"
+
 #, boost-format
 msgid "%1% is too tall, and collisions will be caused."
 msgstr "%1% สูงเกินไป และจะเกิดการชนกัน"
@@ -15507,10 +15513,6 @@ msgid "Prime tower is too close to the clumping detection area. There may be col
 msgstr "Prime Tower อยู่ใกล้พื้นที่การตรวจจับการจับตัวกันมากเกินไป อาจเกิดการชนกันเมื่อพิมพ์"
 
 # AI Translated
-msgid "The extruder printable areas share no common area, so the prime tower cannot be printed.\n"
-msgstr "พื้นที่พิมพ์ของชุดดันเส้นไม่มีส่วนที่ทับซ้อนกัน จึงไม่สามารถพิมพ์ Prime Tower ได้\n"
-
-# AI Translated
 msgid "Prime tower is partially outside the printable area, and it cannot be printed.\n"
 msgstr "Prime Tower อยู่นอกพื้นที่การพิมพ์บางส่วน จึงไม่สามารถพิมพ์ได้\n"
 
@@ -15520,26 +15522,8 @@ msgstr "อุณหภูมิหัวฉีดที่เลือกเข
 msgid "Invalid recommended nozzle temperature range. The lower bound must be lower than the upper bound."
 msgstr "ช่วงอุณหภูมิหัวฉีดที่แนะนำไม่ถูกต้อง ขอบเขตล่างจะต้องต่ำกว่าขอบเขตบน"
 
-msgid "If you still want to print, you can enable the option in Preferences / Control / Slicing / Remove mixed temperature restriction."
-msgstr "หากคุณยังต้องการพิมพ์ คุณสามารถเปิดใช้งานตัวเลือกในการตั้งค่า / การควบคุม / การตัด / ลบข้อจำกัดอุณหภูมิแบบผสมได้"
-
-# AI Translated
-msgid "A prime tower requires that all objects have the same layer height."
-msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดมีความสูงเลเยอร์เท่ากัน"
-
-# AI Translated
-msgid "A prime tower requires that all objects are printed over the same number of raft layers."
-msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดพิมพ์บนจำนวนเลเยอร์ฐานรองชิ้นงานเท่ากัน"
-
-msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
-msgstr "Prime Tower รองรับวัตถุหลายชิ้นเท่านั้นหากพิมพ์ด้วย support_top_z_distance เท่ากัน"
-
-# AI Translated
-msgid "A prime tower requires that all objects are sliced with the same layer height."
-msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดถูกสไลซ์ด้วยความสูงเลเยอร์เท่ากัน"
-
-msgid "The prime tower is only supported if all objects have the same variable layer height."
-msgstr "Prime Tower ได้รับส่วนรองรับก็ต่อเมื่อวัตถุทั้งหมดมีความสูงของเลเยอร์ที่แปรผันเท่ากัน"
+msgid "If you still want to print, you can enable the option in Preferences / Behaviour / Prepare / Remove mixed temperature restriction."
+msgstr "หากคุณยังต้องการพิมพ์ คุณสามารถเปิดใช้งานตัวเลือกในการตั้งค่า / พฤติกรรม / เตรียมพิมพ์ / ลบข้อจำกัดอุณหภูมิแบบผสมได้"
 
 msgid "No extrusions under current settings."
 msgstr "ไม่มีการอัดขึ้นรูปภายใต้การตั้งค่าปัจจุบัน"
@@ -15636,6 +15620,12 @@ msgstr "โปรดเลือกลำดับการพิมพ์ \"ต
 msgid "Spiral (vase) mode does not work when an object contains more than one material."
 msgstr "โหมดแจกันเกลียวจะไม่ทำงานเมื่อวัตถุมีวัสดุมากกว่าหนึ่งชนิด"
 
+# AI Translated
+#. TRN %1% is the object name.
+#, boost-format
+msgid "Spiral vase mode needs no sparse infill, one wall loop and no top shell layers, but the object %1% uses other values, so it will not print as a continuous spiral."
+msgstr "โหมดแจกันเกลียวต้องไม่มีไส้ในแบบโปร่ง มีผนัง 1 รอบ และไม่มีเลเยอร์ผนังด้านบน แต่วัตถุ %1% ใช้ค่าอื่น จึงจะไม่พิมพ์เป็นเกลียวต่อเนื่อง"
+
 #, boost-format
 msgid "While the object %1% itself fits the build volume, it exceeds the maximum build volume height because of material shrinkage compensation."
 msgstr "แม้ว่าวัตถุ %1% จะพอดีกับปริมาตรการพิมพ์ แต่วัตถุนั้นเกินความสูงของปริมาตรการพิมพ์สูงสุดเนื่องจากการชดเชยการหดตัวของวัสดุ"
@@ -15680,6 +15670,24 @@ msgstr "ไม่รองรับ Prime Tower เมื่อเปิดค�
 # AI Translated
 msgid "A prime tower requires any “support gap” to be a multiple of layer height."
 msgstr "Prime Tower ต้องการให้ “support gap” เป็นจำนวนเท่าของความสูงเลเยอร์"
+
+# AI Translated
+msgid "A prime tower requires that all objects have the same layer height."
+msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดมีความสูงเลเยอร์เท่ากัน"
+
+# AI Translated
+msgid "A prime tower requires that all objects are printed over the same number of raft layers."
+msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดพิมพ์บนจำนวนเลเยอร์ฐานรองชิ้นงานเท่ากัน"
+
+msgid "The prime tower is only supported for multiple objects if they are printed with the same support_top_z_distance."
+msgstr "Prime Tower รองรับวัตถุหลายชิ้นเท่านั้นหากพิมพ์ด้วย support_top_z_distance เท่ากัน"
+
+# AI Translated
+msgid "A prime tower requires that all objects are sliced with the same layer height."
+msgstr "Prime Tower ต้องการให้วัตถุทั้งหมดถูกสไลซ์ด้วยความสูงเลเยอร์เท่ากัน"
+
+msgid "The prime tower is only supported if all objects have the same variable layer height."
+msgstr "Prime Tower ได้รับส่วนรองรับก็ต่อเมื่อวัตถุทั้งหมดมีความสูงของเลเยอร์ที่แปรผันเท่ากัน"
 
 msgid "One or more object were assigned an extruder that the printer does not have."
 msgstr "วัตถุอย่างน้อยหนึ่งชิ้นถูกกำหนดให้เป็นชุดดันเส้นที่เครื่องพิมพ์ไม่มี"
@@ -15793,8 +15801,15 @@ msgid "Adaptive pressure advance is enabled for one or more extruders, but no me
 msgstr "เปิดใช้ Adaptive Pressure Advance สำหรับชุดดันเส้นอย่างน้อยหนึ่งชุด แต่ยังไม่ได้ป้อนข้อมูลวัดในแบบจำลอง Adaptive Pressure Advance ของชุดดันเส้นเหล่านั้น"
 
 # AI Translated
-msgid "The Adaptive Pressure Advance model for one or more extruders may contain invalid values."
-msgstr "โมเดล Adaptive Pressure Advance สำหรับชุดดันเส้นหนึ่งตัวขึ้นไปอาจมีค่าที่ไม่ถูกต้อง"
+#. TRN %1% is the filament number as shown in the filament list, starting from 1; %2% names the invalid line.
+#. one warning per filament, the notifications stack
+#, boost-format
+msgid ""
+"The Adaptive Pressure Advance model of filament %1% contains invalid values.\n"
+"%2%"
+msgstr ""
+"แบบจำลอง Adaptive Pressure Advance ของเส้นพลาสติก %1% มีค่าที่ไม่ถูกต้อง\n"
+"%2%"
 
 msgid "Filament shrinkage will not be used because filament shrinkage for the used filaments does not match."
 msgstr "การหดตัวของเส้นพลาสติกจะไม่ถูกนำมาใช้เนื่องจากการหดตัวของเส้นพลาสติกสำหรับเส้นพลาสติกที่ใช้ไม่ตรงกัน"
@@ -16686,7 +16701,7 @@ msgid ""
 "3. If artifacts still appear, enable Extrusion Rate Smoothing (ERS) to further smooth the flow transitions.\n"
 "\n"
 "Note: When this option is enabled, overhang perimeters are treated like overhangs, meaning the overhang speed is applied even if the overhanging perimeter is part of a bridge.\n"
-"For example, when the perimeters are 100% overhanging, with no wall supporting them from underneath, the 75% overhang speed will be applied, limited by the bridge speed."
+"For example, when the perimeters are 100% overhanging, with no wall supporting them from underneath, the 75–100% overhang speed will be applied, limited by the bridge speed."
 msgstr ""
 "เปิดใช้งานตัวเลือกนี้เพื่อชะลอการพิมพ์ในพื้นที่ที่เส้นรอบวงอาจงอขึ้น\n"
 "ตัวอย่างเช่น จะชะลอเพิ่มเติมเมื่อพิมพ์ส่วนยื่นที่มุมแหลม เช่นด้านหน้าของตัวเรือ Benchy ช่วยลดการงอที่สะสมข้ามหลายเลเยอร์\n"
@@ -16701,10 +16716,73 @@ msgstr ""
 "3. หากยังมีสิ่งแปลกปลอม ให้เปิดใช้งานอัตราการอัดรีดให้เรียบ (ERS) เพื่อปรับการเปลี่ยนอัตราการไหลให้เรียบขึ้น\n"
 "\n"
 "หมายเหตุ: เมื่อเปิดใช้งานตัวเลือกนี้ เส้นรอบวงส่วนยื่นจะถูกจัดเป็นส่วนยื่น หมายความว่าจะใช้ความเร็วส่วนยื่นแม้เส้นรอบวงนั้นเป็นส่วนหนึ่งของสะพาน\n"
-"ตัวอย่างเช่น เมื่อเส้นรอบวงยื่น 100% โดยไม่มีผนังรองรับจากด้านล่าง จะใช้ความเร็วส่วนยื่น 75% โดยจำกัดด้วยความเร็วสะพาน"
+"ตัวอย่างเช่น เมื่อเส้นรอบวงยื่น 100% โดยไม่มีผนังรองรับจากด้านล่าง จะใช้ความเร็วส่วนยื่น 75–100% โดยจำกัดด้วยความเร็วสะพาน"
+
+# AI Translated
+msgid "Allow overhang speeds above wall speed"
+msgstr "อนุญาตความเร็วส่วนยื่นที่สูงกว่าความเร็วผนัง"
+
+# AI Translated
+msgid ""
+"Print overhanging outer and inner walls faster when their overhang speed is set above the wall speed, up to the maximum volumetric speed of the filament. When disabled, overhang speeds never make a wall print faster than it would without the overhang.\n"
+"Bridges, overhang walls, fully unsupported walls, scarf seams and walls whose speed other settings change, such as small perimeters or resonance avoidance, are never sped up."
+msgstr ""
+"พิมพ์ผนังด้านนอกและผนังด้านในที่มีส่วนยื่นให้เร็วขึ้นเมื่อตั้งความเร็วส่วนยื่นไว้สูงกว่าความเร็วผนัง โดยไม่เกินความเร็วปริมาตรสูงสุดของเส้นพลาสติก เมื่อปิดใช้งาน ความเร็วส่วนยื่นจะไม่ทำให้ผนังพิมพ์เร็วกว่าตอนที่ไม่มีส่วนยื่น\n"
+"สะพาน ผนังส่วนยื่น ผนังที่ไม่มีส่วนรองรับเลย รอยต่อ Scarf และผนังที่ความเร็วถูกเปลี่ยนโดยการตั้งค่าอื่น เช่น \"เส้นรอบวงเล็ก\" หรือ \"การหลีกเลี่ยงการสั่นพ้อง\" จะไม่ถูกเร่งความเร็ว"
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "0–10%"
+msgstr "0–10%"
+
+# AI Translated
+# Needs human review: Check the Thai wording of the slicing-inaccuracy, Arachne and 10% sentences.
+#, no-c-format, no-boost-format
+msgid "Target speed when 10% of the wall line width is unsupported. Overhangs up to the Resolution plus 0.0025 mm count as slicing inaccuracy and keep the actual wall speed. With the Arachne wall generator, the Maximum wall deviation replaces the Resolution if it is larger. From there to 10%, speed is linearly interpolated from the actual wall speed to this value. If the inaccuracy reaches 10%, the speed changes to this value at 10%. A value of 0 disables this initial interpolation. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "ความเร็วเป้าหมายเมื่อ 10% ของความกว้างเส้นผนังไม่มีส่วนรองรับ ส่วนยื่นที่ไม่เกิน \"ความละเอียด\" บวก 0.0025 มม. ถือเป็นความคลาดเคลื่อนจากการสไลซ์และใช้ความเร็วผนังจริง เมื่อใช้ตัวสร้างผนังอารัคเน่ จะใช้ \"ส่วนเบี่ยงเบนของผนังสูงสุด\" แทน \"ความละเอียด\" หากค่านั้นมากกว่า จากจุดนั้นถึง 10% ความเร็วจะถูกประมาณค่าในช่วงแบบเชิงเส้นจากความเร็วผนังจริงไปยังค่านี้ หากความคลาดเคลื่อนถึง 10% ความเร็วจะเปลี่ยนเป็นค่านี้ที่ 10% ค่า 0 จะปิดการประมาณค่าในช่วงเริ่มต้นนี้ ค่าเปอร์เซ็นต์สัมพันธ์กับความเร็วผนังอ้างอิง ค่าเป้าหมายที่สูงกว่าความเร็วนี้จะทำให้พิมพ์เร็วขึ้นเฉพาะเมื่อเปิดใช้งาน \"อนุญาตความเร็วส่วนยื่นที่สูงกว่าความเร็วผนัง\" เท่านั้น และยังถูกจำกัดโดยอัตราการไหลเชิงปริมาตร การระบายความร้อน และ \"ชะลอความเร็วลงสำหรับขอบเขตที่โค้งงอ\""
 
 msgid "mm/s or %"
 msgstr "มิลลิเมตร/วินาที หรือ %"
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "10–25%"
+msgstr "10–25%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 25% of the wall line width is unsupported. Between 10% and 25%, speed is linearly interpolated from the preceding control point to this value. A value of 0 uses the wall speed at this control point, subject to existing speed limits. Adjacent targets can still change the speed between control points. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "ความเร็วเป้าหมายเมื่อ 25% ของความกว้างเส้นผนังไม่มีส่วนรองรับ ระหว่าง 10% ถึง 25% ความเร็วจะถูกประมาณค่าในช่วงแบบเชิงเส้นจากจุดควบคุมก่อนหน้าไปยังค่านี้ ค่า 0 จะใช้ความเร็วผนัง ณ จุดควบคุมนี้ ภายใต้ขีดจำกัดความเร็วที่มีอยู่ ค่าเป้าหมายที่อยู่ติดกันยังคงเปลี่ยนความเร็วระหว่างจุดควบคุมได้ ค่าเปอร์เซ็นต์สัมพันธ์กับความเร็วผนังอ้างอิง ค่าเป้าหมายที่สูงกว่าความเร็วนี้จะทำให้พิมพ์เร็วขึ้นเฉพาะเมื่อเปิดใช้งาน \"อนุญาตความเร็วส่วนยื่นที่สูงกว่าความเร็วผนัง\" เท่านั้น และยังถูกจำกัดโดยอัตราการไหลเชิงปริมาตร การระบายความร้อน และ \"ชะลอความเร็วลงสำหรับขอบเขตที่โค้งงอ\""
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "25–50%"
+msgstr "25–50%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 50% of the wall line width is unsupported. Between 25% and 50%, speed is linearly interpolated from the preceding control point to this value. A value of 0 uses the wall speed at this control point, subject to existing speed limits. Adjacent targets can still change the speed between control points. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "ความเร็วเป้าหมายเมื่อ 50% ของความกว้างเส้นผนังไม่มีส่วนรองรับ ระหว่าง 25% ถึง 50% ความเร็วจะถูกประมาณค่าในช่วงแบบเชิงเส้นจากจุดควบคุมก่อนหน้าไปยังค่านี้ ค่า 0 จะใช้ความเร็วผนัง ณ จุดควบคุมนี้ ภายใต้ขีดจำกัดความเร็วที่มีอยู่ ค่าเป้าหมายที่อยู่ติดกันยังคงเปลี่ยนความเร็วระหว่างจุดควบคุมได้ ค่าเปอร์เซ็นต์สัมพันธ์กับความเร็วผนังอ้างอิง ค่าเป้าหมายที่สูงกว่าความเร็วนี้จะทำให้พิมพ์เร็วขึ้นเฉพาะเมื่อเปิดใช้งาน \"อนุญาตความเร็วส่วนยื่นที่สูงกว่าความเร็วผนัง\" เท่านั้น และยังถูกจำกัดโดยอัตราการไหลเชิงปริมาตร การระบายความร้อน และ \"ชะลอความเร็วลงสำหรับขอบเขตที่โค้งงอ\""
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "50–75%"
+msgstr "50–75%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 75% of the wall line width is unsupported. Between 50% and 75%, speed is linearly interpolated from the preceding control point to this value. A value of 0 uses the wall speed at this control point, subject to existing speed limits. Adjacent targets can still change the speed between control points. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "ความเร็วเป้าหมายเมื่อ 75% ของความกว้างเส้นผนังไม่มีส่วนรองรับ ระหว่าง 50% ถึง 75% ความเร็วจะถูกประมาณค่าในช่วงแบบเชิงเส้นจากจุดควบคุมก่อนหน้าไปยังค่านี้ ค่า 0 จะใช้ความเร็วผนัง ณ จุดควบคุมนี้ ภายใต้ขีดจำกัดความเร็วที่มีอยู่ ค่าเป้าหมายที่อยู่ติดกันยังคงเปลี่ยนความเร็วระหว่างจุดควบคุมได้ ค่าเปอร์เซ็นต์สัมพันธ์กับความเร็วผนังอ้างอิง ค่าเป้าหมายที่สูงกว่าความเร็วนี้จะทำให้พิมพ์เร็วขึ้นเฉพาะเมื่อเปิดใช้งาน \"อนุญาตความเร็วส่วนยื่นที่สูงกว่าความเร็วผนัง\" เท่านั้น และยังถูกจำกัดโดยอัตราการไหลเชิงปริมาตร การระบายความร้อน และ \"ชะลอความเร็วลงสำหรับขอบเขตที่โค้งงอ\""
+
+# AI Translated
+#. TRN Overhang speed setting: the range of the wall line width that is unsupported.
+msgid "75–100%"
+msgstr "75–100%"
+
+# AI Translated
+#, no-c-format, no-boost-format
+msgid "Target speed when 87% of the wall line width is unsupported. Between 75% and 87%, speed is linearly interpolated from the preceding control point to this value. With Slow down for curled perimeters disabled, speed is interpolated from this value at 87% to the external bridge speed at 100%; the bridge target is limited to the original path speed. With it enabled, this value is used throughout the 87% to 100% range, except that a value above the wall speed falls back to the original path speed at 100%. A value of 0 uses the wall speed at this control point, subject to existing speed limits. Adjacent targets can still change the speed between control points. Values in % are relative to the reference wall speed. Targets above it print faster only with Allow overhang speeds above wall speed enabled, subject to volumetric flow, cooling and curled-perimeter slowdown."
+msgstr "ความเร็วเป้าหมายเมื่อ 87% ของความกว้างเส้นผนังไม่มีส่วนรองรับ ระหว่าง 75% ถึง 87% ความเร็วจะถูกประมาณค่าในช่วงแบบเชิงเส้นจากจุดควบคุมก่อนหน้าไปยังค่านี้ เมื่อปิดใช้งาน \"ชะลอความเร็วลงสำหรับขอบเขตที่โค้งงอ\" ความเร็วจะถูกประมาณค่าในช่วงจากค่านี้ที่ 87% ไปยังความเร็วสะพานภายนอกที่ 100% โดยค่าเป้าหมายของสะพานจะถูกจำกัดไม่ให้เกินความเร็วเดิมของเส้นทางเครื่องมือ เมื่อเปิดใช้งาน จะใช้ค่านี้ตลอดช่วง 87% ถึง 100% ยกเว้นค่าที่สูงกว่าความเร็วผนังจะกลับไปใช้ความเร็วเดิมของเส้นทางเครื่องมือที่ 100% ค่า 0 จะใช้ความเร็วผนัง ณ จุดควบคุมนี้ ภายใต้ขีดจำกัดความเร็วที่มีอยู่ ค่าเป้าหมายที่อยู่ติดกันยังคงเปลี่ยนความเร็วระหว่างจุดควบคุมได้ ค่าเปอร์เซ็นต์สัมพันธ์กับความเร็วผนังอ้างอิง ค่าเป้าหมายที่สูงกว่าความเร็วนี้จะทำให้พิมพ์เร็วขึ้นเฉพาะเมื่อเปิดใช้งาน \"อนุญาตความเร็วส่วนยื่นที่สูงกว่าความเร็วผนัง\" เท่านั้น และยังถูกจำกัดโดยอัตราการไหลเชิงปริมาตร การระบายความร้อน และ \"ชะลอความเร็วลงสำหรับขอบเขตที่โค้งงอ\""
 
 # AI Translated
 msgid ""
@@ -19337,8 +19415,10 @@ msgstr "เปิดใช้งานการชดเชยการไหล
 msgid "Flow Compensation Model"
 msgstr "แบบจำลองการชดเชยการไหล"
 
-msgid "Flow Compensation Model, used to adjust the flow for small infill areas. The model is expressed as a comma separated pair of values for extrusion length and flow correction factor. Each pair is on a separate line, followed by a semicolon, in the following format: \"1.234, 5.678;\""
-msgstr "Flow Compensation Model ใช้เพื่อปรับการไหลสำหรับพื้นที่ไส้ในขนาดเล็ก แบบจำลองนี้จะแสดงเป็นคู่ของค่าที่คั่นด้วยเครื่องหมายจุลภาคสำหรับความยาวการอัดขึ้นรูปและปัจจัยการแก้ไขการไหล แต่ละคู่อยู่บนบรรทัดแยกกัน ตามด้วยอัฒภาค ในรูปแบบต่อไปนี้: \"1.234, 5.678;\""
+# AI Translated
+# Needs human review: Tooltip keeps the old tooltip's terms (ความยาวการอัดขึ้นรูป, ปัจจัยการแก้ไขการไหล) while the editor labels use ความยาวการอัดรีด and ตัวคูณแก้ไขการไหล; pick one pair.
+msgid "Flow Compensation Model, used to adjust the flow for small infill areas. The model is a curve through points, each a pair of an extrusion length in mm and a flow correction factor. An extrusion gets the factor the curve gives for its length. The points are edited on a graph or in a table in the editor that the button opens."
+msgstr "Flow Compensation Model ใช้เพื่อปรับการไหลสำหรับพื้นที่ไส้ในขนาดเล็ก แบบจำลองนี้เป็นเส้นโค้งที่ลากผ่านจุดต่าง ๆ โดยแต่ละจุดเป็นคู่ของความยาวการอัดขึ้นรูปเป็น มม. และปัจจัยการแก้ไขการไหล การอัดขึ้นรูปแต่ละครั้งจะได้ปัจจัยที่เส้นโค้งกำหนดไว้สำหรับความยาวนั้น แก้ไขจุดได้บนกราฟหรือในตารางในตัวแก้ไขที่ปุ่มเปิดขึ้น"
 
 msgid "Maximum speed X"
 msgstr "ความเร็วสูงสุด X"
@@ -20605,12 +20685,12 @@ msgid "Number of independent toolheads per gantry along X. 2 for IDEX-style."
 msgstr "จำนวนหัวพิมพ์อิสระต่อแกนทรีตามแนวแกน X 2 สำหรับแบบ IDEX"
 
 # AI Translated
-msgid "Tool 1 Position"
-msgstr "ตำแหน่งเครื่องมือ 1"
+msgid "Tool 0 Position"
+msgstr "ตำแหน่งเครื่องมือ 0"
 
 # AI Translated
-msgid "Physical position on the bed where tool T1 is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
-msgstr "ตำแหน่งจริงบนฐานพิมพ์ที่เครื่องมือ T1 อยู่ ใช้กำหนดว่าดัชนีเครื่องมือจับคู่กับโซนบนฐานพิมพ์อย่างไร สำหรับระบบแกนทรีเดี่ยว (IDEX) มีผลเฉพาะซ้าย/ขวา สำหรับระบบแกนทรีคู่ (IQEX) เลือกได้ทั้งสี่มุม (ด้านหน้า = Y ต่ำกว่า / ใกล้ผู้ใช้งาน, ด้านหลัง = Y สูงกว่า / ด้านหลังเครื่อง)"
+msgid "Physical position on the bed where tool T0 (index 0) is located. Determines how tool indices map to bed zones. For single-gantry setups (IDEX) only left/right matters; for dual-gantry setups (IQEX) all four corners are selectable (front = lower Y / near the operator, rear = higher Y / back of machine)."
+msgstr "ตำแหน่งจริงบนฐานพิมพ์ที่เครื่องมือ T0 (ดัชนี 0) อยู่ ใช้กำหนดว่าดัชนีเครื่องมือจับคู่กับโซนบนฐานพิมพ์อย่างไร สำหรับระบบแกนทรีเดี่ยว (IDEX) มีผลเฉพาะซ้าย/ขวา สำหรับระบบแกนทรีคู่ (IQEX) เลือกได้ทั้งสี่มุม (ด้านหน้า = Y ต่ำกว่า / ใกล้ผู้ใช้งาน, ด้านหลัง = Y สูงกว่า / ด้านหลังเครื่อง)"
 
 # AI Translated
 msgid "Nozzle Clearance X"
@@ -21545,6 +21625,9 @@ msgstr "ตัวคูณการไล่เส้น (โหมดเร็�
 # AI Translated
 msgid "The flush multiplier used in fast purge mode."
 msgstr "ตัวคูณการไล่เส้นที่ใช้ในโหมดไล่เส้นเร็ว"
+
+msgid "Prime volume"
+msgstr "ปริมาตร Prime"
 
 msgid "This is the volume of material to prime the extruder with on the tower."
 msgstr "ปริมาตรวัสดุสำหรับเตรียมหัวฉีดบน Prime Tower"
@@ -22536,6 +22619,14 @@ msgstr "เวลาพิมพ์โดยประมาณเมื่อพ
 
 msgid "Estimated print time when printed in normal mode (i.e. not in silent mode). Same as normal_print_time."
 msgstr "เวลาพิมพ์โดยประมาณเมื่อพิมพ์ในโหมดปกติ (เช่น ไม่อยู่ในโหมดเงียบ) เช่นเดียวกับเวลาปกติ_print_time"
+
+# AI Translated
+msgid "Used filament types"
+msgstr "ประเภทเส้นพลาสติกที่ใช้แล้ว"
+
+# AI Translated
+msgid "Underscore-separated list of all filament types used during the print."
+msgstr "รายการประเภทเส้นพลาสติกทั้งหมดที่ใช้ระหว่างการพิมพ์ คั่นด้วยขีดล่าง"
 
 msgid "Print time (silent mode)"
 msgstr "เวลาในการพิมพ์ (โหมดเงียบ)"
@@ -24846,11 +24937,6 @@ msgid "Enable IFS"
 msgstr "เปิดใช้ IFS"
 
 # AI Translated
-# Needs human review: Checkbox in the Flashforge send dialog that turns on the Creator 5 firmware's own flow calibration before the print; check the wording against the printer's own name for it.
-msgid "Flow calibration"
-msgstr "ปรับเทียบการไหล"
-
-# AI Translated
 #, c-format, boost-format
 msgid "Detected %d IFS slot on printer."
 msgid_plural "Detected %d IFS slots on printer."
@@ -26656,6 +26742,34 @@ msgstr "โปรดป้อนค่าที่ถูกต้อง (0.01 < 
 msgid "Split compound and compsolid into multiple objects"
 msgstr "แยกสารประกอบและรวมเป็นวัตถุหลายชิ้น"
 
+# AI Translated
+msgid "Loads each body of a multi-body part separately. Needed to keep the bodies' original names."
+msgstr "โหลดแต่ละบอดี้ของชิ้นส่วนแบบหลายบอดี้แยกกัน จำเป็นสำหรับการเก็บชื่อต้นฉบับของบอดี้"
+
+# AI Translated
+msgid "Load as an assembly"
+msgstr "โหลดเป็นชุดประกอบ"
+
+# AI Translated
+msgid "Load as a single object (can be split later)"
+msgstr "โหลดเป็นวัตถุเดียว (แยกภายหลังได้)"
+
+# AI Translated
+msgid "The original bodies and names are kept inside the object. Use Split to parts to show them as separate parts."
+msgstr "บอดี้และชื่อต้นฉบับจะถูกเก็บไว้ภายในวัตถุ ใช้ \"แยกเป็นส่วนๆ\" เพื่อแสดงเป็นชิ้นส่วนแยกกัน"
+
+# AI Translated
+msgid "Use the body names stored in the file, when there are any. Needs Split compound for parts with several bodies."
+msgstr "ใช้ชื่อบอดี้ที่เก็บไว้ในไฟล์ หากมี ชิ้นส่วนที่มีหลายบอดี้ต้องเปิด \"แยกสารประกอบ\""
+
+# AI Translated
+msgid "Sort parts by name"
+msgstr "เรียงชิ้นส่วนตามชื่อ"
+
+# AI Translated
+msgid "Sort the parts inside each imported assembly in the object list. This does not change the order used for slicing. Available when Keep original names is on."
+msgstr "เรียงชิ้นส่วนภายในชุดประกอบที่นำเข้าแต่ละชุดในรายการวัตถุ การดำเนินการนี้ไม่เปลี่ยนลำดับที่ใช้ในการสไลซ์ ใช้ได้เมื่อเปิด \"เก็บชื่อต้นฉบับไว้\""
+
 msgid "Number of triangular facets"
 msgstr "จำนวนด้านสามเหลี่ยม"
 
@@ -26665,6 +26779,96 @@ msgstr "กำลังคำนวณ โปรดรอสักครู่..
 # AI Translated
 msgid "If enabled, the values above are stored as the defaults used for future STEP imports (and shown in Preferences)."
 msgstr "หากเปิดใช้งาน ค่าด้านบนจะถูกจัดเก็บเป็นค่าเริ่มต้นที่ใช้สำหรับการนำเข้า STEP ในอนาคต (และแสดงในการตั้งค่า)"
+
+# AI Translated
+msgid "Don't ask again"
+msgstr "อย่าถามอีก"
+
+# AI Translated
+msgid "Save these choices and apply them without asking next time. You can show this dialog again in Preferences."
+msgstr "บันทึกตัวเลือกเหล่านี้และใช้โดยไม่ถามในครั้งถัดไป คุณสามารถแสดงกล่องโต้ตอบนี้อีกครั้งได้ในการตั้งค่า"
+
+# AI Translated
+msgid "3MF geometry import options"
+msgstr "ตัวเลือกการนำเข้าข้อมูลเรขาคณิต 3MF"
+
+# AI Translated
+msgid "AMF geometry import options"
+msgstr "ตัวเลือกการนำเข้าข้อมูลเรขาคณิต AMF"
+
+# AI Translated
+msgid "Choose how to name and order the parts of this file."
+msgstr "เลือกวิธีตั้งชื่อและจัดลำดับชิ้นส่วนของไฟล์นี้"
+
+# AI Translated
+msgid "Choose how to load the bodies in this file."
+msgstr "เลือกวิธีโหลดบอดี้ในไฟล์นี้"
+
+# AI Translated
+msgid "Load as separate objects"
+msgstr "โหลดเป็นวัตถุแยกกัน"
+
+# AI Translated
+msgid "Each object in the file is loaded on its own, as OrcaSlicer always loaded AMF files."
+msgstr "วัตถุแต่ละชิ้นในไฟล์จะถูกโหลดแยกกัน เหมือนที่ OrcaSlicer โหลดไฟล์ AMF มาโดยตลอด"
+
+# AI Translated
+msgid "The bodies of each group in the file become parts of one object, in their relative positions."
+msgstr "บอดี้ของแต่ละกลุ่มในไฟล์จะกลายเป็นชิ้นส่วนของวัตถุเดียว โดยคงตำแหน่งสัมพัทธ์ไว้"
+
+# AI Translated
+msgid "Use the body names stored in the file, when there are any. When disabled, the usual OrcaSlicer names are used; existing project names are kept."
+msgstr "ใช้ชื่อบอดี้ที่เก็บไว้ในไฟล์ หากมี เมื่อปิดใช้งานจะใช้ชื่อปกติของ OrcaSlicer และคงชื่อที่มีอยู่ในโปรเจกต์ไว้"
+
+# AI Translated
+msgid "Use these choices as defaults next time. The dialog still opens."
+msgstr "ใช้ตัวเลือกเหล่านี้เป็นค่าเริ่มต้นในครั้งถัดไป กล่องโต้ตอบจะยังเปิดขึ้น"
+
+# AI Translated
+msgid "A name in the file is not valid Unicode. The geometry was not imported."
+msgstr "ชื่อในไฟล์ไม่ใช่ Unicode ที่ถูกต้อง ไม่ได้นำเข้าข้อมูลเรขาคณิต"
+
+# AI Translated
+msgid "Invalid name"
+msgstr "ชื่อไม่ถูกต้อง"
+
+# AI Translated
+msgid "Unsupported characters in names"
+msgstr "อักขระที่ไม่รองรับในชื่อ"
+
+# AI Translated
+msgid "Some original names contain characters that OrcaSlicer cannot use. Choose how to change them before importing."
+msgstr "ชื่อต้นฉบับบางชื่อมีอักขระที่ OrcaSlicer ใช้ไม่ได้ เลือกวิธีเปลี่ยนชื่อก่อนนำเข้า"
+
+# AI Translated
+msgid "Remove unsupported characters"
+msgstr "ลบอักขระที่ไม่รองรับ"
+
+# AI Translated
+msgid "Replace with:"
+msgstr "แทนที่ด้วย:"
+
+# AI Translated
+msgid "Each unsupported character is replaced with this text. It may be longer than one character."
+msgstr "อักขระที่ไม่รองรับแต่ละตัวจะถูกแทนที่ด้วยข้อความนี้ ข้อความอาจยาวกว่าหนึ่งอักขระได้"
+
+# AI Translated
+msgid "Use this rule as the default next time. The dialog still opens."
+msgstr "ใช้กฎนี้เป็นค่าเริ่มต้นในครั้งถัดไป กล่องโต้ตอบจะยังเปิดขึ้น"
+
+# AI Translated
+msgid "Save this rule and apply it without asking next time. You can show this dialog again in Preferences."
+msgstr "บันทึกกฎนี้และใช้โดยไม่ถามในครั้งถัดไป คุณสามารถแสดงกล่องโต้ตอบนี้อีกครั้งได้ในการตั้งค่า"
+
+# AI Translated
+msgid "Enter a non-empty replacement containing only supported characters, or choose removal."
+msgstr "ป้อนข้อความแทนที่ที่ไม่ว่างและมีเฉพาะอักขระที่รองรับ หรือเลือกการลบ"
+
+# AI Translated
+#. TRN The placeholders are the original name and its imported replacement.
+#, boost-format
+msgid "%1% → %2%"
+msgstr "%1% → %2%"
 
 msgid "PresetBundle"
 msgstr "ชุดค่าที่ตั้งไว้ล่วงหน้า"
@@ -28759,18 +28963,6 @@ msgid "Constraints"
 msgstr "เงื่อนไขบังคับ"
 
 # AI Translated
-msgid "No constraints yet"
-msgstr "ยังไม่มีเงื่อนไขบังคับ"
-
-# AI Translated
-msgid "Zoom to selection"
-msgstr "ซูมไปที่ส่วนที่เลือก"
-
-# AI Translated
-msgid "Delete constraint"
-msgstr "ลบเงื่อนไขบังคับ"
-
-# AI Translated
 msgid "Feature tree"
 msgstr "แผนผังฟีเจอร์"
 
@@ -28803,6 +28995,10 @@ msgstr "ย้ายลง"
 # AI Translated
 msgid "Show / hide"
 msgstr "แสดง / ซ่อน"
+
+# AI Translated
+msgid "Zoom to selection"
+msgstr "ซูมไปที่ส่วนที่เลือก"
 
 # AI Translated
 msgid "Check interference — find overlapping bodies"
@@ -28979,12 +29175,6 @@ msgstr[0] "%d องศาอิสระ"
 #, c-format, boost-format
 msgid "Sketch %d"
 msgstr "สเก็ตช์ %d"
-
-# AI Translated
-#. TRN %1% is the name of the sketch being edited, as its Feature tree row shows it.
-#, boost-format
-msgid "Editing: %1%   ·   N = look normal to the plane   ·   Confirm or Cancel in the toolbar"
-msgstr "กำลังแก้ไข: %1%   ·   N = มองตั้งฉากกับระนาบ   ·   ยืนยันหรือยกเลิกในแถบเครื่องมือ"
 
 # AI Translated
 #, c-format, boost-format
@@ -29676,8 +29866,8 @@ msgid "  ·  Esc goes back to Select"
 msgstr "  ·  Esc เพื่อกลับไปที่เครื่องมือเลือก"
 
 # AI Translated
-msgid "  ·  click a constraint badge to select it"
-msgstr "  ·  คลิกป้ายเงื่อนไขบังคับเพื่อเลือก"
+msgid "  ·  click a constraint badge to remove it"
+msgstr "  ·  คลิกป้ายเงื่อนไขบังคับเพื่อนำออก"
 
 # AI Translated
 #, c-format, boost-format
@@ -30140,10 +30330,12 @@ msgid "Constraints (%d)"
 msgstr "เงื่อนไขบังคับ (%d)"
 
 # AI Translated
-#. TRN Design tab status line. %1% names the selected sketch constraint, e.g. "Horizontal E0·P0 — E0·P1".
-#, boost-format
-msgid "%1% selected — Delete removes it"
-msgstr "เลือก %1% แล้ว — กด Delete เพื่อนำออก"
+msgid "No constraints yet"
+msgstr "ยังไม่มีเงื่อนไขบังคับ"
+
+# AI Translated
+msgid "Delete constraint"
+msgstr "ลบเงื่อนไขบังคับ"
 
 # AI Translated
 msgid "Constraint deleted"
@@ -34488,6 +34680,71 @@ msgid "Note:"
 msgstr "หมายเหตุ:"
 
 # AI Translated
+#. TRN %1% is a setting's label and %2% the plugin capability name stored in that setting.
+#, boost-format
+msgid "• %1%: %2%"
+msgstr "• %1%: %2%"
+
+# AI Translated
+#. TRN %1% is a preset name, %2% a setting's label and %3% the plugin capability name.
+#, boost-format
+msgid "• %1% — %2%: %3%"
+msgstr "• %1% - %2%: %3%"
+
+# AI Translated
+#, boost-format
+msgid ""
+"The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
+"\n"
+"%1%\n"
+"\n"
+"If you save anyway, the preset won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
+msgstr ""
+"การตั้งค่าต่อไปนี้อ้างอิงถึงปลั๊กอินที่ Orca Slicer ไม่สามารถระบุได้บนคอมพิวเตอร์เครื่องนี้:\n"
+"\n"
+"%1%\n"
+"\n"
+"หากบันทึกต่อ พรีเซ็ตจะไม่เก็บการอ้างอิงปลั๊กอินของการตั้งค่าเหล่านี้ไว้ บนคอมพิวเตอร์เครื่องอื่น Orca Slicer จะไม่ทราบว่าควรเสนอปลั๊กอินใด และการตั้งค่าอาจใช้งานไม่ได้ที่นั่น"
+
+# AI Translated
+#, boost-format
+msgid ""
+"The following settings refer to plugins Orca Slicer can't identify on this computer:\n"
+"\n"
+"%1%\n"
+"\n"
+"If you save anyway, the project won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
+msgstr ""
+"การตั้งค่าต่อไปนี้อ้างอิงถึงปลั๊กอินที่ Orca Slicer ไม่สามารถระบุได้บนคอมพิวเตอร์เครื่องนี้:\n"
+"\n"
+"%1%\n"
+"\n"
+"หากบันทึกต่อ โปรเจกต์จะไม่เก็บการอ้างอิงปลั๊กอินของการตั้งค่าเหล่านี้ไว้ บนคอมพิวเตอร์เครื่องอื่น Orca Slicer จะไม่ทราบว่าควรเสนอปลั๊กอินใด และการตั้งค่าอาจใช้งานไม่ได้ที่นั่น"
+
+# AI Translated
+msgid "Plugin Not Identified"
+msgstr "ไม่สามารถระบุปลั๊กอินได้"
+
+# AI Translated
+msgid "Save anyway"
+msgstr "บันทึกต่อไป"
+
+# AI Translated
+#, boost-format
+msgid ""
+"The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n"
+"\n"
+"%1%\n"
+"\n"
+"If you save anyway, the presets won't keep the plugin references for these settings. On another computer, Orca Slicer won't know which plugins to offer, and the settings may not work there."
+msgstr ""
+"พรีเซ็ตที่กำลังบันทึกอ้างอิงถึงปลั๊กอินที่ Orca Slicer ไม่สามารถระบุได้บนคอมพิวเตอร์เครื่องนี้:\n"
+"\n"
+"%1%\n"
+"\n"
+"หากบันทึกต่อ พรีเซ็ตเหล่านี้จะไม่เก็บการอ้างอิงปลั๊กอินของการตั้งค่าเหล่านี้ไว้ บนคอมพิวเตอร์เครื่องอื่น Orca Slicer จะไม่ทราบว่าควรเสนอปลั๊กอินใด และการตั้งค่าอาจใช้งานไม่ได้ที่นั่น"
+
+# AI Translated
 msgctxt "Texture Displacement"
 msgid "Bake"
 msgstr "อบ"
@@ -38508,6 +38765,246 @@ msgid "Remaining time:"
 msgstr "เวลาที่เหลือ:"
 
 # AI Translated
+msgid "Visible range"
+msgstr "ช่วงที่เห็น"
+
+# AI Translated
+msgid "Minimum"
+msgstr "ต่ำสุด"
+
+# AI Translated
+msgid "Maximum"
+msgstr "สูงสุด"
+
+# AI Translated
+msgid "Show range"
+msgstr "แสดงช่วง"
+
+# AI Translated
+msgid "Show table"
+msgstr "แสดงตาราง"
+
+msgid ""
+"Touchpad: two-finger scroll moves the graph in both directions.\n"
+"Pinch zooms both axes around the pointer."
+msgstr ""
+"ทัชแพด: เลื่อนสองนิ้วเพื่อเลื่อนกราฟทั้งสองทิศทาง\n"
+"จีบหรือกางนิ้วเพื่อซูมทั้งสองแกนรอบตัวชี้"
+
+# AI Translated
+#. TRN The four %s are names of modifier keys, in this order: Shift (move vertically), Ctrl (zoom horizontally),
+#. then Ctrl and Shift (zoom vertically). Ctrl is the Command key on macOS. Keep the placeholders in this order.
+#, c-format, boost-format
+msgid ""
+"Drag a point to move it, or edit its values in the table.\n"
+"\n"
+"Mouse wheel: move horizontally.\n"
+"%s + mouse wheel: move vertically.\n"
+"%s + mouse wheel: zoom horizontally.\n"
+"%s + %s + mouse wheel: zoom vertically.\n"
+"\n"
+"Show range: enter exact bounds and press Enter or Apply.\n"
+"Show table: show or hide the point values.\n"
+"Reset View: show the full curve.\n"
+"Reset to defaults: restore the model's default points."
+msgstr ""
+"ลากจุดเพื่อย้าย หรือแก้ค่าในตาราง\n"
+"\n"
+"ล้อเมาส์: เลื่อนแนวนอน\n"
+"%s + ล้อเมาส์: เลื่อนแนวตั้ง\n"
+"%s + ล้อเมาส์: ซูมแนวนอน\n"
+"%s + %s + ล้อเมาส์: ซูมแนวตั้ง\n"
+"\n"
+"แสดงช่วง: ใส่ขอบเขตที่แน่นอน แล้วกด Enter หรือ “ใช้”\n"
+"แสดงตาราง: แสดงหรือซ่อนค่าจุด\n"
+"คืนมุมมอง: แสดงเส้นโค้งทั้งหมด\n"
+"คืนค่าเริ่มต้น: คืนจุดเริ่มต้นของแบบจำลอง"
+
+# AI Translated
+# Needs human review: confirm natural wording for middle-button graph panning.
+msgid "Middle mouse button: drag to pan both axes."
+msgstr "ปุ่มเมาส์กลาง: ลากเพื่อเลื่อนทั้งสองแกน"
+
+# AI Translated
+msgid "Graph controls"
+msgstr "ควบคุมกราฟ"
+
+# AI Translated
+msgid "Reset View"
+msgstr "คืนมุมมอง"
+
+# AI Translated
+msgid "Show the full curve."
+msgstr "แสดงเส้นโค้งทั้งหมด"
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "Export CSV"
+msgstr "ส่งออก CSV"
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "Export the current points to CSV. This does not save changes to the preset."
+msgstr "ส่งออกจุดปัจจุบันเป็น CSV โดยไม่บันทึกการเปลี่ยนแปลงในพรีเซ็ต"
+
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "Import CSV"
+msgstr "นำเข้า CSV"
+
+# AI Translated
+# Needs human review: Check point terminology and concise UI phrasing.
+#, c-format, boost-format
+msgid "Maximum number of points: %d."
+msgstr "จำนวนจุดสูงสุด: %d."
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "Import points from two CSV columns in table order. Comma or semicolon separators are supported."
+msgstr "นำเข้าจุดจาก CSV สองคอลัมน์ตามลำดับตาราง ใช้จุลภาคหรืออัฒภาคคั่นได้"
+
+# AI Translated
+msgid "Add point"
+msgstr "เพิ่มจุด"
+
+# AI Translated
+msgid "Remove point"
+msgstr "ลบจุด"
+
+# AI Translated
+msgid "Reset to defaults"
+msgstr "คืนค่าเริ่มต้น"
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "CSV files (*.csv)|*.csv"
+msgstr "ไฟล์ CSV (*.csv)|*.csv"
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "Could not read the CSV file."
+msgstr "อ่านไฟล์ CSV ไม่ได้"
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+#. TRN %d is a one-based line number of the CSV text, %s is the error found in that line.
+#, c-format, boost-format
+msgid "CSV line %d: %s"
+msgstr "CSV บรรทัด %d: %s"
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "Could not write the CSV file."
+msgstr "เขียนไฟล์ CSV ไม่ได้"
+
+# AI Translated
+#. TRN %d is a one-based table row number, %s is the validation message for that row.
+#, c-format, boost-format
+msgid "Table row %d: %s"
+msgstr "แถวตาราง %d: %s"
+
+# AI Translated
+#. TRN A line of the tooltip of a graph point. %1% is the name of an axis, e.g. "Extrusion length (mm)", %2% is the point's value on that axis.
+#, boost-format
+msgid "%1%: %2%"
+msgstr "%1%: %2%"
+
+# AI Translated
+msgid "Changes only the visible range of the graph, not the model values. Press Enter or Apply to update."
+msgstr "เปลี่ยนเฉพาะช่วงกราฟ ไม่เปลี่ยนค่าแบบจำลอง กด Enter หรือ “ใช้” เพื่ออัปเดต"
+
+# AI Translated
+#, c-format, boost-format
+msgid "Allowed range: %s to %s."
+msgstr "ช่วงที่อนุญาต: %s–%s."
+
+# AI Translated
+# Needs human review: Check the mathematical wording for finite values and strictly increasing points.
+msgid ""
+"Drag points on the graph or edit their extrusion length and flow correction factor in the table.\n"
+"Lengths and factors must strictly increase. The first length must be 0 and the last factor must be 1."
+msgstr ""
+"ลากจุดบนกราฟ หรือแก้ความยาวการอัดรีดและตัวคูณแก้ไขการไหลในตาราง\n"
+"ความยาวและตัวคูณต้องเพิ่มขึ้นทุกจุด ความยาวแรกต้องเป็น 0 และตัวคูณสุดท้ายต้องเป็น 1"
+
+# AI Translated
+msgid "Extrusion length (mm)"
+msgstr "ความยาวการอัดรีด (มม.)"
+
+# AI Translated
+# Needs human review: Check the mathematical wording for finite values and strictly increasing points.
+msgid "Flow correction factor"
+msgstr "ตัวคูณแก้ไขการไหล"
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "CSV must contain exactly two columns per line."
+msgstr "แต่ละบรรทัด CSV ต้องมีสองคอลัมน์"
+
+# AI Translated
+# Needs human review: Check point terminology and concise UI phrasing.
+msgid "The curve contains too many points."
+msgstr "เส้นโค้งมีจุดมากเกินไป."
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "The CSV file contains no points."
+msgstr "ไฟล์ CSV ไม่มีจุด"
+
+# AI Translated
+# Needs human review: Check the mathematical wording for finite values and strictly increasing points.
+msgid "Enter finite bounds with minimum less than maximum."
+msgstr "ใส่ขอบเขตค่าจำกัด โดยค่าต่ำสุดน้อยกว่าค่าสูงสุด"
+
+# AI Translated
+msgid "Visible range bounds are outside the allowed limits."
+msgstr "ช่วงที่เห็นอยู่นอกขอบเขตที่อนุญาต"
+
+# AI Translated
+msgid "The visible range is too small."
+msgstr "ช่วงที่เห็นเล็กเกินไป"
+
+# AI Translated
+# Needs human review: Check the mathematical wording for finite values and strictly increasing points.
+msgid "Enter a finite number in each cell."
+msgstr "ใส่จำนวนที่มีค่าจำกัดในทุกช่อง"
+
+# AI Translated
+msgid "The model must contain at least two points."
+msgstr "แบบจำลองต้องมีอย่างน้อยสองจุด"
+
+# AI Translated
+msgid "The first extrusion length must be 0."
+msgstr "ความยาวการอัดรีดแรกต้องเป็น 0"
+
+# AI Translated
+# Needs human review: Check the mathematical wording for finite values and strictly increasing points.
+msgid "Extrusion lengths must strictly increase."
+msgstr "ความยาวการอัดรีดต้องเพิ่มขึ้นทุกจุด"
+
+# AI Translated
+# Needs human review: Check the mathematical wording for finite values and strictly increasing points.
+msgid "Flow correction factors must strictly increase."
+msgstr "ตัวคูณแก้ไขการไหลต้องเพิ่มขึ้นทุกจุด"
+
+# AI Translated
+msgid "The last flow correction factor must be 1."
+msgstr "ตัวคูณแก้ไขการไหลสุดท้ายต้องเป็น 1"
+
+# AI Translated
+# Needs human review: Check technical wording and concise UI phrasing.
+msgid "The extrusion length limit depends on the current printer's bed size and model points."
+msgstr "ขีดจำกัดความยาวการอัดรีดขึ้นกับขนาดเตียงของเครื่องพิมพ์ปัจจุบันและจุดในโมเดล"
+
+# AI Translated
+msgid "The model is empty. No flow compensation will be applied."
+msgstr "แบบจำลองว่าง จะไม่ชดเชยการไหล"
+
+#. TRN %s is the reason the small area flow compensation model is invalid.
+#, c-format, boost-format
+msgid "Flow Compensation Model: %s"
+msgstr "แบบจำลองการชดเชยการไหล: %s"
+
+# AI Translated
 #: resources/data/hints.ini: [hint:Precise wall]
 msgid ""
 "Precise wall\n"
@@ -38807,3 +39304,74 @@ msgid ""
 msgstr ""
 "หลีกเลี่ยงการบิดเบี้ยว\n"
 "คุณรู้หรือไม่ว่าเมื่อพิมพ์วัสดุที่มีแนวโน้มที่จะเกิดการบิดเบี้ยว เช่น ABS การเพิ่มอุณหภูมิฐานพิมพ์อย่างเหมาะสมสามารถลดความน่าจะเป็นของการบิดเบี้ยวได้"
+
+#~ msgid "Show options when importing STEP file"
+#~ msgstr "แสดงตัวเลือกเมื่อนำเข้าไฟล์ STEP"
+
+# AI Translated
+#~ msgid "STEP importing: linear deflection"
+#~ msgstr "การนำเข้า STEP: การเบี่ยงเบนเชิงเส้น"
+
+# AI Translated
+#~ msgid "STEP importing: angle deflection"
+#~ msgstr "การนำเข้า STEP: การเบี่ยงเบนเชิงมุม"
+
+# AI Translated
+#~ msgid "STEP importing: Split into multiple objects"
+#~ msgstr "การนำเข้า STEP: แยกเป็นหลายวัตถุ"
+
+# AI Translated
+#~ msgid ""
+#~ "If enabled, compound and compsolid shapes in imported STEP files are split into multiple objects.\n"
+#~ "Used as the default in the import dialog, or directly when the import dialog is disabled.\n"
+#~ "Default: disabled."
+#~ msgstr ""
+#~ "หากเปิดใช้งาน รูปทรง compound และ compsolid ในไฟล์ STEP ที่นำเข้าจะถูกแยกเป็นหลายวัตถุ\n"
+#~ "ใช้เป็นค่าเริ่มต้นในกล่องโต้ตอบการนำเข้า หรือใช้โดยตรงเมื่อปิดกล่องโต้ตอบการนำเข้า\n"
+#~ "ค่าเริ่มต้น: ปิดใช้งาน"
+
+#~ msgid "Behavior"
+#~ msgstr "พฤติกรรม"
+
+# AI Translated
+#~ msgid "G-code Preview"
+#~ msgstr "ตัวอย่าง G-code"
+
+#~ msgid "Associate"
+#~ msgstr "เชื่อมโยง"
+
+# AI Translated
+#~ msgid "Remove from favorites"
+#~ msgstr "นำออกจากรายการโปรด"
+
+# AI Translated
+#, c-format, boost-format
+#~ msgid ""
+#~ "Plugin \"%s\" is requesting to create the following file:\n"
+#~ "%s"
+#~ msgid_plural ""
+#~ "Plugin \"%s\" is requesting to create the following files:\n"
+#~ "%s"
+#~ msgstr[0] ""
+#~ "ปลั๊กอิน \"%s\" กำลังขอสร้างไฟล์ต่อไปนี้:\n"
+#~ "%s"
+
+# AI Translated
+#, c-format, boost-format
+#~ msgid ""
+#~ "Plugin \"%s\" is requesting to delete the following file:\n"
+#~ "%s"
+#~ msgid_plural ""
+#~ "Plugin \"%s\" is requesting to delete the following files:\n"
+#~ "%s"
+#~ msgstr[0] ""
+#~ "ปลั๊กอิน \"%s\" กำลังขอลบไฟล์ต่อไปนี้:\n"
+#~ "%s"
+
+# AI Translated
+#~ msgid "import SVG failed: could not open svg."
+#~ msgstr "นำเข้า SVG ล้มเหลว: ไม่สามารถเปิด SVG ได้"
+
+# AI Translated
+#~ msgid "import SVG failed: could not parse imported svg data."
+#~ msgstr "นำเข้า SVG ล้มเหลว: ไม่สามารถแยกวิเคราะห์ข้อมูล SVG ที่นำเข้าได้"

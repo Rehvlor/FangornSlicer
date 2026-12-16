@@ -103,6 +103,7 @@
 #include "libslic3r/Model.hpp"
 #include "libslic3r/ModelArrange.hpp"
 #include "libslic3r/Platform.hpp"
+#include "libslic3r/Machine.hpp"
 #include "libslic3r/Print.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/SLAPrint.hpp"
@@ -168,7 +169,10 @@ using json = nlohmann::json;
 #endif
 
 #ifdef SLIC3R_GUI
+    #include "slic3r/GUI/CommandCatalog.hpp"
     #include "slic3r/GUI/GUI_Init.hpp"
+    #include "slic3r/GUI/Mcp/McpStdioBridge.hpp"
+    #include "slic3r/GUI/NativeCommands.hpp"
     // BBLPrinterAgent::from_orca_filament_id(); the map and its lookups live in libslic3r_gui,
     // which only a SLIC3R_GUI build links (see target_link_libraries(OrcaSlicer libslic3r_gui)
     // in CMakeLists).
@@ -1218,6 +1222,15 @@ int CLI::run(int argc, char **argv)
     // Save the thread ID of the main thread.
     save_main_thread_id();
 
+#ifdef SLIC3R_GUI
+    // The stdio bridge is a plain pipe to a running GUI instance; it needs none of the setup below.
+    for (int i = 1; i < argc; ++i)
+        if (std::strcmp(argv[i], "--mcp-stdio") == 0)
+            return Slic3r::GUI::Mcp::run_stdio_bridge(argc, argv, []() -> const Slic3r::GUI::CommandCatalog& {
+                return Slic3r::GUI::NativeCommands::instance();
+            });
+#endif
+
 #ifdef __WXGTK__
     // ------------------------------------------------------------------
     // Linux backend selection — runtime, based on GDK_BACKEND env var.
@@ -1499,6 +1512,14 @@ int CLI::run(int argc, char **argv)
     }
 
     bool start_gui = m_actions.empty() && !downward_check;
+    // --run runs its file in the GUI, so it is refused where no GUI starts rather than left unrun.
+    if (!start_gui && m_given_option_keys.count("run") > 0) {
+        std::string flag = m_actions.empty() ? std::string("downward_check") : m_actions.front();
+        std::replace(flag.begin(), flag.end(), '_', '-');
+        boost::nowide::cerr << "--run cannot be combined with --" << flag << std::endl;
+        record_exit_reson(outfile_dir, CLI_INVALID_PARAMS, 0, cli_errors[CLI_INVALID_PARAMS], sliced_info);
+        flush_and_exit(CLI_INVALID_PARAMS);
+    }
     if (start_gui) {
         BOOST_LOG_TRIVIAL(info) << "no action, start gui directly" << std::endl;
 #ifdef SLIC3R_GUI
@@ -1541,6 +1562,22 @@ int CLI::run(int argc, char **argv)
         }
         //BBS: remove GCodeViewer as separate APP logic
         //params.start_as_gcodeviewer = start_as_gcodeviewer;
+
+        // --mcp-port opens the endpoint as --mcp does, whatever its value. Every option has a value after setup(),
+        // so whether it was given is read from the options the command line named.
+        if (const auto *opt = m_config.opt<ConfigOptionBool>("mcp"))
+            params.mcp.enable = opt->value;
+        if (m_given_option_keys.count("mcp_port") > 0)
+            params.mcp.enable = true;
+        if (const auto *opt = m_config.opt<ConfigOptionInt>("mcp_port"))
+            params.mcp.port = opt->value;
+        // Resolved now: the GUI moves the working directory to <data_dir>/log before the replay or script runs.
+        if (m_given_option_keys.count("run") > 0) {
+            params.mcp.run_file = resolve_cli_input_path(m_config.opt_string("run"));
+            params.mcp.run_out  = resolve_cli_input_path(m_config.opt_string("outputdir"));
+        }
+        params.unrestricted_scripts = m_config.opt_bool("unrestricted_scripts");
+        params.cad                  = m_config.opt_bool("cad");
 
         BOOST_LOG_TRIVIAL(info) << "begin to launch OrcaSlicer GUI soon";
         return Slic3r::GUI::GUI_Run(params);
@@ -3228,6 +3265,29 @@ int CLI::run(int argc, char **argv)
     std::vector<std::string>& inherits_group = m_print_config.option<ConfigOptionStrings>("inherits_group", true)->values;
     inherits_group.resize(filament_count + 2, std::string());
     different_settings.resize(filament_count + 2, std::string());
+    // More filaments loaded than the project defines: the project grows to the loaded count, so
+    // every per-filament table from here on covers the loaded slots. The two slot lists above and
+    // compatible_machine_expression_group keep the printer in their last slot, so the new filament
+    // slots go in before it.
+    const int project_defined_filament_count = filament_count;
+    if (filament_count < load_filament_count) {
+        // An empty --load-filaments entry keeps the project's filament in that slot, so past the project's count
+        // it has nothing to keep; only --load-defaultfila fills such a slot, and then it is in load_filaments_index.
+        for (int slot = filament_count + 1; slot <= load_filament_count; slot++) {
+            if (std::find(load_filaments_index.begin(), load_filaments_index.end(), slot) == load_filaments_index.end()) {
+                boost::nowide::cerr << boost::format("--load-filaments slot %1% is empty, but the project defines only %2% filaments, so there is none to keep in it") % slot % filament_count << std::endl;
+                record_exit_reson(outfile_dir, CLI_INVALID_PARAMS, 0, cli_errors[CLI_INVALID_PARAMS], sliced_info);
+                flush_and_exit(CLI_INVALID_PARAMS);
+            }
+        }
+        BOOST_LOG_TRIVIAL(info) << boost::format("%1% filaments loaded on a project with %2%, growing the project to %1%") % load_filament_count % filament_count;
+        inherits_group.insert(inherits_group.begin() + filament_count + 1, load_filament_count - filament_count, std::string());
+        different_settings.insert(different_settings.begin() + filament_count + 1, load_filament_count - filament_count, std::string());
+        if (auto *machine_expressions = m_print_config.option<ConfigOptionStrings>("compatible_machine_expression_group");
+            machine_expressions != nullptr && machine_expressions->values.size() == size_t(filament_count + 2))
+            machine_expressions->values.insert(machine_expressions->values.begin() + filament_count + 1, load_filament_count - filament_count, std::string());
+        filament_count = load_filament_count;
+    }
     if (!is_bbl_3mf && !different_process_setting.empty()) {
         different_settings[0] = different_process_setting;
     }
@@ -3548,26 +3608,31 @@ int CLI::run(int argc, char **argv)
                 max_self_index = std::max(max_self_index, v);
                 min_self_index = std::min(min_self_index, v);
             }
-            // And a project saved with FEWER filaments than are now loaded (a
-            // one-filament project sliced with two --load-filaments) leaves the tables half filled:
-            // the variant matching below then reads past filament_extruder_variant and
-            // set_with_restore_2 throws an uncaught size error. Regenerate in that case too.
-            if (max_self_index > filament_count || min_self_index < 1 || max_self_index < filament_count
-                || (int) filament_self_index_opt->values.size() < filament_count) {
+            // A project saved with fewer filaments than are now loaded has grown to the loaded
+            // count above; its own layout is checked against the count it was saved with, and
+            // the loaded filaments are appended below.
+            if (max_self_index > project_defined_filament_count || min_self_index < 1 || max_self_index < project_defined_filament_count
+                || (int) filament_self_index_opt->values.size() < project_defined_filament_count) {
                 BOOST_LOG_TRIVIAL(warning) << boost::format("filament_self_index range [%1%, %2%] (size %4%) is invalid for filament_count %3%, regenerating")
-                        % min_self_index % max_self_index % filament_count % filament_self_index_opt->values.size();
+                        % min_self_index % max_self_index % project_defined_filament_count % filament_self_index_opt->values.size();
                 need_regenerate_self_index = true;
             }
         }
         if (need_regenerate_self_index) {
             filament_self_index_opt = m_print_config.option<ConfigOptionInts>("filament_self_index", true);
             std::vector<int>& filament_self_indice = filament_self_index_opt->values;
-            filament_self_indice.resize(filament_count);
-            for (int index = 0; index < filament_count; index++)
+            filament_self_indice.resize(project_defined_filament_count);
+            for (int index = 0; index < project_defined_filament_count; index++)
                 filament_self_indice[index] = index + 1;
         }
 
         std::vector<int> old_self_indice= filament_self_index_opt->values;
+        // A filament loaded beyond the project's count gets one variant of its own, appended after
+        // the project's layout so the project's filaments keep their variant groups. Only this copy
+        // grows: normalize_filament_values_to_variants below lays the project's per-variant values
+        // out by its own filament_self_index, and the config's index is rebuilt after the loop.
+        for (int index = project_defined_filament_count + 1; index <= filament_count; index++)
+            old_self_indice.push_back(index);
         int old_self_indice_size = old_self_indice.size();
         int k = -1, current_filament = 0;
         for (size_t i = 0; i < old_self_indice_size; i++) {
@@ -3834,7 +3899,7 @@ int CLI::run(int argc, char **argv)
             }
         }
 
-        // The stored values cannot be told apart per filament, so they are kept as they are unless every slot has a config.
+        // Older projects have no slot boundaries for device options. Rebuild them only with a config for every slot.
         std::vector<const DynamicPrintConfig *> filament_configs(filament_count, nullptr);
         for (size_t index = 0; index < load_filaments_config.size(); index++)
             if (load_filaments_index[index] >= 1 && load_filaments_index[index] <= filament_count)
@@ -3848,11 +3913,7 @@ int CLI::run(int argc, char **argv)
         } else {
             const DynamicPrintConfig no_preset;
             std::replace(filament_configs.begin(), filament_configs.end(), static_cast<const DynamicPrintConfig *>(nullptr), &no_preset);
-            DynamicPrintConfig dev_config;
-            set_filament_dev_options(dev_config, filament_configs);
-            for (const std::string &key : dev_config.keys())
-                if (project_keys.count(key) == 0)
-                    m_print_config.set_key_value(key, dev_config.option(key)->clone());
+            set_filament_dev_options(m_print_config, filament_configs, project_keys);
         }
 
         if (m_print_config.option<ConfigOptionStrings>("filament_extruder_variant")) {
@@ -4094,7 +4155,7 @@ int CLI::run(int argc, char **argv)
                 object->config.assign_config(std::move(object_config));
             }
             for (ModelVolume* v : object->volumes) {
-                if (v->is_model_part() || v->is_modifier()) {
+                if (v->is_model_part() || v->is_region_modifier()) {
                     DynamicPrintConfig volume_config = v->config.get();
                     if (!volume_config.empty()) {
                         /* if (current_extruder_count < new_extruder_count)
@@ -4275,6 +4336,8 @@ int CLI::run(int argc, char **argv)
     if (printer_technology == ptFFF) {
         fff_print_config.apply(m_print_config, true);
         m_print_config.apply(fff_print_config, true);
+        if (filament_count > 0)
+            ensure_filament_variant_columns(m_print_config, size_t(filament_count));
         //ORCA: an option no preset or project defines has just come in as its single default value, and a
         //      command line override may hold one value per filament.
         normalize_filament_values_to_variants(m_print_config);
@@ -6923,7 +6986,9 @@ int CLI::run(int argc, char **argv)
                                     for (int f_index = 0; f_index < plate_filaments.size(); f_index++) {
                                         for (int f_index = 0; f_index < plate_filaments.size(); f_index++) {
                                             if (plate_filaments[f_index] <= filament_count) {
-                                                int filament_extruder = filament_maps[plate_filaments[f_index] - 1];
+                                                // A filament the map leaves out prints with nozzle 1, as in the final map.
+                                                const int filament_extruder = plate_filaments[f_index] <= int(filament_maps.size()) ?
+                                                                                  filament_maps[plate_filaments[f_index] - 1] : 1;
                                                 std::string filament_type;
                                                 m_print_config.get_filament_type(filament_type, plate_filaments[f_index] - 1);
                                                 auto *filament_printable_status = dynamic_cast<const ConfigOptionInts *>(m_print_config.option("filament_printable"));
@@ -7034,7 +7099,7 @@ int CLI::run(int argc, char **argv)
                                 is_bbl_vendor_preset = (current_printer_system_name.compare(0, 9, "Bambu Lab") == 0);
                             BOOST_LOG_TRIVIAL(info) << boost::format("new_printer_name: %1%, current_printer_system_name %2%, is_bbl_vendor_preset %3%")%new_printer_name %current_printer_system_name %is_bbl_vendor_preset;
                         }
-                        (dynamic_cast<Print*>(print))->is_BBL_printer() = is_bbl_vendor_preset;
+                        (dynamic_cast<Print*>(print))->set_machine(Machine::from_bambu_flag(is_bbl_vendor_preset));
 
                         std::vector<StringObjectException> warnings;
                         print_fff->set_check_multi_filaments_compatibility(!allow_mix_temp);
@@ -7085,6 +7150,7 @@ int CLI::run(int argc, char **argv)
                         else {
                             if (pre_check && (partplate_list.get_plate_count() > 1)) //continue to next plate directly
                                 continue;
+                            m_sliced_machine = Machine::from_bambu_flag(is_bbl_vendor_preset);
                             try {
                                 std::string outfile_final;
                                 BOOST_LOG_TRIVIAL(info) << "start Print::process for partplate "<<index+1 << std::endl;
@@ -8007,6 +8073,10 @@ int CLI::run(int argc, char **argv)
             calibration_thumbnails.push_back(calibration_data);*/
 
             PlateBBoxData* plate_bbox = new PlateBBoxData();
+            if (const auto& bbox = gcode_result->first_layer_print_bbox; bbox) {
+                plate_bbox->first_layer_print_min = {bbox->min.x(), bbox->min.y()};
+                plate_bbox->first_layer_print_max = {bbox->max.x(), bbox->max.y()};
+            }
             std::vector<BBoxData>& id_bboxes = plate_bbox->bbox_objs;
             BoundingBoxf bbox_all;
             PrintSequence curr_plate_seq = part_plate->get_print_seq();
@@ -8431,6 +8501,7 @@ bool CLI::export_project(Model *model, std::string& path, PlateDataPtrs &partpla
     store_params.id_bboxes = plate_bboxes;
     store_params.strategy = SaveStrategy::Silence|SaveStrategy::WithGcode|SaveStrategy::SplitModel|SaveStrategy::UseLoadedId|SaveStrategy::ShareMesh;
     store_params.export_plate_idx = plate_to_export;
+    store_params.machine = m_sliced_machine;
     if (minimum_save)
         store_params.strategy = store_params.strategy | SaveStrategy::SkipModel;
 

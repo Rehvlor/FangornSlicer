@@ -96,6 +96,7 @@
 #include "Plater.hpp"
 #ifdef SLIC3R_CAD
 #include "slic3r/GUI/CAD/DesignPanel.hpp"
+#include "slic3r/GUI/CAD/ParametricPanel.hpp"
 #include "slic3r/GUI/CAD/McpControl.hpp"
 #endif
 #include "WebViewDialog.hpp"
@@ -863,6 +864,9 @@ bool MainFrame::handle_global_shortcut(const KeyChord& chord)
         break;
     case Shortcut::GoToMultiDevice: m_tabpanel->SelectPageByName(TAB_ID_MULTI_DEVICE); break;
     case Shortcut::GoToProject:     m_tabpanel->SelectPageByName(TAB_ID_PROJECT); break;
+#ifdef SLIC3R_CAD
+    case Shortcut::GoToParametric:  m_tabpanel->SelectPageByName(TAB_ID_PARAMETRIC); break;
+#endif
     case Shortcut::GoToCalibration: m_tabpanel->SelectPageByName(TAB_ID_CALIBRATION); break;
     case Shortcut::TabNext:
     case Shortcut::TabPrevious: {
@@ -1345,6 +1349,8 @@ void MainFrame::shutdown()
 #ifdef SLIC3R_CAD
     if (DesignPanel* design = DesignPanel::if_built())
         design->shutdown();
+    if (ParametricPanel* parametric = ParametricPanel::if_built())
+        parametric->shutdown();
 #endif
 #ifdef __WXGTK__
     // Edge panels are child windows — wxWidgets destroys them automatically.
@@ -1633,6 +1639,12 @@ void MainFrame::init_tabpanel() {
     m_lazy_pages.push_back(m_project_page);
     m_tabpanel->AddPage(TAB_ID_PROJECT, m_project_page, _L("Project"), "tab_auxiliary_active");
 
+#ifdef SLIC3R_CAD
+    m_parametric_page = new LazyPage<ParametricPanel>(m_tabpanel, TAB_ID_PARAMETRIC, 70);
+    m_lazy_pages.push_back(m_parametric_page);
+    m_tabpanel->AddPage(TAB_ID_PARAMETRIC, m_parametric_page, _L("Object Design"), "tab_parametric_active");
+#endif
+
     // show_device() removes this tab for printers without the Bambu device tab, and the page
     // then never builds its panel.
     m_calibration_page = new LazyPage<CalibrationPanel>(m_tabpanel, TAB_ID_CALIBRATION, 30);
@@ -1700,7 +1712,7 @@ void MainFrame::show_device(bool should_use_native) {
         }
         if (!m_calibration_page->in_book()) {
             m_calibration_page->Show(false);
-            m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PROJECT}), TAB_ID_CALIBRATION, m_calibration_page,
+            m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PARAMETRIC, TAB_ID_PROJECT}), TAB_ID_CALIBRATION, m_calibration_page,
                                    _L("Calibration"), "tab_calibration_active");
         }
 
@@ -1751,7 +1763,7 @@ void MainFrame::show_device(bool should_use_native) {
         m_calibration_page->Show(false);
         // Last of the built-in tabs, but plugin tabs already sit past it — anchor rather than
         // append, so its position doesn't depend on the relayout() below running afterwards.
-        m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PROJECT}), TAB_ID_CALIBRATION, m_calibration_page,
+        m_tabpanel->InsertPage(m_tabpanel->PositionAfter({TAB_ID_PARAMETRIC, TAB_ID_PROJECT}), TAB_ID_CALIBRATION, m_calibration_page,
                                _L("Calibration"), "tab_calibration_active");
 
 #ifdef _MSW_DARK_MODE

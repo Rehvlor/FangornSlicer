@@ -53,6 +53,9 @@
 #include "ParamsPanel.hpp"
 #include "MsgDialog.hpp"
 #include "wx/utils.h"
+#ifdef SLIC3R_CAD
+#include "slic3r/GUI/CAD/ParametricPanel.hpp"
+#endif
 
 namespace Slic3r
 {
@@ -1072,6 +1075,21 @@ wxMenuItem* MenuFactory::append_menu_item_fix_through_cgal(wxMenu* menu)
     return menu_item;
 }
 
+void MenuFactory::append_menu_item_object_design(wxMenu* menu)
+{
+#ifdef SLIC3R_CAD
+    append_menu_item(menu, wxID_ANY, _L("Open in Object Design"), _L("Takes the object to the Object Design tab, as a solid to drill, cut and combine"),
+        [](wxCommandEvent&) {
+            const Selection& selection = plater()->canvas3D()->get_selection();
+            ParametricPanel::take_from_plate(selection.get_object_idx(), selection.get_instance_idx());
+        }, "", menu,
+        []() {
+            const Selection& selection = plater()->canvas3D()->get_selection();
+            return selection.is_single_full_instance() || selection.is_single_full_object();
+        }, m_parent);
+#endif
+}
+
 void MenuFactory::append_menu_item_export_stl(wxMenu* menu, bool is_mulity_menu)
 {
     append_menu_item(menu, wxID_ANY, _L("Export as one STL") + dots, "",
@@ -1782,6 +1800,7 @@ void MenuFactory::create_extra_object_menu()
     // Object Align/Distribute
     append_menu_item_align_distribute(&m_object_menu);
     append_menu_item_modify(&m_object_menu, false /*multi_selection*/, true /*splittable*/, true /*mesh*/, true /*mesh_boolean*/);
+    append_menu_item_object_design(&m_object_menu);
     m_object_geometry_pos = m_object_menu.GetMenuItemCount(); // pos for property related items
     // Delete
     m_object_menu.AppendSeparator();

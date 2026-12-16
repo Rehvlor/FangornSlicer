@@ -51,6 +51,7 @@
 #define TAB_ID_MONITOR_WEB   "monitor_web"
 #define TAB_ID_MULTI_DEVICE  "multi_device"
 #define TAB_ID_PROJECT       "project"
+#define TAB_ID_PARAMETRIC    "parametric"
 #define TAB_ID_CALIBRATION   "calibration"
 
 #define ENABEL_PRINT_ALL 0
@@ -94,6 +95,7 @@ template <class Panel> class LazyPage;
 class Plater;
 #ifdef SLIC3R_CAD
 class DesignPanel;
+class ParametricPanel;
 #endif
 class MainFrame;
 class WebViewPanel;
@@ -517,6 +519,7 @@ public:
     // through LazyInstance's statics, and show_device() only moves pages in and out of the book.
 #ifdef SLIC3R_CAD
     LazyPage<DesignPanel>* m_design_page { nullptr };
+    LazyPage<ParametricPanel>* m_parametric_page { nullptr };
     // The Design panel when its tab is the one on screen, else null. Edit > Undo/Redo act on
     // the tab that is shown: its own history when that is Design, the plater's otherwise.
     DesignPanel*           shown_design_panel() const;

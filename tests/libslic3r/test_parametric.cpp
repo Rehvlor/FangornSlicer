@@ -1,0 +1,391 @@
+#include <catch2/catch_message.hpp>
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
+
+#include "libslic3r/CAD/ParametricExpr.hpp"
+#include "libslic3r/CAD/ParametricModel.hpp"
+#include "libslic3r/TriangleMesh.hpp"
+
+#include <cmath>
+#include <chrono>
+#include <string>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+using namespace Slic3r;
+using Catch::Matchers::WithinAbs;
+using Catch::Matchers::WithinRel;
+using json = nlohmann::json;
+
+namespace {
+
+constexpr double PI_ = 3.14159265358979323846;
+
+double evaluate(const std::string& expression) { return ParametricVariables().evaluate(expression); }
+
+std::string error_of(const std::string& expression)
+{
+    try {
+        evaluate(expression);
+    } catch (const ParametricError& e) {
+        return e.code;
+    }
+    return {};
+}
+
+json document(const std::string& features, const std::string& vars = "[]")
+{
+    return { { "version", 1 }, { "vars", json::parse(vars) }, { "features", json::parse(features) } };
+}
+
+const json& body(const json& built, const std::string& id = "f1")
+{
+    INFO(built["errors"].dump());
+    for (const json& b : built["bodies"])
+        if (b["id"] == id)
+            return b;
+    FAIL("no body " << id);
+    return built;
+}
+
+double volume(const json& built, const std::string& id = "f1") { return body(built, id)["volume"].get<double>(); }
+
+// The reference of the edge whose two faces have these names.
+std::string edge(const json& b, const std::string& a, const std::string& c)
+{
+    for (const json& e : b["edges"]) {
+        const std::string ref = e["ref"];
+        if (ref.find(a) != std::string::npos && ref.find(c) != std::string::npos)
+            return ref;
+    }
+    FAIL("no edge between " << a << " and " << c);
+    return {};
+}
+
+const std::string BOX = R"({"id":"f1","type":"box","p":{"l":"L","w":20,"h":10}})";
+
+} // namespace
+
+TEST_CASE("Formulas follow the usual precedence", "[Parametric]")
+{
+    CHECK_THAT(evaluate("2+3*4"), WithinAbs(14, 1e-12));
+    CHECK_THAT(evaluate("-2^2"), WithinAbs(-4, 1e-12));
+    CHECK_THAT(evaluate("2^3^2"), WithinAbs(512, 1e-9));
+    CHECK_THAT(evaluate("(1+2)*-3"), WithinAbs(-9, 1e-12));
+    CHECK_THAT(evaluate("sin(30)+cos(60)"), WithinAbs(1, 1e-12));
+    CHECK_THAT(evaluate("max(1; 5, 3) % 3"), WithinAbs(2, 1e-12));
+    CHECK_THAT(evaluate("2 > 1 ? 10 : 20"), WithinAbs(10, 1e-12));
+}
+
+TEST_CASE("A decimal comma is read outside parentheses and separates arguments inside them", "[Parametric]")
+{
+    CHECK_THAT(evaluate("12,5 + 0,5"), WithinAbs(13, 1e-12));
+    CHECK_THAT(evaluate("min(3,5)"), WithinAbs(3, 1e-12));
+}
+
+TEST_CASE("A broken formula reports what is wrong with it", "[Parametric]")
+{
+    CHECK(error_of("") == "expr_empty");
+    CHECK(error_of("2+") == "expr_syntax");
+    CHECK(error_of("2 3") == "expr_syntax");
+    CHECK(error_of("width") == "expr_unknown");
+    CHECK(error_of("1/0") == "expr_div_zero");
+    CHECK(error_of("sqrt(-1)") == "expr_not_finite");
+    CHECK(error_of("foo(1)") == "expr_function");
+    CHECK(error_of(std::string(100000, '(')) == "expr_syntax");
+}
+
+TEST_CASE("Variables may use one another in any order but not in a circle", "[Parametric]")
+{
+    const json r = ParametricModel::resolve(document("[]", R"([{"name":"a","expr":"b*2"},{"name":"b","expr":"diâmetro/2"},
+        {"name":"diâmetro","expr":"30"},{"name":"x","expr":"y"},{"name":"y","expr":"x"}])"));
+    CHECK_THAT(r["vars"]["a"]["v"].get<double>(), WithinAbs(30, 1e-12));
+    CHECK(r["vars"]["x"]["err"] == "expr_cycle");
+}
+
+TEST_CASE("Each primitive has the volume of its formula", "[Parametric]")
+{
+    struct Case { const char* feature; double volume; };
+    const Case c = GENERATE(
+        Case{ R"({"id":"f1","type":"box","p":{"l":30,"w":20,"h":10}})", 6000. },
+        Case{ R"({"id":"f1","type":"cylinder","p":{"d":20,"h":10}})", PI_ * 1000. },
+        Case{ R"({"id":"f1","type":"cone","p":{"d1":20,"d2":0,"h":30}})", PI_ * 1000. },
+        Case{ R"({"id":"f1","type":"sphere","p":{"d":20}})", 4. / 3. * PI_ * 1000. },
+        Case{ R"({"id":"f1","type":"torus","p":{"d":40,"t":10}})", 2. * PI_ * PI_ * 20. * 25. },
+        Case{ R"({"id":"f1","type":"tube","p":{"d":20,"di":10,"h":10}})", PI_ * 750. },
+        Case{ R"({"id":"f1","type":"prism","p":{"n":4,"d":20,"h":10}})", 2000. },
+        Case{ R"({"id":"f1","type":"wedge","p":{"l":20,"w":10,"h":10,"t":0}})", 1000. });
+    INFO(c.feature);
+    ParametricModel model;
+    const json      built = model.build(document(std::string("[") + c.feature + "]"));
+    CHECK_THAT(volume(built), WithinRel(c.volume, 0.02));
+    CHECK_THAT(body(built)["min"][2].get<double>(), WithinAbs(0, 0.05));
+    const auto meshes = model.meshes(document(std::string("[") + c.feature + "]"));
+    REQUIRE(meshes.size() == 1);
+    CHECK(its_num_open_edges(meshes.front().mesh.its) == 0);
+}
+
+TEST_CASE("A rounded edge stays the same edge when the dimensions change", "[Parametric]")
+{
+    ParametricModel model;
+    const std::string vars30 = R"([{"name":"L","expr":"30"}])", vars60 = R"([{"name":"L","expr":"60"}])";
+    const std::string top_right = edge(body(model.build(document("[" + BOX + "]", vars30))), ".top", ".right");
+    const std::string fillet = R"({"id":"f2","type":"fillet","target":"f1","edges":[")" + top_right + R"("],"p":{"r":3}})";
+    const double      removed = (9. - PI_ * 9. / 4.) * 20.;
+    CHECK_THAT(volume(model.build(document("[" + BOX + "," + fillet + "]", vars30))), WithinAbs(6000. - removed, 3.));
+    CHECK_THAT(volume(model.build(document("[" + BOX + "," + fillet + "]", vars60))), WithinAbs(12000. - removed, 3.));
+}
+
+TEST_CASE("A rounded edge survives a pocket added before it that splits the edge", "[Parametric]")
+{
+    ParametricModel   model;
+    const std::string vars   = R"([{"name":"L","expr":"30"}])";
+    const std::string top_right = edge(body(model.build(document("[" + BOX + "]", vars))), ".top", ".right");
+    const std::string notch  = R"({"id":"f3","type":"box","op":"cut","target":"f1","p":{"l":10,"w":4,"h":10,"x":15,"z":5}})";
+    const std::string fillet = R"({"id":"f2","type":"fillet","target":"f1","edges":[")" + top_right + R"("],"p":{"r":1}})";
+    const json        built  = model.build(document("[" + BOX + "," + notch + "," + fillet + "]", vars));
+    CHECK(built["errors"].empty());
+    // 16 of the 20 mm are left, 8 on each side of the notch.
+    CHECK_THAT(volume(built), WithinAbs(6000. - 5. * 4. * 5. - (1. - PI_ / 4.) * 16., 0.5));
+}
+
+TEST_CASE("A feature that fails is reported and the rest of the part is still built", "[Parametric]")
+{
+    ParametricModel model;
+    const json built = model.build(document(R"([{"id":"f1","type":"box","p":{"l":20,"w":20,"h":10}},
+        {"id":"f2","type":"fillet","target":"f1","edges":["gone|gone"],"p":{"r":1}},
+        {"id":"f3","type":"fillet","target":"f1","all":true,"p":{"r":50}},
+        {"id":"f4","type":"cylinder","op":"add","target":"f1","p":{"d":10,"h":20}},
+        {"id":"f5","type":"box","p":{"l":"nope","w":1,"h":1}},
+        {"id":"f6","type":"teapot"}])"));
+    CHECK(built["errors"]["f2"]["err"] == "ref_lost");
+    CHECK(built["errors"]["f3"]["err"] == "fillet_failed");
+    CHECK(built["errors"]["f5"]["detail"] == "nope");
+    CHECK(built["errors"]["f6"]["err"] == "unknown_type");
+    CHECK(built["bodies"].size() == 1);
+    CHECK_THAT(volume(built), WithinRel(4000. + PI_ * 250., 0.005));
+}
+
+TEST_CASE("Sketch outlines nest into holes and overlapping ones weld", "[Parametric]")
+{
+    const auto extruded = [](const std::string& entities) {
+        ParametricModel model;
+        const json built = model.build(document(R"([{"id":"s","type":"sketch","plane":{"base":"XY"},"entities":[)" + entities +
+            R"(]},{"id":"f1","type":"extrude","sketch":"s","p":{"h":10}}])"));
+        return volume(built);
+    };
+    const std::string rect = R"({"id":"e1","type":"rect","p":{"w":40,"h":20}})";
+    CHECK_THAT(extruded(rect + R"(,{"id":"e2","type":"ellipse","p":{"w":10,"h":10}})"), WithinRel(8000. - PI_ * 250., 0.005));
+    CHECK_THAT(extruded(rect + R"(,{"id":"e2","type":"ellipse","p":{"w":10,"h":10}},{"id":"e3","type":"rect","p":{"w":4,"h":4}})"),
+               WithinRel(8000. - PI_ * 250. + 160., 0.005));
+    CHECK_THAT(extruded(rect + R"(,{"id":"e2","type":"rect","p":{"x":20,"w":20,"h":10}})"), WithinAbs(9000., 0.1));
+    CHECK_THAT(extruded(rect + R"(,{"id":"e2","type":"rect","mode":"cut","p":{"x":20,"w":20,"h":10}})"), WithinAbs(7000., 0.1));
+    CHECK_THAT(extruded(R"({"id":"e1","type":"rect","p":{"w":40,"h":20,"r":5}})"), WithinRel((800. - 100. + PI_ * 25.) * 10., 0.005));
+}
+
+TEST_CASE("Sketches extrude on every plane, in every direction and with a taper", "[Parametric]")
+{
+    const std::string plane = GENERATE("XY", "XZ", "YZ");
+    const std::string dir   = GENERATE("up", "down", "both");
+    INFO(plane << " " << dir);
+    const std::string sketch = R"([{"id":"s","type":"sketch","plane":{"base":")" + plane + R"("},"entities":[{"id":"e1","type":"rect","p":{"w":20,"h":20}}]},)";
+    ParametricModel   model;
+    CHECK_THAT(volume(model.build(document(sketch + R"({"id":"f1","type":"extrude","sketch":"s","dir":")" + dir + R"(","p":{"h":10}}])"))), WithinAbs(4000., 0.1));
+    if (dir != "both") {
+        // Narrows by h * tan(45) on each side: a frustum from 20 x 20 to 10 x 10.
+        const double v = volume(model.build(document(sketch + R"({"id":"f1","type":"extrude","sketch":"s","dir":")" + dir + R"(","p":{"h":5,"taper":45}}])")));
+        CHECK_THAT(v, WithinAbs(5. / 3. * (400. + 100. + 200.), 0.5));
+    }
+}
+
+TEST_CASE("A sketch on a face follows the face", "[Parametric]")
+{
+    const std::string features = R"([{"id":"f1","type":"box","p":{"l":20,"w":20,"h":"H"}},
+        {"id":"s","type":"sketch","plane":{"body":"f1","face":"f1.top"},"entities":[{"id":"e","type":"ellipse","p":{"w":10,"h":10}}]},
+        {"id":"f3","type":"extrude","sketch":"s","op":"add","target":"f1","p":{"h":5}}])";
+    ParametricModel model;
+    for (int h : { 10, 25 }) {
+        const json built = model.build(document(features, R"([{"name":"H","expr":")" + std::to_string(h) + R"("}])"));
+        CHECK_THAT(body(built)["max"][2].get<double>(), WithinAbs(h + 5., 1e-4));
+    }
+}
+
+TEST_CASE("Revolve, loft and sweep build sound solids", "[Parametric]")
+{
+    ParametricModel model;
+    const json revolved = model.build(document(R"([{"id":"s","type":"sketch","plane":{"base":"XZ"},"entities":[{"id":"e","type":"rect","p":{"x":10,"y":5,"w":4,"h":10}}]},
+        {"id":"f1","type":"revolve","sketch":"s","axis":"y","p":{"angle":360}}])"));
+    CHECK_THAT(volume(revolved), WithinRel(2. * PI_ * 10. * 40., 0.005));
+    const json lofted = model.build(document(R"([{"id":"a","type":"sketch","plane":{"base":"XY"},"entities":[{"id":"e","type":"rect","p":{"w":20,"h":20}}]},
+        {"id":"b","type":"sketch","plane":{"base":"XY"},"p":{"offset":10},"entities":[{"id":"e","type":"rect","p":{"w":10,"h":10}}]},
+        {"id":"f1","type":"loft","ruled":true,"sketches":["a","b"]}])"));
+    CHECK_THAT(volume(lofted), WithinRel(10. / 3. * 700., 0.005));
+    const json swept = model.build(document(R"([{"id":"a","type":"sketch","plane":{"base":"XY"},"entities":[{"id":"e","type":"ellipse","p":{"w":6,"h":6}},{"id":"i","type":"ellipse","p":{"w":4,"h":4}}]},
+        {"id":"b","type":"sketch","plane":{"base":"XZ"},"entities":[{"id":"e","type":"path","closed":false,"nodes":[{"id":"1","x":0,"y":0},{"id":"2","x":0,"y":30},{"id":"3","x":40,"y":30}]}]},
+        {"id":"f1","type":"sweep","sketch":"a","path":"b"}])"));
+    CHECK_THAT(volume(swept), WithinRel(PI_ * 5. * 70., 0.02));
+}
+
+TEST_CASE("A sweep turns a sharp corner into a curve", "[Parametric]")
+{
+    ParametricModel model;
+    const json      built = model.build(document(R"([{"id":"a","type":"sketch","plane":{"base":"XY"},"entities":[{"id":"e","type":"ellipse","p":{"w":6,"h":6}}]},
+        {"id":"b","type":"sketch","plane":{"base":"XZ"},"entities":[{"id":"e","type":"path","closed":false,"nodes":[{"id":"1","x":0,"y":0},{"id":"2","x":0,"y":30},{"id":"3","x":30,"y":50,"ix":-15,"iy":0}]}]},
+        {"id":"f1","type":"sweep","sketch":"a","path":"b"}])"));
+    INFO(built["errors"].dump());
+    // The path is 30 mm straight and a curve of some 37 mm.
+    CHECK_THAT(volume(built), WithinRel(PI_ * 9. * 67., 0.03));
+}
+
+TEST_CASE("A loft between a square and a circle can be hollowed out", "[Parametric]")
+{
+    const std::string open = GENERATE("", R"("f1.end")", R"("f1.base","f1.end")");
+    CAPTURE(open);
+    ParametricModel   model;
+    const std::string loft = R"([{"id":"a","type":"sketch","plane":{"base":"XY"},"entities":[{"id":"e","type":"rect","p":{"w":40,"h":40}}]},
+        {"id":"b","type":"sketch","plane":{"base":"XY"},"p":{"offset":40},"entities":[{"id":"e","type":"ellipse","p":{"w":20,"h":20}}]},
+        {"id":"f1","type":"loft","sketches":["a","b"]})";
+    const double full  = volume(model.build(document(loft + "]")));
+    const json   built = model.build(document(loft + R"(,{"id":"f2","type":"shell","target":"f1","faces":[)" + open + R"(],"p":{"t":2}}])"));
+    INFO(built["errors"].dump());
+    CHECK(volume(built) < 0.5 * full);
+}
+
+TEST_CASE("Holes, shells, patterns and mirrors change the volume by what they remove or add", "[Parametric]")
+{
+    ParametricModel   model;
+    const std::string plate = R"([{"id":"f1","type":"box","p":{"l":100,"w":40,"h":10}},)";
+    const double      bore  = PI_ * 9. * 10.;
+    const std::string drilled = plate + R"({"id":"f2","type":"hole","target":"f1","face":"f1.top","through":true,"p":{"d":6,"x":-40}})";
+    CHECK_THAT(volume(model.build(document(drilled + "]"))), WithinAbs(40000. - bore, 3.));
+    CHECK_THAT(volume(model.build(document(drilled + R"(,{"id":"f3","type":"lpattern","source":"f2","p":{"n":5,"dx":20}}])"))), WithinAbs(40000. - 5. * bore, 15.));
+    CHECK_THAT(volume(model.build(document(drilled + R"(,{"id":"f3","type":"mirror","source":"f2","plane":"YZ"}])"))), WithinAbs(40000. - 2. * bore, 6.));
+    CHECK_THAT(volume(model.build(document(plate + R"({"id":"f2","type":"hole","target":"f1","face":"f1.top","style":"cbore","p":{"d":6,"d2":12,"depth2":4}}])"))),
+               WithinAbs(40000. - PI_ * 9. * 6. - PI_ * 36. * 4., 6.));
+    CHECK_THAT(volume(model.build(document(plate + R"({"id":"f2","type":"shell","target":"f1","faces":["f1.top"],"p":{"t":2}}])"))), WithinAbs(40000. - 96. * 36. * 8., 1.));
+    CHECK_THAT(volume(model.build(document(plate + R"({"id":"f2","type":"shell","target":"f1","faces":[],"p":{"t":2}}])"))), WithinAbs(40000. - 96. * 36. * 6., 1.));
+    const json ring = model.build(document(R"([{"id":"f1","type":"cylinder","p":{"d":10,"h":10,"x":30}},{"id":"f2","type":"cpattern","source":"f1","axis":"z","separate":true,"p":{"n":6,"angle":360}}])"));
+    CHECK(ring["bodies"].size() == 6);
+}
+
+TEST_CASE("Modifiers keep the mesh closed and refuse solid features after them", "[Parametric]")
+{
+    const std::string modifier = GENERATE(R"("twist","target":"f1","p":{"angle":180})", R"("bend","target":"f1","p":{"angle":90,"dir":30})", R"("taper","target":"f1","p":{"scale":50})");
+    INFO(modifier);
+    const json doc = document(R"([{"id":"f1","type":"box","p":{"l":20,"w":20,"h":60}},{"id":"f2","type":)" + modifier +
+        R"(},{"id":"f3","type":"fillet","target":"f1","all":true,"p":{"r":1}}])");
+    ParametricModel model;
+    const json      built = model.build(doc);
+    CHECK(built["errors"]["f3"]["err"] == "body_modified");
+    CHECK_FALSE(built["errors"].contains("f2"));
+    const double expected = modifier.find("taper") != std::string::npos ? 60. / 3. * (400. + 100. + 200.) : 24000.;
+    CHECK_THAT(volume(built), WithinRel(expected, 0.02));
+    const auto meshes = model.meshes(doc);
+    REQUIRE(meshes.size() == 1);
+    CHECK(its_num_open_edges(meshes.front().mesh.its) == 0);
+    CHECK_FALSE(model.export_step(doc, "unused.step"));
+}
+
+TEST_CASE("Path constraints drive the nodes from formulas", "[Parametric]")
+{
+    const std::string features = R"([{"id":"s","type":"sketch","entities":[{"id":"e","type":"path","closed":true,
+        "nodes":[{"id":"a","x":0,"y":0},{"id":"b","x":28,"y":3},{"id":"c","x":31,"y":18},{"id":"d","x":-2,"y":21}],
+        "constraints":[{"type":"fix","a":"a"},{"type":"h","a":"a"},{"type":"v","a":"b"},{"type":"h","a":"c"},{"type":"v","a":"d"},
+                       {"type":"len","a":"a","v":"W"},{"type":"len","a":"b","v":"W/2"}]}]},
+        {"id":"f1","type":"extrude","sketch":"s","p":{"h":10}}])";
+    for (int w : { 40, 60 }) {
+        const json      doc = document(features, R"([{"name":"W","expr":")" + std::to_string(w) + R"("}])");
+        const json      r   = ParametricModel::resolve(doc);
+        INFO(r.dump());
+        CHECK(r["features"]["s"]["entities"]["e"]["dof"] == 0);
+        CHECK_THAT(volume(ParametricModel().build(doc)), WithinRel(w * w / 2. * 10., 1e-3));
+    }
+}
+
+TEST_CASE("A corner constraint sets the angle between two sides", "[Parametric]")
+{
+    const json doc = document(R"([{"id":"s","type":"sketch","entities":[{"id":"e","type":"path","closed":false,
+        "nodes":[{"id":"a","x":0,"y":0},{"id":"b","x":30,"y":0},{"id":"c","x":20,"y":20}],
+        "constraints":[{"type":"fix","a":"a"},{"type":"h","a":"a"},{"type":"len","a":"a","v":30},{"type":"len","a":"b","v":20},{"type":"angle","a":"a","b":"b","v":60}]}]}])");
+    const json n = ParametricModel::resolve(doc)["features"]["s"]["entities"]["e"]["nodes"];
+    CHECK_THAT(n[2]["x"].get<double>(), WithinAbs(30. - 20. * std::cos(PI_ / 3.), 1e-4));
+    CHECK_THAT(n[2]["y"].get<double>(), WithinAbs(20. * std::sin(PI_ / 3.), 1e-4));
+}
+
+TEST_CASE("Gears of every size build a closed solid", "[Parametric]")
+{
+    const int teeth = GENERATE(6, 12, 24, 60);
+    INFO(teeth);
+    const json doc = document(R"([{"id":"s","type":"sketch","entities":[{"id":"e","type":"gear","p":{"m":2,"n":)" + std::to_string(teeth) +
+        R"(,"pa":20,"bl":0.1}}]},{"id":"f1","type":"extrude","sketch":"s","p":{"h":5}}])");
+    ParametricModel model;
+    const double    rp = teeth; // half of module 2 times the teeth
+    CHECK_THAT(volume(model.build(doc)), WithinRel(PI_ * rp * rp * 5., 0.15));
+    CHECK(its_num_open_edges(model.meshes(doc).front().mesh.its) == 0);
+}
+
+TEST_CASE("A malformed document builds nothing and does not throw", "[Parametric]")
+{
+    const std::string text = GENERATE("null", "[]", "{}", R"({"features":3,"vars":"x"})", R"({"features":[null,3,{"id":7},{"id":"a"},{"id":"b","type":"sketch","entities":[1,null,{"type":"path","nodes":[1,2],"constraints":[{}]}]}]})");
+    INFO(text);
+    ParametricModel model;
+    json            built;
+    REQUIRE_NOTHROW(built = model.build(json::parse(text)));
+    CHECK(built["bodies"].empty());
+}
+
+static json mesh_feature(const indexed_triangle_set& its)
+{
+    return { { "id", "f1" }, { "type", "mesh" }, { "mesh", ParametricModel::mesh_data(its) }, { "p", { { "s", 100 } } } };
+}
+
+TEST_CASE("A mesh from the plate becomes a solid that can be cut", "[Parametric]")
+{
+    ParametricModel model;
+    json            doc = document("[]");
+    SECTION("flat sides become single faces") {
+        doc["features"] = json::array({ mesh_feature(its_make_cube(20., 20., 10.)) });
+        const json built = model.build(doc);
+        CHECK(body(built)["faces"].size() == 6);
+        CHECK(body(built)["edges"].size() == 12);
+        CHECK_THAT(volume(built), WithinAbs(4000., 0.1));
+        for (const json& face : body(built)["faces"])
+            if (face["frame"]["n"][2] > 0.9)
+                doc["features"].push_back({ { "id", "f2" }, { "type", "hole" }, { "target", "f1" }, { "face", face["ref"] }, { "p", { { "d", 6 } } } });
+        CHECK_THAT(volume(model.build(doc)), WithinAbs(4000. - PI_ * 90., 2.));
+    }
+    SECTION("scale") {
+        doc["features"]              = json::array({ mesh_feature(its_make_cube(20., 20., 10.)) });
+        doc["features"][0]["p"]["s"] = 50;
+        CHECK_THAT(volume(model.build(doc)), WithinAbs(500., 0.1));
+    }
+    SECTION("separate pieces and a void inside one") {
+        indexed_triangle_set its = its_make_cube(20., 20., 20.), hollow = its_make_cube(10., 10., 10.), apart = its_make_cube(5., 5., 5.);
+        its_translate(hollow, Vec3f(5.f, 5.f, 5.f));
+        its_flip_triangles(hollow);
+        its_translate(apart, Vec3f(40.f, 0.f, 0.f));
+        its_merge(its, hollow);
+        its_merge(its, apart);
+        doc["features"] = json::array({ mesh_feature(its) });
+        CHECK_THAT(volume(model.build(doc)), WithinAbs(8000. - 1000. + 125., 0.1));
+    }
+    SECTION("a round one") {
+        const indexed_triangle_set its = its_make_sphere(20., PI_ / 36.);
+        CAPTURE(its.indices.size());
+        doc["features"] = json::array({ mesh_feature(its), { { "id", "f2" }, { "type", "box" }, { "op", "cut" }, { "target", "f1" }, { "p", { { "l", 60 }, { "w", 60 }, { "h", 60 } } } } });
+        CHECK_THAT(volume(model.build(doc)), WithinRel(2. / 3. * PI_ * 8000., 0.02));
+    }
+    SECTION("one with a hole in its surface is refused") {
+        indexed_triangle_set its = its_make_cube(20., 20., 10.);
+        its.indices.pop_back();
+        doc["features"] = json::array({ mesh_feature(its) });
+        CHECK(model.build(doc)["errors"]["f1"]["err"] == "mesh_open");
+    }
+    SECTION("damaged data is refused") {
+        doc["features"] = json::array({ { { "id", "f1" }, { "type", "mesh" }, { "mesh", { { "v", "AAAA" }, { "t", "/////////////////////w==" } } }, { "p", { { "s", 100 } } } } });
+        CHECK(model.build(doc)["errors"]["f1"]["err"] == "mesh_open");
+    }
+}

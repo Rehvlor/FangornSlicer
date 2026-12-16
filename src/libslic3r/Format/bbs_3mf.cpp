@@ -237,6 +237,7 @@ const std::string ORCA_CAD_RECIPE_FILE = "Metadata/orca_cad.bin";
 // Read-only: the recipe entry's pre-rename name. A reader that knows only the new one drops the
 // feature tree of every project written before the move, without a word. Never written.
 const std::string LEGACY_CAD_RECIPE_FILE = "Metadata/SnapOrca_cad.bin";
+const std::string ORCA_PARAMETRIC_FILE = "Metadata/orca_parametric.json";
 const std::string LAYER_CONFIG_RANGES_FILE = "Metadata/layer_config_ranges.xml";
 const std::string BRIM_EAR_POINTS_FILE = "Metadata/brim_ear_points.txt";
 /*const std::string SLA_SUPPORT_POINTS_FILE = "Metadata/Slic3r_PE_sla_support_points.txt";
@@ -2058,6 +2059,18 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                         std::string buf((size_t)stat.m_uncomp_size, '\0');
                         if (mz_zip_reader_extract_to_mem(&archive, stat.m_file_index, buf.data(), buf.size(), 0))
                             model.cad_recipe = std::move(buf);
+                    }
+                }
+                else if (boost::algorithm::iequals(name, ORCA_PARAMETRIC_FILE)) {
+                    // The drawing of the Parametrics tab (optional). The size the archive claims is
+                    // capped before it is allocated.
+                    constexpr mz_uint64 max_size = mz_uint64(1) << 28; // 256 MiB
+                    if (stat.m_uncomp_size > max_size)
+                        BOOST_LOG_TRIVIAL(error) << "3MF: parametric drawing of " << stat.m_uncomp_size << " bytes exceeds the limit; not loaded";
+                    else if (stat.m_uncomp_size > 0) {
+                        std::string buf((size_t)stat.m_uncomp_size, '\0');
+                        if (mz_zip_reader_extract_to_mem(&archive, stat.m_file_index, buf.data(), buf.size(), 0))
+                            model.parametric_recipe = std::move(buf);
                     }
                 }
                 else if (boost::algorithm::iequals(name, CUT_INFORMATION_FILE)) {
@@ -6292,6 +6305,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         bool _add_build_to_model_stream(std::stringstream& stream, const BuildItemsList& build_items) const;
         bool _add_layer_height_profile_file_to_archive(mz_zip_archive& archive, Model& model);
         bool _add_cad_recipe_file_to_archive(mz_zip_archive& archive, Model& model);
+        bool _add_parametric_file_to_archive(mz_zip_archive& archive, const Model& model);
         bool _add_layer_config_ranges_file_to_archive(mz_zip_archive& archive, Model& model);
         bool _add_brim_ear_points_file_to_archive(mz_zip_archive& archive, Model& model);
         bool _add_sla_support_points_file_to_archive(mz_zip_archive& archive, Model& model);
@@ -6701,7 +6715,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                 return false;
             }
 
-            if (!_add_cad_recipe_file_to_archive(archive, model)) {
+            if (!_add_cad_recipe_file_to_archive(archive, model) || !_add_parametric_file_to_archive(archive, model)) {
                 close_zip_writer(&archive);
                 return false;
             }
@@ -7995,6 +8009,18 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                 (const void*)model.cad_recipe.data(), model.cad_recipe.length(),
                 MZ_DEFAULT_COMPRESSION)) {
             add_error("Unable to add CAD recipe file to archive");
+            return false;
+        }
+        return true;
+    }
+
+    bool _BBS_3MF_Exporter::_add_parametric_file_to_archive(mz_zip_archive& archive, const Model& model)
+    {
+        if (model.parametric_recipe.empty())
+            return true;
+        if (!mz_zip_writer_add_mem(&archive, ORCA_PARAMETRIC_FILE.c_str(), (const void*)model.parametric_recipe.data(),
+                model.parametric_recipe.length(), MZ_DEFAULT_COMPRESSION)) {
+            add_error("Unable to add parametric drawing to archive");
             return false;
         }
         return true;

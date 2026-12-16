@@ -861,6 +861,8 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
 
         const std::string recipe = make_cad_recipe();
         model.cad_recipe = recipe;
+        const std::string drawing = R"({"version":1,"vars":[{"name":"espa\u00e7o","expr":"2"}],"features":[]})";
+        model.parametric_recipe = drawing;
 
         WHEN("saved through the BBS backend (the format the GUI uses)") {
             ScopedTemporaryFile temp(".3mf");
@@ -897,6 +899,7 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
                                      LoadStrategy::LoadModel | LoadStrategy::LoadConfig));
                 REQUIRE(dst_model.cad_recipe.size() == recipe.size());
                 REQUIRE(dst_model.cad_recipe == recipe);
+                REQUIRE(dst_model.parametric_recipe == drawing);
 
                 release_PlateData_list(dst_plates);
             }
@@ -904,6 +907,7 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
 
         WHEN("the same model is saved with no recipe") {
             model.cad_recipe.clear();
+            model.parametric_recipe.clear();
             ScopedTemporaryFile temp(".3mf");
             const std::string test_file = temp.string();
 
@@ -918,6 +922,7 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
             THEN("no entry is written at all") {
                 std::string got;
                 REQUIRE_FALSE(read_cad_recipe_entry(test_file, got));
+                REQUIRE_FALSE(read_cad_recipe_entry(test_file, got, "Metadata/orca_parametric.json"));
             }
         }
     }

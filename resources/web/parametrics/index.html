@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:">
+<title>Object Design</title>
+<link rel="stylesheet" type="text/css" href="../include/global.css" />
+<link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+<body>
+<header id="toolbar"></header>
+<main>
+  <aside id="left">
+    <section id="history"></section>
+    <section id="variables"></section>
+  </aside>
+  <div id="stage">
+    <canvas id="view" tabindex="0"></canvas>
+    <canvas id="sketch" tabindex="0" hidden></canvas>
+    <div id="banner" hidden></div>
+    <div id="welcome" hidden></div>
+    <div id="views"></div>
+    <div id="toast" role="status" hidden></div>
+  </div>
+  <aside id="right"></aside>
+</main>
+<footer><span id="status"></span><span id="coords"></span></footer>
+<input id="file" type="file" accept=".svg" hidden>
+<script src="../include/i18n.js"></script>
+<script src="core.js"></script>
+<script src="view3d.js"></script>
+<script src="sketch.js"></script>
+<script src="tools.js"></script>
+<script src="examples.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

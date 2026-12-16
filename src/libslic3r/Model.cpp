@@ -157,6 +157,7 @@ Model& Model::assign_copy(const Model &rhs)
     this->texture_mesh = rhs.texture_mesh;
 
     this->cad_recipe = rhs.cad_recipe;
+    this->parametric_recipe = rhs.parametric_recipe;
 
     return *this;
 }
@@ -203,6 +204,7 @@ Model& Model::assign_copy(Model &&rhs)
     this->profile_info = rhs.profile_info;
     rhs.profile_info.reset();
     this->cad_recipe = std::move(rhs.cad_recipe);
+    this->parametric_recipe = std::move(rhs.parametric_recipe);
     return *this;
 }
 

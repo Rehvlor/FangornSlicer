@@ -1,0 +1,94 @@
+# Object Design tab — High Level Design
+
+## Purpose and scope
+
+The Object Design tab draws 3D parts from measures that stay editable: primitives dragged out on the
+bed, shapes drawn on a flat page as in a vector drawing program, and solid features (extrude, fillet,
+shell, pattern, twist, ...) kept in a history. It is aimed at people who do not know CAD. It is always
+shown, next to the Project tab, in builds with `SLIC3R_CAD`. In the code and the files it is called
+*parametric*.
+
+It is separate from the [Design tab](design-tab.md), an experimental CAD environment behind a
+preference. The two share the OCCT libraries, the sketch solver (`sketch_solve`) and the text
+outlines (`text_to_regions`), but not their documents: a Design recipe is a binary `CadDocument`
+whose face and edge references are indices, which do not survive the free reordering and editing this
+tab allows.
+
+## Parts
+
+| Part | Where | Does |
+|---|---|---|
+| Page | `resources/web/parametrics/` | Owns the document, undo, all interaction and drawing (WebGL, 2D canvas) |
+| Panel | `src/slic3r/GUI/CAD/ParametricPanel` | Hosts the page, runs the kernel on a worker thread, connects project, plate, files and fonts |
+| Kernel | `src/libslic3r/CAD/Parametric*` | Evaluates formulas, solves sketches and builds solids with OCCT |
+
+The page never computes geometry or formulas. It sends the whole document and receives first the
+numbers (`resolved`: variables, parameters, solved sketches), which are quick, and then the meshes
+(`built`). A formula therefore has one evaluator and cannot mean two things. One build runs at a time;
+while it does, only the latest document waits, so dragging a handle never queues up stale work.
+`ParametricModel` caches the state after each feature, and replays only from the first one changed.
+OCCT cannot be interrupted and may loop on some shapes, so the worker shares its queue with the panel
+and is left behind if it does not finish shortly after the program is closed.
+
+## Document
+
+JSON, versioned by `version`:
+
+- `vars`: named formulas. Any numeric parameter may be a number or a formula using them.
+- `features`: the history, in order. Each has a stable `id`, a `type`, parameters in `p`, and
+  references to other features. A body is named after the feature that started it.
+- `next`: the next free id. Ids are never reused, so a lost reference cannot silently find another
+  feature.
+- `uid`, `plate`: which drawing this is, and the name of the object each body was sent to.
+
+Text entities keep their outlines, so a drawing looks the same on a machine without the font.
+
+### References to faces and edges
+
+A face is named by what made it: `f1.top`, `f3.s.e5.n2` (the side of extrusion `f3` over the side
+starting at node `n2` of entity `e5`). An edge is named by its two faces, `f1.front|f1.right`, with
+`#k` when a later feature split it. OCCT reports how each operation modifies its input, and names are
+carried through that (`ParametricTopology`). A fillet therefore stays on its edge when a size changes
+or a feature is inserted above it. When a reference is gone the feature reports `ref_lost` instead of
+applying itself to some other edge.
+
+### Failures
+
+A feature that cannot be built is skipped and reported by a code (`ParametricError`), which the page
+translates and shows on that feature; the rest of the part is still built. The kernel accepts any JSON
+without throwing, since the document comes from a file.
+
+### Mesh modifiers
+
+Twist, bend and taper deform the triangles of the finished body, as they have no exact solid in
+general. A body with modifiers takes no more solid features and is left out of a STEP export.
+
+## Project and plate
+
+The document is stored on `Model::parametric_recipe` at every change and written to the 3MF as
+`Metadata/orca_parametric.json`. The entry is optional: other versions ignore it, and projects without
+a drawing do not have it. Changes mark the project dirty by hand, through
+`put_other_changes()` and `Plater::set_plater_dirty()`, since they are not in the plater's undo stack. Each project handed to the page
+carries a generation number that the page returns, so that a late message about the previous project is
+not stored in the next one.
+
+*Send to plate* creates one object per body. Sending again replaces the mesh of the same object, which
+keeps its position, settings and modifiers. The object is found by its `ObjectID` in the session and by
+the recorded name after the project was reopened. If it was deleted, cut or cannot be told apart by
+name, a new object is made and nothing of the user's is overwritten.
+
+### Objects from the plate
+
+*Open in Object Design*, in the menu of an object, adds it to the drawing as a `mesh` feature, or just
+selects the body if the object is already one of the drawing. The feature holds the triangles of the
+whole object, float and 32-bit index arrays in base64, as it stood on the plate: centred, resting on the
+bed, with its rotation and scale applied. `mesh_to_brep` turns them into a solid with one face per flat
+area, and each separate shell becomes a piece or, when inside out, a void.
+
+- The surface has to be closed; an open one is refused, as it bounds no solid.
+- Curved surfaces keep a face per triangle, so time grows with their number, about a second per
+  thousand. Above 10,000 the panel offers to simplify the copy. The solid is cached by content in the
+  kernel state, so that moving the object or editing what follows does not convert it again.
+- Sending back changes the same object if it has one part and one instance. Its rotation and scale at
+  the time it was taken are then removed from the object, as the new mesh has them. Any other object
+  stays as it is, and the result is added as a new one.

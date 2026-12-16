@@ -596,6 +596,14 @@ if (SLIC3R_CAD)
             CAD/SketchImport.hpp
             CAD/CadDocument.cpp
             CAD/CadDocument.hpp
+            CAD/ParametricExpr.cpp
+            CAD/ParametricExpr.hpp
+            CAD/ParametricModel.cpp
+            CAD/ParametricModel.hpp
+            CAD/ParametricSketch.cpp
+            CAD/ParametricSketch.hpp
+            CAD/ParametricTopology.cpp
+            CAD/ParametricTopology.hpp
             CAD/ThreadStandards.cpp
             CAD/ThreadStandards.hpp
         )

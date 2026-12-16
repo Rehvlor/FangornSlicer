@@ -1729,6 +1729,10 @@ public:
     // the 3MF as Metadata/orca_cad.bin. Empty for non-CAD projects.
     std::string cad_recipe;
 
+    // The drawing of the Parametrics tab (a JSON document, see docs/HLSD/parametrics-tab.md), stored
+    // in the 3MF as Metadata/orca_parametric.json. Empty in projects without one.
+    std::string parametric_recipe;
+
     void SetDesigner(std::string designer, std::string designer_user_id) {
         if (design_info == nullptr) {
             design_info = std::make_shared<ModelDesignInfo>();

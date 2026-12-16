@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Orca Slicer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:21+0800\n"
+"POT-Creation-Date: 2026-12-16 04:36-0300\n"
 "PO-Revision-Date: 2026-10-30 19:59-0300\n"
 "Last-Translator: Alexandre Folle de Menezes\n"
 "Language-Team: Portuguese, Brazilian\n"
@@ -2834,6 +2834,14 @@ msgstr "Solta automaticamente o objeto selecionado na placa de impressão."
 
 msgid "Fix Model"
 msgstr "Corrigir Modelo"
+
+# AI Translated
+msgid "Open in Object Design"
+msgstr "Levar para o Design de Objetos"
+
+# AI Translated
+msgid "Takes the object to the Object Design tab, as a solid to drill, cut and combine"
+msgstr "Leva o objeto para a aba Design de Objetos, como um sólido para furar, cortar e combinar"
 
 msgid "Export as one STL"
 msgstr "Exportar como um STL"
@@ -6602,6 +6610,11 @@ msgstr "Bico direito: X:%1%-%2%, Y:%3%-%4%, Z:%5%-%6%"
 msgid "The position or size of some models exceeds the assigned extruder's printable range. Please check and adjust the part's position or size to fit the printable range."
 msgstr "A posição ou o tamanho de alguns modelos excede a área imprimível da extrusora atribuída. Por favor, verifique e ajuste a posição ou o tamanho da peça para que se ajuste à área imprimível."
 
+#. TRN %1% and %2% are plate numbers: the plate dragged by its name and the position it is dropped on.
+#, boost-format
+msgid "Move plate %1% to position %2%"
+msgstr ""
+
 msgid "Mirror object"
 msgstr "Espelhar objeto"
 
@@ -6715,6 +6728,11 @@ msgstr "Organizar objetos nas placas selecionadas"
 
 msgid "Assembly View"
 msgstr "Vista de Montagem"
+
+#. TRN %1% is a plate number.
+#, boost-format
+msgid "Plate %1%"
+msgstr ""
 
 msgid "Select Plate"
 msgstr "Selecionar Placa"
@@ -7020,6 +7038,10 @@ msgstr "Pré-visualizar"
 
 msgid "Project"
 msgstr "Projeto"
+
+# AI Translated
+msgid "Object Design"
+msgstr "Design de Objetos"
 
 msgid "Yes"
 msgstr "Sim"
@@ -29839,6 +29861,961 @@ msgid "Size: %.1f × %.1f mm"
 msgstr "Tamanho: %.1f × %.1f mm"
 
 # AI Translated
+msgid "The geometry could not be computed."
+msgstr "A geometria não pôde ser calculada."
+
+# AI Translated
+msgid "The surface of this object is not closed, so it cannot become a solid. Repair it with Fix Model first."
+msgstr "A superfície deste objeto não é fechada, então ele não pode virar um sólido. Repare-o antes com Corrigir Modelo."
+
+# AI Translated
+#, boost-format
+msgid ""
+"Triangles in this object: %1%. With more than %2%, each step in the drawing may take long.\n"
+"\n"
+"Simplify the copy in the drawing? The object on the plate changes only when you send the drawing back."
+msgstr "Triângulos neste objeto: %1%. Com mais de %2%, cada passo no desenho pode demorar.\n\nSimplificar a cópia no desenho? O objeto da mesa só muda quando você enviar o desenho de volta."
+
+# AI Translated
+msgid "There is no solid to send."
+msgstr "Não há nenhum sólido para enviar."
+
+# AI Translated
+msgid "File exported."
+msgstr "Arquivo exportado."
+
+# AI Translated
+msgid "Nothing was exported. Twisted, bent and tapered bodies have no exact solid: export them as STL."
+msgstr "Nada foi exportado. Corpos torcidos, curvados e afunilados não têm sólido exato: exporte-os como STL."
+
+# AI Translated
+msgid "Nothing was exported."
+msgstr "Nada foi exportado."
+
+# AI Translated
+msgid "Open drawing"
+msgstr "Abrir desenho"
+
+# AI Translated
+msgid "This file is not a parametric drawing."
+msgstr "Este arquivo não é um desenho paramétrico."
+
+# AI Translated
+msgid "Save drawing"
+msgstr "Salvar desenho"
+
+# AI Translated
+msgid "Drawing saved."
+msgstr "Desenho salvo."
+
+# AI Translated
+msgid "The file could not be written."
+msgstr "Não foi possível gravar o arquivo."
+
+# AI Translated
+msgid "Rotate X"
+msgstr "Girar X"
+
+# AI Translated
+msgid "Rotate Y"
+msgstr "Girar Y"
+
+# AI Translated
+msgid "Rotate Z"
+msgstr "Girar Z"
+
+# AI Translated
+msgid "Box"
+msgstr "Caixa"
+
+# AI Translated
+msgid "Base diameter"
+msgstr "Diâmetro da base"
+
+# AI Translated
+msgid "Top diameter"
+msgstr "Diâmetro do topo"
+
+# AI Translated
+msgid "Ring diameter"
+msgstr "Diâmetro do anel"
+
+# AI Translated
+msgid "Tube"
+msgstr "Tubo"
+
+# AI Translated
+msgid "Sides"
+msgstr "Lados"
+
+# AI Translated
+msgid "Wedge"
+msgstr "Cunha"
+
+# AI Translated
+msgid "Top length"
+msgstr "Comprimento do topo"
+
+# AI Translated
+msgid "Taper angle"
+msgstr "Ângulo de inclinação"
+
+# AI Translated
+msgid "Axis offset"
+msgstr "Deslocamento do eixo"
+
+# AI Translated
+msgid "Wall thickness"
+msgstr "Espessura da parede"
+
+# AI Translated
+msgid "Head diameter"
+msgstr "Diâmetro da cabeça"
+
+# AI Translated
+msgid "Head depth"
+msgstr "Profundidade da cabeça"
+
+# AI Translated
+msgid "Linear pattern"
+msgstr "Padrão linear"
+
+# AI Translated
+msgid "Step X"
+msgstr "Passo X"
+
+# AI Translated
+msgid "Step Y"
+msgstr "Passo Y"
+
+# AI Translated
+msgid "Step Z"
+msgstr "Passo Z"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Rows"
+msgstr "Linhas"
+
+# AI Translated
+msgid "Row step X"
+msgstr "Passo da linha X"
+
+# AI Translated
+msgid "Row step Y"
+msgstr "Passo da linha Y"
+
+# AI Translated
+msgid "Row step Z"
+msgstr "Passo da linha Z"
+
+# AI Translated
+msgid "Circular pattern"
+msgstr "Padrão circular"
+
+# AI Translated
+msgid "Center X"
+msgstr "Centro X"
+
+# AI Translated
+msgid "Center Y"
+msgstr "Centro Y"
+
+# AI Translated
+msgid "Center Z"
+msgstr "Centro Z"
+
+# AI Translated
+msgid "Plane offset"
+msgstr "Deslocamento do plano"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Combine"
+msgstr "Combinar"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Twist"
+msgstr "Torcer"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Bend"
+msgstr "Curvar"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Taper"
+msgstr "Afunilar"
+
+# AI Translated
+msgid "Top size"
+msgstr "Tamanho do topo"
+
+# AI Translated
+msgid "Corner radius"
+msgstr "Raio dos cantos"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Star"
+msgstr "Estrela"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Points"
+msgstr "Pontas"
+
+# AI Translated
+msgid "Gear"
+msgstr "Engrenagem"
+
+# AI Translated
+msgid "Module"
+msgstr "Módulo"
+
+# AI Translated
+msgid "Teeth"
+msgstr "Dentes"
+
+# AI Translated
+msgid "Pressure angle"
+msgstr "Ângulo de pressão"
+
+# AI Translated
+msgid "Backlash"
+msgstr "Folga entre dentes"
+
+# AI Translated
+msgid "Text height"
+msgstr "Altura do texto"
+
+# AI Translated
+msgid "Curve"
+msgstr "Curva"
+
+# AI Translated
+msgid "A value is missing"
+msgstr "Falta um valor"
+
+# AI Translated
+#, c-format, boost-format
+msgid "This formula cannot be read: %s"
+msgstr "Esta fórmula não pode ser lida: %s"
+
+# AI Translated
+#, c-format, boost-format
+msgid "There is no variable named \"%s\""
+msgstr "Não existe uma variável chamada \"%s\""
+
+# AI Translated
+#, c-format, boost-format
+msgid "The variable \"%s\" depends on itself"
+msgstr "A variável \"%s\" depende dela mesma"
+
+# AI Translated
+#, c-format, boost-format
+msgid "There is no function \"%s\" with that many values"
+msgstr "Não existe uma função \"%s\" com essa quantidade de valores"
+
+# AI Translated
+#, c-format, boost-format
+msgid "Division by zero: %s"
+msgstr "Divisão por zero: %s"
+
+# AI Translated
+#, c-format, boost-format
+msgid "This formula has no result: %s"
+msgstr "Esta fórmula não tem resultado: %s"
+
+# AI Translated
+#, c-format, boost-format
+msgid "\"%s\" must be greater than zero"
+msgstr "\"%s\" deve ser maior que zero"
+
+# AI Translated
+#, c-format, boost-format
+msgid "\"%s\" is too large"
+msgstr "\"%s\" é grande demais"
+
+# AI Translated
+#, c-format, boost-format
+msgid "\"%s\" is outside the allowed range"
+msgstr "\"%s\" está fora do intervalo permitido"
+
+# AI Translated
+#, c-format, boost-format
+msgid "This feature was made by a newer version: %s"
+msgstr "Este recurso foi criado por uma versão mais nova: %s"
+
+# AI Translated
+msgid "The geometry could not be computed with these values"
+msgstr "A geometria não pôde ser calculada com estes valores"
+
+# AI Translated
+msgid "The two solids could not be combined"
+msgstr "Os dois sólidos não puderam ser combinados"
+
+# AI Translated
+msgid "Nothing is left of the body"
+msgstr "Não sobra nada do corpo"
+
+# AI Translated
+msgid "These values make an invalid solid"
+msgstr "Estes valores geram um sólido inválido"
+
+# AI Translated
+msgid "A face or edge it uses no longer exists. Pick it again."
+msgstr "Uma face ou aresta usada aqui não existe mais. Escolha-a de novo."
+
+# AI Translated
+msgid "Nothing is picked"
+msgstr "Nada foi escolhido"
+
+# AI Translated
+msgid "The body it works on no longer exists"
+msgstr "O corpo usado aqui não existe mais"
+
+# AI Translated
+msgid "The sketch it uses no longer exists"
+msgstr "O esboço usado aqui não existe mais"
+
+# AI Translated
+msgid "A twisted, bent or tapered body cannot be changed by this feature. Move it above the modifier in the history."
+msgstr "Um corpo torcido, curvado ou afunilado não pode ser alterado por este recurso. Mova-o para cima do modificador no histórico."
+
+# AI Translated
+msgid "The sketch has no filled area"
+msgstr "O esboço não tem área preenchida"
+
+# AI Translated
+msgid "The sketch has no closed outline"
+msgstr "O esboço não tem contorno fechado"
+
+# AI Translated
+msgid "An outline of the sketch is not valid"
+msgstr "Um contorno do esboço não é válido"
+
+# AI Translated
+msgid "The constraints contradict each other"
+msgstr "As restrições se contradizem"
+
+# AI Translated
+msgid "A constraint cannot be applied"
+msgstr "Uma restrição não pode ser aplicada"
+
+# AI Translated
+msgid "This font has no outlines for the text"
+msgstr "Esta fonte não tem contornos para o texto"
+
+# AI Translated
+msgid "These values do not make a gear"
+msgstr "Estes valores não formam uma engrenagem"
+
+# AI Translated
+msgid "The tube must be thinner than the ring"
+msgstr "O tubo deve ser mais fino que o anel"
+
+# AI Translated
+msgid "The inner diameter must be smaller than the diameter"
+msgstr "O diâmetro interno deve ser menor que o diâmetro"
+
+# AI Translated
+msgid "The face is not flat"
+msgstr "A face não é plana"
+
+# AI Translated
+msgid "The sides cannot be tapered by this angle"
+msgstr "Os lados não podem ser inclinados neste ângulo"
+
+# AI Translated
+msgid "The sketch crosses the axis it turns around"
+msgstr "O esboço cruza o eixo em torno do qual gira"
+
+# AI Translated
+msgid "Pick at least two sketches"
+msgstr "Escolha pelo menos dois esboços"
+
+# AI Translated
+msgid "Each section must be a single outline"
+msgstr "Cada seção deve ter um único contorno"
+
+# AI Translated
+msgid "The sections cannot be joined"
+msgstr "As seções não podem ser unidas"
+
+# AI Translated
+msgid "The profile does not fit along this path"
+msgstr "O perfil não cabe ao longo deste caminho"
+
+# AI Translated
+msgid "The radius does not fit these edges"
+msgstr "O raio não cabe nestas arestas"
+
+# AI Translated
+msgid "The chamfer does not fit these edges"
+msgstr "O chanfro não cabe nestas arestas"
+
+# AI Translated
+msgid "The wall does not fit this body"
+msgstr "A parede não cabe neste corpo"
+
+# AI Translated
+msgid "The head must be wider than the hole"
+msgstr "A cabeça deve ser mais larga que o furo"
+
+# AI Translated
+msgid "The step between copies is zero"
+msgstr "O passo entre as cópias é zero"
+
+# AI Translated
+msgid "The body is too wide for this bend"
+msgstr "O corpo é largo demais para esta curva"
+
+# AI Translated
+#, c-format, boost-format
+msgid "\"%s\" was used by other features, now marked in the history. Ctrl+Z brings it back."
+msgstr "\"%s\" era usado por outros recursos, agora marcados no histórico. Ctrl+Z traz de volta."
+
+# AI Translated
+#, c-format, boost-format
+msgid "\"%s\" is driven by a formula. Change the variable, or type a number here."
+msgstr "\"%s\" é controlado por uma fórmula. Mude a variável ou digite um número aqui."
+
+# AI Translated
+msgid "Press on the bed or on a flat top and drag the size. A single click uses the usual size."
+msgstr "Pressione na mesa ou em um topo plano e arraste o tamanho. Um clique simples usa o tamanho usual."
+
+# AI Translated
+msgid "Press on the bed or on a flat top, drag the base, release, then click the height. A single click uses the usual size."
+msgstr "Pressione na mesa ou em um topo plano, arraste a base, solte e clique na altura. Um clique simples usa o tamanho usual."
+
+# AI Translated
+msgid "Click a flat face, or choose a plane:"
+msgstr "Clique em uma face plana ou escolha um plano:"
+
+# AI Translated
+msgid "Click the edges, or a face for all of its edges"
+msgstr "Clique nas arestas, ou em uma face para usar todas as arestas dela"
+
+# AI Translated
+msgid "Click the faces to open"
+msgstr "Clique nas faces que ficarão abertas"
+
+# AI Translated
+msgid "Click where the hole goes, on a flat face"
+msgstr "Clique no local do furo, em uma face plana"
+
+# AI Translated
+msgid "Click the body to keep, then the ones to combine with it"
+msgstr "Clique no corpo que será mantido e depois nos que serão combinados com ele"
+
+# AI Translated
+msgid "Create a solid first"
+msgstr "Crie um sólido primeiro"
+
+# AI Translated
+msgid "Click a body"
+msgstr "Clique em um corpo"
+
+# AI Translated
+msgid "One feature works on one body: the picks on the others were left out"
+msgstr "Um recurso trabalha em um só corpo: o que foi escolhido nos outros ficou de fora"
+
+# AI Translated
+msgid "Click the faces"
+msgstr "Clique nas faces"
+
+# AI Translated
+msgid "This needs two sketches. Draw them first."
+msgstr "São necessários dois esboços. Desenhe-os primeiro."
+
+# AI Translated
+msgid "Draw a sketch first, then use this tool"
+msgstr "Desenhe um esboço primeiro e depois use esta ferramenta"
+
+# AI Translated
+msgid "Box with lid"
+msgstr "Caixa com tampa"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "length"
+msgstr "comprimento"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "width"
+msgstr "largura"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "height"
+msgstr "altura"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "wall"
+msgstr "parede"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "gap"
+msgstr "folga"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "corner"
+msgstr "canto"
+
+# AI Translated
+msgid "Corners"
+msgstr "Cantos"
+
+# AI Translated
+msgid "Cavity"
+msgstr "Cavidade"
+
+# AI Translated
+msgid "Lid"
+msgstr "Tampa"
+
+# AI Translated
+msgid "Lid corners"
+msgstr "Cantos da tampa"
+
+# AI Translated
+msgid "Lid rim"
+msgstr "Encaixe da tampa"
+
+# AI Translated
+msgid "Bracket"
+msgstr "Suporte em L"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "side"
+msgstr "aba"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "thickness"
+msgstr "espessura"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "screw"
+msgstr "parafuso"
+
+# AI Translated
+msgid "Profile"
+msgstr "Perfil"
+
+# AI Translated
+msgid "Inner corner"
+msgstr "Canto interno"
+
+# AI Translated
+msgid "Screw hole"
+msgstr "Furo do parafuso"
+
+# AI Translated
+msgid "Wall hole"
+msgstr "Furo da parede"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "teeth"
+msgstr "dentes"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "module"
+msgstr "modulo"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "shaft"
+msgstr "eixo"
+
+# AI Translated
+msgid "Twisted vase"
+msgstr "Vaso torcido"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "diameter"
+msgstr "diametro"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "sides"
+msgstr "lados"
+
+# AI Translated
+msgctxt "Variable name"
+msgid "twist"
+msgstr "torcao"
+
+# AI Translated
+msgid "Vase"
+msgstr "Vaso"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Pen"
+msgstr "Caneta"
+
+# AI Translated
+msgid "Finish sketch"
+msgstr "Concluir esboço"
+
+# AI Translated
+msgid "Examples"
+msgstr "Exemplos"
+
+# AI Translated
+msgid "New drawing"
+msgstr "Novo desenho"
+
+# AI Translated
+msgid "Open drawing…"
+msgstr "Abrir desenho…"
+
+# AI Translated
+msgid "Save drawing…"
+msgstr "Salvar desenho…"
+
+# AI Translated
+msgid "Export STL…"
+msgstr "Exportar STL…"
+
+# AI Translated
+msgid "Puts the solids on the plate. Sending again updates the same objects."
+msgstr "Coloca os sólidos na mesa. Enviar de novo atualiza os mesmos objetos."
+
+# AI Translated
+msgid "Send to plate"
+msgstr "Enviar para a mesa"
+
+# AI Translated
+msgid "A feature must stay below the ones it is built on"
+msgstr "Um recurso deve ficar abaixo daqueles em que se baseia"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "History"
+msgstr "Histórico"
+
+# AI Translated
+msgid "Every step you draw is listed here and can be changed at any time."
+msgstr "Cada passo do desenho aparece aqui e pode ser alterado a qualquer momento."
+
+# AI Translated
+msgid "Turn on"
+msgstr "Ligar"
+
+# AI Translated
+msgid "Turn off"
+msgstr "Desligar"
+
+# AI Translated
+msgid "Name a measure once and use it in any field, for example width / 2 + 5."
+msgstr "Dê nome a uma medida uma vez e use-a em qualquer campo, por exemplo largura / 2 + 5."
+
+# AI Translated
+msgid "Variable name"
+msgstr "Nome da variável"
+
+# AI Translated
+msgid "A name starts with a letter and has only letters, digits and _"
+msgstr "Um nome começa com letra e só tem letras, números e _"
+
+# AI Translated
+#, c-format, boost-format
+msgid "There is already a variable named \"%s\""
+msgstr "Já existe uma variável chamada \"%s\""
+
+# AI Translated
+msgctxt "Variable name"
+msgid "measure"
+msgstr "medida"
+
+# AI Translated
+msgid "Top (XY)"
+msgstr "Superior (XY)"
+
+# AI Translated
+msgid "Front (XZ)"
+msgstr "Frontal (XZ)"
+
+# AI Translated
+msgid "Side (YZ)"
+msgstr "Lateral (YZ)"
+
+# AI Translated
+msgid "Edit sketch"
+msgstr "Editar esboço"
+
+# AI Translated
+#, c-format, boost-format
+msgid "On a face of \"%s\""
+msgstr "Em uma face de \"%s\""
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Forward"
+msgstr "Para frente"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Backward"
+msgstr "Para trás"
+
+# AI Translated
+msgid "Both sides"
+msgstr "Dois lados"
+
+# AI Translated
+msgid "Through everything"
+msgstr "Atravessar tudo"
+
+# AI Translated
+msgid "X of the sketch"
+msgstr "X do esboço"
+
+# AI Translated
+msgid "Y of the sketch"
+msgstr "Y do esboço"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Along"
+msgstr "Ao longo de"
+
+# AI Translated
+msgid "Sections, joined in the order they are ticked"
+msgstr "Seções, unidas na ordem em que são marcadas"
+
+# AI Translated
+msgid "Straight sides"
+msgstr "Lados retos"
+
+# AI Translated
+msgid "Simple"
+msgstr "Simples"
+
+# AI Translated
+msgid "Counterbore"
+msgstr "Rebaixo cilíndrico"
+
+# AI Translated
+msgid "Countersink"
+msgstr "Escareado"
+
+# AI Translated
+msgid "Repeat"
+msgstr "Repetir"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Keep"
+msgstr "Manter"
+
+# AI Translated
+msgid "Common part"
+msgstr "Parte comum"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "With"
+msgstr "Com"
+
+# AI Translated
+msgid "Keep the other bodies too"
+msgstr "Manter também os outros corpos"
+
+# AI Translated
+msgid "All edges"
+msgstr "Todas as arestas"
+
+# AI Translated
+#, c-format, boost-format
+msgid "Pick edges (%s)"
+msgstr "Escolher arestas (%s)"
+
+# AI Translated
+#, c-format, boost-format
+msgid "Pick faces (%s)"
+msgstr "Escolher faces (%s)"
+
+# AI Translated
+msgid "Pick another face"
+msgstr "Escolher outra face"
+
+# AI Translated
+msgid "Copies are separate bodies"
+msgstr "As cópias são corpos separados"
+
+# AI Translated
+msgid "Move a copy"
+msgstr "Mover uma cópia"
+
+# AI Translated
+msgid "Reshapes the finished body. Keep it below the solid features in the history."
+msgstr "Remodela o corpo pronto. Mantenha-o abaixo dos recursos sólidos no histórico."
+
+# AI Translated
+msgid "Select something to see its measures."
+msgstr "Selecione algo para ver suas medidas."
+
+# AI Translated
+msgid "Click a face to edit the feature that made it. Ctrl+click picks several faces or edges."
+msgstr "Clique em uma face para editar o recurso que a criou. Ctrl+clique escolhe várias faces ou arestas."
+
+# AI Translated
+msgid "Click for corners, drag for curves. Click the first point to close, double-click to end an open line."
+msgstr "Clique para cantos, arraste para curvas. Clique no primeiro ponto para fechar ou dê um duplo clique para terminar uma linha aberta."
+
+# AI Translated
+msgid "Choose a shape above and drag on the page. Overlapping shapes cut holes in each other."
+msgstr "Escolha uma forma acima e arraste na página. Formas sobrepostas abrem furos umas nas outras."
+
+# AI Translated
+msgid "Drag to draw. Ctrl keeps the proportions, Shift draws from the centre, Alt ignores snapping."
+msgstr "Arraste para desenhar. Ctrl mantém as proporções, Shift desenha a partir do centro, Alt ignora o encaixe."
+
+# AI Translated
+msgid "Wheel zooms, right button pans."
+msgstr "A roda aproxima, o botão direito move a página."
+
+# AI Translated
+msgid "Align with the last one selected"
+msgstr "Alinhar com a última selecionada"
+
+# AI Translated
+msgid "Align with the origin"
+msgstr "Alinhar com a origem"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Middle"
+msgstr "Meio"
+
+# AI Translated
+msgid "Duplicate"
+msgstr "Duplicar"
+
+# AI Translated
+#, c-format, boost-format
+msgid "Shapes selected: %s"
+msgstr "Formas selecionadas: %s"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Area"
+msgstr "Área"
+
+# AI Translated
+msgid "Always filled"
+msgstr "Sempre preenchida"
+
+# AI Translated
+msgid "Always a hole"
+msgstr "Sempre um furo"
+
+# AI Translated
+msgid "Convert to curve"
+msgstr "Converter em curva"
+
+# AI Translated
+msgid "Edit nodes"
+msgstr "Editar nós"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Closed"
+msgstr "Fechada"
+
+# AI Translated
+msgid "Drag the nodes. Click a side to fix its measure or direction; double-click it to add a node. Shift selects several."
+msgstr "Arraste os nós. Clique em um lado para fixar sua medida ou direção; dê um duplo clique nele para criar um nó. Shift seleciona vários."
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Equal"
+msgstr "Igual"
+
+# AI Translated
+msgid "Perpendicular"
+msgstr "Perpendicular"
+
+# AI Translated
+msgid "Fix node"
+msgstr "Fixar nó"
+
+# AI Translated
+msgid "Curve side"
+msgstr "Curvar o lado"
+
+# AI Translated
+msgid "Straighten side"
+msgstr "Endireitar o lado"
+
+# AI Translated
+#, c-format, boost-format
+msgid "Free movements left: %s"
+msgstr "Movimentos livres restantes: %s"
+
+# AI Translated
+msgid "Fully defined"
+msgstr "Totalmente definida"
+
+# AI Translated
+#, c-format, boost-format
+msgid "Apply (%s)"
+msgstr "Aplicar (%s)"
+
+# AI Translated
+msgid "Draw your first part"
+msgstr "Desenhe sua primeira peça"
+
+# AI Translated
+msgid "Start from a solid, from a sketch, or from a ready-made part whose measures you can change."
+msgstr "Comece por um sólido, por um esboço ou por uma peça pronta cujas medidas você pode mudar."
+
+# AI Translated
+msgid "This computer cannot show 3D graphics in this page"
+msgstr "Este computador não consegue mostrar gráficos 3D nesta página"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Fit"
+msgstr "Enquadrar"
+
+# AI Translated
+msgid "3D"
+msgstr "3D"
+
+# AI Translated
+msgctxt "Parametrics"
+msgid "Front"
+msgstr "Frente"
+
+# AI Translated
+msgid "This file has no outlines that can be used"
+msgstr "Este arquivo não tem contornos que possam ser usados"
+
+# AI Translated
+msgid "Computing…"
+msgstr "Calculando…"
+
+# AI Translated
+msgid "The surface of this object is not closed. Repair it with Fix Model and bring it again."
+msgstr "A superfície deste objeto não é fechada. Repare-o com Corrigir Modelo e traga-o de novo."
+
+# AI Translated
 msgctxt "Keyboard Shortcut"
 msgid "Ins"
 msgstr "Ins"
@@ -30049,6 +31026,10 @@ msgstr "Ir para a aba Multi-dispositivo"
 # AI Translated
 msgid "Go to the Project tab"
 msgstr "Ir para a aba Projeto"
+
+# AI Translated
+msgid "Go to the Object Design tab"
+msgstr "Ir para a aba Design de Objetos"
 
 # AI Translated
 msgid "Go to the Calibration tab"
@@ -33530,10 +34511,6 @@ msgid "Turn Tile on to choose how the texture repeats."
 msgstr "Ative Ladrilho para escolher como a textura se repete."
 
 # AI Translated
-msgid "Repeat"
-msgstr "Repetir"
-
-# AI Translated
 msgid "Mirrored repeat"
 msgstr "Repetição espelhada"
 
@@ -36880,3 +37857,11 @@ msgid ""
 msgstr ""
 "Evitar empenamento\n"
 "Você sabia que ao imprimir materiais propensos ao empenamento como ABS, aumentar adequadamente a temperatura da mesa aquecida pode reduzir a probabilidade de empenamento?"
+
+# AI Translated
+#~ msgid "Parametrics"
+#~ msgstr "Parametria"
+
+# AI Translated
+#~ msgid "Go to the Parametrics tab"
+#~ msgstr "Ir para a aba Parametria"

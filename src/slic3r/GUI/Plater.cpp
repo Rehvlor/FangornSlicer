@@ -205,6 +205,7 @@
 #include "MainFrame.hpp"
 #ifdef SLIC3R_CAD
 #include "slic3r/GUI/CAD/DesignPanel.hpp"
+#include "slic3r/GUI/CAD/ParametricPanel.hpp"
 #endif
 #include "format.hpp"
 #include "3DScene.hpp"
@@ -9020,6 +9021,7 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
     // Whether one of the files being loaded here carried a CAD recipe. A statement about these
     // files, not about the plater — q->model() may still hold the previous project's recipe.
     bool loaded_cad_recipe                  = false;
+    bool loaded_parametric_recipe           = false;
 
     int progress_percent = 0;
     int total_files = input_files.size();
@@ -10063,6 +10065,13 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
             if (is_project_file) {
                 q->model().cad_recipe = model.cad_recipe;
                 loaded_cad_recipe     = !model.cad_recipe.empty();
+                // The same for the drawing of the Object Design tab.
+                q->model().parametric_recipe = model.parametric_recipe;
+                loaded_parametric_recipe     = !model.parametric_recipe.empty();
+#ifdef SLIC3R_CAD
+                if (ParametricPanel* parametric = ParametricPanel::if_built())
+                    parametric->sync_project();
+#endif
             }
 
             BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ":" << __LINE__ << boost::format(", finished load_model_objects");
@@ -10294,7 +10303,7 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
 #ifdef SLIC3R_CAD
     cad_can_show = wxGetApp().is_enable_cad_feature();
 #endif
-    if (tolal_model_count <= 0 && !q->m_exported_file && (!loaded_cad_recipe || !cad_can_show)) {
+    if (tolal_model_count <= 0 && !q->m_exported_file && !loaded_parametric_recipe && (!loaded_cad_recipe || !cad_can_show)) {
         dlg.Hide();
         if (!is_user_cancel) {
             const wxString text = loaded_cad_recipe
@@ -10878,6 +10887,11 @@ void Plater::priv::reset(bool apply_presets_change, bool reload_presets)
     // clear_objects() only drops the ModelObjects; the CAD recipe is Model-level state and would
     // otherwise be written into every project saved for the rest of the session.
     model.cad_recipe.clear();
+    model.parametric_recipe.clear();
+#ifdef SLIC3R_CAD
+    if (ParametricPanel* parametric = ParametricPanel::if_built())
+        parametric->sync_project();
+#endif
     assemble_view->get_canvas3d()->reset_explosion_ratio();
     update();
 
@@ -16254,8 +16268,8 @@ void Plater::load_project(wxString const& filename2,
     update_project_dirty_from_presets();
     wxGetApp().preset_bundle->export_selections(*wxGetApp().app_config);
 
-    // if res is empty no data has been loaded
-    if (!res.empty() && !loaded_published && (load_restore || !(strategy & LoadStrategy::Silence))) {
+    // if res is empty no data has been loaded, except for a project with just a drawing of the Object Design tab
+    if ((!res.empty() || !model().parametric_recipe.empty()) && !loaded_published && (load_restore || !(strategy & LoadStrategy::Silence))) {
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << __LINE__ << " call set_project_filename: " << (load_restore ? originfile : filename);
         p->set_project_filename(load_restore ? originfile : filename);
         if (load_restore && originfile.IsEmpty()) {
@@ -16651,7 +16665,7 @@ bool Plater::up_to_date(bool saved, bool backup)
     // tree is real work: treating it as an empty project skipped both the autosave and the
     // "unsaved changes" prompt, so quitting threw it away without asking. Non-CAD projects
     // never carry a recipe, so the empty-project shortcut is unchanged for them.
-    return (p->model.objects.empty() && p->model.cad_recipe.empty()) ||
+    return (p->model.objects.empty() && p->model.cad_recipe.empty() && p->model.parametric_recipe.empty()) ||
            (p->up_to_date(saved, backup) && !Slic3r::has_other_changes(backup));
 }
 
@@ -20821,7 +20835,8 @@ void Plater::export_toolpaths_to_obj() const
 }
 
 bool Plater::is_empty_project() {
-    return model().objects.empty();
+    // A project can hold just a drawing of the Object Design tab.
+    return model().objects.empty() && model().parametric_recipe.empty();
 }
 bool Plater::is_multi_extruder_ams_empty()
 {

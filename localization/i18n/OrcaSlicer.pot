@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:21+0800\n"
+"POT-Creation-Date: 2026-12-16 04:36-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2746,6 +2746,12 @@ msgid "Automatically drops the selected object to the build plate."
 msgstr ""
 
 msgid "Fix Model"
+msgstr ""
+
+msgid "Open in Object Design"
+msgstr ""
+
+msgid "Takes the object to the Object Design tab, as a solid to drill, cut and combine"
 msgstr ""
 
 msgid "Export as one STL"
@@ -6280,6 +6286,11 @@ msgstr ""
 msgid "The position or size of some models exceeds the assigned extruder's printable range. Please check and adjust the part's position or size to fit the printable range."
 msgstr ""
 
+#. TRN %1% and %2% are plate numbers: the plate dragged by its name and the position it is dropped on.
+#, possible-boost-format
+msgid "Move plate %1% to position %2%"
+msgstr ""
+
 msgid "Mirror object"
 msgstr ""
 
@@ -6392,6 +6403,11 @@ msgid "Arrange objects on selected plates"
 msgstr ""
 
 msgid "Assembly View"
+msgstr ""
+
+#. TRN %1% is a plate number.
+#, possible-boost-format
+msgid "Plate %1%"
 msgstr ""
 
 msgid "Select Plate"
@@ -6689,6 +6705,9 @@ msgid "Preview"
 msgstr ""
 
 msgid "Project"
+msgstr ""
+
+msgid "Object Design"
 msgstr ""
 
 msgid "Yes"
@@ -26886,6 +26905,737 @@ msgstr ""
 msgid "Size: %.1f × %.1f mm"
 msgstr ""
 
+msgid "The geometry could not be computed."
+msgstr ""
+
+msgid "The surface of this object is not closed, so it cannot become a solid. Repair it with Fix Model first."
+msgstr ""
+
+#, possible-boost-format
+msgid ""
+"Triangles in this object: %1%. With more than %2%, each step in the drawing may take long.\n"
+"\n"
+"Simplify the copy in the drawing? The object on the plate changes only when you send the drawing back."
+msgstr ""
+
+msgid "There is no solid to send."
+msgstr ""
+
+msgid "File exported."
+msgstr ""
+
+msgid "Nothing was exported. Twisted, bent and tapered bodies have no exact solid: export them as STL."
+msgstr ""
+
+msgid "Nothing was exported."
+msgstr ""
+
+msgid "Open drawing"
+msgstr ""
+
+msgid "This file is not a parametric drawing."
+msgstr ""
+
+msgid "Save drawing"
+msgstr ""
+
+msgid "Drawing saved."
+msgstr ""
+
+msgid "The file could not be written."
+msgstr ""
+
+msgid "Rotate X"
+msgstr ""
+
+msgid "Rotate Y"
+msgstr ""
+
+msgid "Rotate Z"
+msgstr ""
+
+msgid "Box"
+msgstr ""
+
+msgid "Base diameter"
+msgstr ""
+
+msgid "Top diameter"
+msgstr ""
+
+msgid "Ring diameter"
+msgstr ""
+
+msgid "Tube"
+msgstr ""
+
+msgid "Sides"
+msgstr ""
+
+msgid "Wedge"
+msgstr ""
+
+msgid "Top length"
+msgstr ""
+
+msgid "Taper angle"
+msgstr ""
+
+msgid "Axis offset"
+msgstr ""
+
+msgid "Wall thickness"
+msgstr ""
+
+msgid "Head diameter"
+msgstr ""
+
+msgid "Head depth"
+msgstr ""
+
+msgid "Linear pattern"
+msgstr ""
+
+msgid "Step X"
+msgstr ""
+
+msgid "Step Y"
+msgstr ""
+
+msgid "Step Z"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Rows"
+msgstr ""
+
+msgid "Row step X"
+msgstr ""
+
+msgid "Row step Y"
+msgstr ""
+
+msgid "Row step Z"
+msgstr ""
+
+msgid "Circular pattern"
+msgstr ""
+
+msgid "Center X"
+msgstr ""
+
+msgid "Center Y"
+msgstr ""
+
+msgid "Center Z"
+msgstr ""
+
+msgid "Plane offset"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Combine"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Twist"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Bend"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Taper"
+msgstr ""
+
+msgid "Top size"
+msgstr ""
+
+msgid "Corner radius"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Star"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Points"
+msgstr ""
+
+msgid "Gear"
+msgstr ""
+
+msgid "Module"
+msgstr ""
+
+msgid "Teeth"
+msgstr ""
+
+msgid "Pressure angle"
+msgstr ""
+
+msgid "Backlash"
+msgstr ""
+
+msgid "Text height"
+msgstr ""
+
+msgid "Curve"
+msgstr ""
+
+msgid "A value is missing"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "This formula cannot be read: %s"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "There is no variable named \"%s\""
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "The variable \"%s\" depends on itself"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "There is no function \"%s\" with that many values"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "Division by zero: %s"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "This formula has no result: %s"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "\"%s\" must be greater than zero"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "\"%s\" is too large"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "\"%s\" is outside the allowed range"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "This feature was made by a newer version: %s"
+msgstr ""
+
+msgid "The geometry could not be computed with these values"
+msgstr ""
+
+msgid "The two solids could not be combined"
+msgstr ""
+
+msgid "Nothing is left of the body"
+msgstr ""
+
+msgid "These values make an invalid solid"
+msgstr ""
+
+msgid "A face or edge it uses no longer exists. Pick it again."
+msgstr ""
+
+msgid "Nothing is picked"
+msgstr ""
+
+msgid "The body it works on no longer exists"
+msgstr ""
+
+msgid "The sketch it uses no longer exists"
+msgstr ""
+
+msgid "A twisted, bent or tapered body cannot be changed by this feature. Move it above the modifier in the history."
+msgstr ""
+
+msgid "The sketch has no filled area"
+msgstr ""
+
+msgid "The sketch has no closed outline"
+msgstr ""
+
+msgid "An outline of the sketch is not valid"
+msgstr ""
+
+msgid "The constraints contradict each other"
+msgstr ""
+
+msgid "A constraint cannot be applied"
+msgstr ""
+
+msgid "This font has no outlines for the text"
+msgstr ""
+
+msgid "These values do not make a gear"
+msgstr ""
+
+msgid "The tube must be thinner than the ring"
+msgstr ""
+
+msgid "The inner diameter must be smaller than the diameter"
+msgstr ""
+
+msgid "The face is not flat"
+msgstr ""
+
+msgid "The sides cannot be tapered by this angle"
+msgstr ""
+
+msgid "The sketch crosses the axis it turns around"
+msgstr ""
+
+msgid "Pick at least two sketches"
+msgstr ""
+
+msgid "Each section must be a single outline"
+msgstr ""
+
+msgid "The sections cannot be joined"
+msgstr ""
+
+msgid "The profile does not fit along this path"
+msgstr ""
+
+msgid "The radius does not fit these edges"
+msgstr ""
+
+msgid "The chamfer does not fit these edges"
+msgstr ""
+
+msgid "The wall does not fit this body"
+msgstr ""
+
+msgid "The head must be wider than the hole"
+msgstr ""
+
+msgid "The step between copies is zero"
+msgstr ""
+
+msgid "The body is too wide for this bend"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "\"%s\" was used by other features, now marked in the history. Ctrl+Z brings it back."
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "\"%s\" is driven by a formula. Change the variable, or type a number here."
+msgstr ""
+
+msgid "Press on the bed or on a flat top and drag the size. A single click uses the usual size."
+msgstr ""
+
+msgid "Press on the bed or on a flat top, drag the base, release, then click the height. A single click uses the usual size."
+msgstr ""
+
+msgid "Click a flat face, or choose a plane:"
+msgstr ""
+
+msgid "Click the edges, or a face for all of its edges"
+msgstr ""
+
+msgid "Click the faces to open"
+msgstr ""
+
+msgid "Click where the hole goes, on a flat face"
+msgstr ""
+
+msgid "Click the body to keep, then the ones to combine with it"
+msgstr ""
+
+msgid "Create a solid first"
+msgstr ""
+
+msgid "Click a body"
+msgstr ""
+
+msgid "One feature works on one body: the picks on the others were left out"
+msgstr ""
+
+msgid "Click the faces"
+msgstr ""
+
+msgid "This needs two sketches. Draw them first."
+msgstr ""
+
+msgid "Draw a sketch first, then use this tool"
+msgstr ""
+
+msgid "Box with lid"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "length"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "width"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "height"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "wall"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "gap"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "corner"
+msgstr ""
+
+msgid "Corners"
+msgstr ""
+
+msgid "Cavity"
+msgstr ""
+
+msgid "Lid"
+msgstr ""
+
+msgid "Lid corners"
+msgstr ""
+
+msgid "Lid rim"
+msgstr ""
+
+msgid "Bracket"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "side"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "thickness"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "screw"
+msgstr ""
+
+msgid "Profile"
+msgstr ""
+
+msgid "Inner corner"
+msgstr ""
+
+msgid "Screw hole"
+msgstr ""
+
+msgid "Wall hole"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "teeth"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "module"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "shaft"
+msgstr ""
+
+msgid "Twisted vase"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "diameter"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "sides"
+msgstr ""
+
+msgctxt "Variable name"
+msgid "twist"
+msgstr ""
+
+msgid "Vase"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Pen"
+msgstr ""
+
+msgid "Finish sketch"
+msgstr ""
+
+msgid "Examples"
+msgstr ""
+
+msgid "New drawing"
+msgstr ""
+
+msgid "Open drawing…"
+msgstr ""
+
+msgid "Save drawing…"
+msgstr ""
+
+msgid "Export STL…"
+msgstr ""
+
+msgid "Puts the solids on the plate. Sending again updates the same objects."
+msgstr ""
+
+msgid "Send to plate"
+msgstr ""
+
+msgid "A feature must stay below the ones it is built on"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "History"
+msgstr ""
+
+msgid "Every step you draw is listed here and can be changed at any time."
+msgstr ""
+
+msgid "Turn on"
+msgstr ""
+
+msgid "Turn off"
+msgstr ""
+
+msgid "Name a measure once and use it in any field, for example width / 2 + 5."
+msgstr ""
+
+msgid "Variable name"
+msgstr ""
+
+msgid "A name starts with a letter and has only letters, digits and _"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "There is already a variable named \"%s\""
+msgstr ""
+
+msgctxt "Variable name"
+msgid "measure"
+msgstr ""
+
+msgid "Top (XY)"
+msgstr ""
+
+msgid "Front (XZ)"
+msgstr ""
+
+msgid "Side (YZ)"
+msgstr ""
+
+msgid "Edit sketch"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "On a face of \"%s\""
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Forward"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Backward"
+msgstr ""
+
+msgid "Both sides"
+msgstr ""
+
+msgid "Through everything"
+msgstr ""
+
+msgid "X of the sketch"
+msgstr ""
+
+msgid "Y of the sketch"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Along"
+msgstr ""
+
+msgid "Sections, joined in the order they are ticked"
+msgstr ""
+
+msgid "Straight sides"
+msgstr ""
+
+msgid "Simple"
+msgstr ""
+
+msgid "Counterbore"
+msgstr ""
+
+msgid "Countersink"
+msgstr ""
+
+msgid "Repeat"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Keep"
+msgstr ""
+
+msgid "Common part"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "With"
+msgstr ""
+
+msgid "Keep the other bodies too"
+msgstr ""
+
+msgid "All edges"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "Pick edges (%s)"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "Pick faces (%s)"
+msgstr ""
+
+msgid "Pick another face"
+msgstr ""
+
+msgid "Copies are separate bodies"
+msgstr ""
+
+msgid "Move a copy"
+msgstr ""
+
+msgid "Reshapes the finished body. Keep it below the solid features in the history."
+msgstr ""
+
+msgid "Select something to see its measures."
+msgstr ""
+
+msgid "Click a face to edit the feature that made it. Ctrl+click picks several faces or edges."
+msgstr ""
+
+msgid "Click for corners, drag for curves. Click the first point to close, double-click to end an open line."
+msgstr ""
+
+msgid "Choose a shape above and drag on the page. Overlapping shapes cut holes in each other."
+msgstr ""
+
+msgid "Drag to draw. Ctrl keeps the proportions, Shift draws from the centre, Alt ignores snapping."
+msgstr ""
+
+msgid "Wheel zooms, right button pans."
+msgstr ""
+
+msgid "Align with the last one selected"
+msgstr ""
+
+msgid "Align with the origin"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Middle"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "Shapes selected: %s"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Area"
+msgstr ""
+
+msgid "Always filled"
+msgstr ""
+
+msgid "Always a hole"
+msgstr ""
+
+msgid "Convert to curve"
+msgstr ""
+
+msgid "Edit nodes"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Closed"
+msgstr ""
+
+msgid "Drag the nodes. Click a side to fix its measure or direction; double-click it to add a node. Shift selects several."
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Equal"
+msgstr ""
+
+msgid "Perpendicular"
+msgstr ""
+
+msgid "Fix node"
+msgstr ""
+
+msgid "Curve side"
+msgstr ""
+
+msgid "Straighten side"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "Free movements left: %s"
+msgstr ""
+
+msgid "Fully defined"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "Apply (%s)"
+msgstr ""
+
+msgid "Draw your first part"
+msgstr ""
+
+msgid "Start from a solid, from a sketch, or from a ready-made part whose measures you can change."
+msgstr ""
+
+msgid "This computer cannot show 3D graphics in this page"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Fit"
+msgstr ""
+
+msgid "3D"
+msgstr ""
+
+msgctxt "Parametrics"
+msgid "Front"
+msgstr ""
+
+msgid "This file has no outlines that can be used"
+msgstr ""
+
+msgid "Computing…"
+msgstr ""
+
+msgid "The surface of this object is not closed. Repair it with Fix Model and bring it again."
+msgstr ""
+
 msgctxt "Keyboard Shortcut"
 msgid "Ins"
 msgstr ""
@@ -27079,6 +27829,9 @@ msgid "Go to the Multi-device tab"
 msgstr ""
 
 msgid "Go to the Project tab"
+msgstr ""
+
+msgid "Go to the Object Design tab"
 msgstr ""
 
 msgid "Go to the Calibration tab"
@@ -29883,9 +30636,6 @@ msgid "Repeats the texture across the painted area. Off places one copy, like a 
 msgstr ""
 
 msgid "Turn Tile on to choose how the texture repeats."
-msgstr ""
-
-msgid "Repeat"
 msgstr ""
 
 msgid "Mirrored repeat"

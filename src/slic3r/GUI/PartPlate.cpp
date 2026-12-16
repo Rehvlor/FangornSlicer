@@ -1767,7 +1767,19 @@ void PartPlate::calc_vertex_for_plate_name_edit_icon(GLTexture *texture, int ind
     if (!init_model_from_poly(model.model, poly, GROUND_Z))
 		BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << "Unable to generate geometry buffers for icons\n";
 
-    init_raycaster_from_model(model);
+    // The name can be clicked and dragged as well as the icon after it.
+    const double name_left = p(0) - name_width;
+    ExPolygon    picking_poly;
+    picking_poly.contour.append({ scale_(name_left   ), scale_(p(1)         ) });
+    picking_poly.contour.append({ scale_(p(0) + width), scale_(p(1)         ) });
+    picking_poly.contour.append({ scale_(p(0) + width), scale_(p(1) + height) });
+    picking_poly.contour.append({ scale_(name_left   ), scale_(p(1) + height) });
+
+    PickingModel picking;
+    if (!init_model_from_poly(picking.model, picking_poly, GROUND_Z))
+        BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << ": Unable to generate the picking geometry\n";
+    init_raycaster_from_model(picking);
+    model.mesh_raycaster = std::move(picking.mesh_raycaster);
 }
 
 void PartPlate::calc_vertex_for_icons(int index, PickingModel &model)

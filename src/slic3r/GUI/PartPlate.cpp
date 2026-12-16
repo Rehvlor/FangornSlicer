@@ -140,9 +140,10 @@ static const int PARTPLATE_TEXT_OFFSET_X1 = 3;
 static const int PARTPLATE_TEXT_OFFSET_X2 = 1;
 static const int PARTPLATE_TEXT_OFFSET_Y = 1;
 static const int PARTPLATE_PLATENAME_OFFSET_Y  = 10;
-static const int PARTPLATE_NAME_AREA_PADDING_X = 4;
-static const int PARTPLATE_NAME_AREA_PADDING_Y = 3;
-static const int PARTPLATE_NAME_OFFSET_Y       = PARTPLATE_TEXT_OFFSET_Y + PARTPLATE_NAME_AREA_PADDING_Y;
+static const float PARTPLATE_NAME_AREA_PADDING_X = 0.75f; // the name and icon textures have margins of their own
+static const float PARTPLATE_NAME_AREA_PADDING_Y = 0.5f;
+static const float PARTPLATE_NAME_AREA_RADIUS    = 2.f;
+static const float PARTPLATE_NAME_OFFSET_Y       = PARTPLATE_TEXT_OFFSET_Y + PARTPLATE_NAME_AREA_PADDING_Y;
 
 const float WIPE_TOWER_DEFAULT_X_POS = 165.;
 const float WIPE_TOWER_DEFAULT_Y_POS = 250.;  // Max y
@@ -1770,18 +1771,22 @@ void PartPlate::calc_vertex_for_plate_name_edit_icon(GLTexture *texture, int ind
     if (!init_model_from_poly(model.model, poly, GROUND_Z))
 		BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << "Unable to generate geometry buffers for icons\n";
 
-    // The area shown behind the name and the icon while hovered is also what can be clicked and
-    // dragged. It has a minimum width, so that a plate with a short name is easy to grab too.
-    const double area_left   = bed_ext.min.x() - factor * PARTPLATE_NAME_AREA_PADDING_X;
-    const double area_right  = std::max(p(0) + width + factor * PARTPLATE_NAME_AREA_PADDING_X,
-                                        bed_ext.min.x() + bed_ext.size().x() / 3.);
-    const double area_bottom = p(1) - factor * PARTPLATE_NAME_AREA_PADDING_Y;
-    const double area_top    = p(1) + height + factor * PARTPLATE_NAME_AREA_PADDING_Y;
+    // The rounded rectangle shown behind the name and the icon while hovered is also what can be
+    // clicked and dragged.
+    const double radius = factor * PARTPLATE_NAME_AREA_RADIUS;
+    const Vec2d  inset  = Vec2d(PARTPLATE_NAME_AREA_PADDING_X, PARTPLATE_NAME_AREA_PADDING_Y) * double(factor) - Vec2d(radius, radius);
+    const Vec2d  low    = Vec2d(p(0) - name_width, p(1)) - inset;
+    const Vec2d  high   = p + Vec2d(width, height) + inset;
+    const Vec2d  corner_centers[4] = { high, { low.x(), high.y() }, low, { high.x(), low.y() } };
+    constexpr int corner_steps = 8;
     ExPolygon    area_poly;
-    area_poly.contour.append({ scale_(area_left ), scale_(area_bottom) });
-    area_poly.contour.append({ scale_(area_right), scale_(area_bottom) });
-    area_poly.contour.append({ scale_(area_right), scale_(area_top   ) });
-    area_poly.contour.append({ scale_(area_left ), scale_(area_top   ) });
+    for (int corner = 0; corner < 4; ++corner) {
+        for (int step = 0; step <= corner_steps; ++step) {
+            const double angle = (corner + double(step) / corner_steps) * PI / 2.;
+            const Vec2d  point = corner_centers[corner] + radius * Vec2d(std::cos(angle), std::sin(angle));
+            area_poly.contour.append({ scale_(point.x()), scale_(point.y()) });
+        }
+    }
 
     PickingModel area;
     if (!init_model_from_poly(area.model, area_poly, GROUND_Z))
@@ -2619,7 +2624,7 @@ void PartPlate::render_plate_name_area()
     glsafe(::glDepthMask(GL_FALSE));
     glsafe(::glEnable(GL_BLEND));
     glsafe(::glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA));
-    m_plate_name_area.set_color(m_partplate_list->m_is_dark ? ColorRGBA{ 1.f, 1.f, 1.f, .18f } : ColorRGBA{ 0.f, 0.f, 0.f, .14f });
+    m_plate_name_area.set_color(to_rgba(ColorRGB::ORCA(), m_partplate_list->m_is_dark ? .28f : .20f));
     m_plate_name_area.render();
     glsafe(::glDisable(GL_BLEND));
     glsafe(::glDepthMask(GL_TRUE));

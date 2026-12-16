@@ -22478,6 +22478,9 @@ void Plater::mirror_plate(Axis axis)
     }
     p->partplate_list.invalidate_all_imex_ghosts();
     changed_objects(objects);
+    // Objects may have entered or left the plate. The list selects those it moves, so match the scene again.
+    p->sidebar->obj_list()->update_plate_values_for_items();
+    p->sidebar->obj_list()->update_selections();
 }
 void Plater::split_object(bool auto_drop)   { p->split_object(auto_drop); }
 void Plater::split_volume()                 { p->split_volume(); }

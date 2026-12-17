@@ -16,6 +16,7 @@
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepFilletAPI_MakeChamfer.hxx>
 #include <BRepFilletAPI_MakeFillet.hxx>
+#include <BRepGProp.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRepOffsetAPI_DraftAngle.hxx>
 #include <BRepOffsetAPI_MakeOffsetShape.hxx>
@@ -34,16 +35,22 @@
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
+#include <GProp_GProps.hxx>
 #include <GeomAbs_SurfaceType.hxx>
 #include <IFSelect_ReturnStatus.hxx>
+#include <NCollection_IndexedDataMap.hxx>
+#include <NCollection_IndexedMap.hxx>
 #include <Poly_PolygonOnTriangulation.hxx>
 #include <Poly_Triangulation.hxx>
 #include <STEPControl_StepModelType.hxx>
 #include <STEPControl_Writer.hxx>
+#include <ShapeBuild_ReShape.hxx>
 #include <ShapeFix_Shape.hxx>
 #include <TopAbs_Orientation.hxx>
+#include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopLoc_Location.hxx>
+#include <TopTools_ShapeMapHasher.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Compound.hxx>
 #include <TopoDS_Edge.hxx>
@@ -68,6 +75,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <type_traits>
 #include <unordered_map>
 #include <utility>
@@ -80,6 +88,8 @@ using namespace Parametric;
 namespace {
 
 constexpr double PI_ = 3.14159265358979323846;
+// How far from its place a side of a mesh that is meant to be flat and square may be.
+constexpr double UNEVEN = 0.2;
 
 // A change of the mesh rather than of the solid, as the modifiers of a polygon modeller are.
 struct Modifier
@@ -124,9 +134,20 @@ struct Placed
     std::vector<int> axes; // those it can move along
 };
 
+// How a face was pulled, for the page.
+struct Pulled
+{
+    gp_Pnt at; // the middle of the face, where it is now
+    gp_Dir way;
+    double distance;
+    double depth{ 0. }; // how much of the body behind the face moved with it
+    std::vector<std::array<double, 2>> straight; // depths between which the body can be lengthened
+};
+
 struct State
 {
     std::vector<Body>             bodies;
+    std::map<std::string, Pulled> pulled;
     std::map<std::string, Place>  places;
     std::map<std::string, Placed> placed;
     std::map<std::string, Tool>   tools;
@@ -221,12 +242,14 @@ const char* const AXES[3] = { "x", "y", "z" };
 struct From
 {
     std::string                ref;
+    bool                       step{ false }; // from the solid that feature made, not from the body it is now
     std::array<std::string, 3> side;
 
     explicit From(const json& f)
     {
         if (const auto it = f.find("from"); it != f.end() && it->is_object()) {
-            ref = str(*it, "ref");
+            ref  = str(*it, "ref");
+            step = it->value("step", json()) == json(true);
             for (int i = 0; i < 3; ++i)
                 side[i] = str(*it, AXES[i], "c");
         }
@@ -353,18 +376,14 @@ TopoDS_Shape solid_of(const indexed_triangle_set& piece)
     throw ParametricError("mesh_invalid");
 }
 
-// An object that was not drawn here. Its flat areas become one face each, every other triangle its
-// own; their numbers are stable, as the mesh never changes.
-Named from_mesh(const json& f, const std::string& id, std::map<std::string, Named>& known)
+// The triangles a feature holds, at its scale.
+indexed_triangle_set stored_mesh(const json& f)
 {
-    const std::string key = json{ id, f.value("mesh", json()), num(f, "s") }.dump();
-    if (const auto it = known.find(key); it != known.end())
-        return it->second;
-    const json                  none     = json::object();
-    const json&                 data     = f.contains("mesh") ? f["mesh"] : none;
-    const std::vector<float>    points   = from_base64<float>(str(data, "v"));
-    const std::vector<uint32_t> corners  = from_base64<uint32_t>(str(data, "t"));
-    const double                scale    = positive(f, "s") / 100.;
+    const json                  none    = json::object();
+    const json&                 data    = f.contains("mesh") ? f["mesh"] : none;
+    const std::vector<float>    points  = from_base64<float>(str(data, "v"));
+    const std::vector<uint32_t> corners = from_base64<uint32_t>(str(data, "t"));
+    const double                scale   = positive(f, "s") / 100.;
     indexed_triangle_set        its;
     for (size_t i = 0; i + 2 < points.size(); i += 3) {
         const Vec3f p(points[i], points[i + 1], points[i + 2]);
@@ -377,6 +396,17 @@ Named from_mesh(const json& f, const std::string& id, std::map<std::string, Name
             throw ParametricError("mesh_open");
         its.indices.emplace_back(int(corners[i]), int(corners[i + 1]), int(corners[i + 2]));
     }
+    return its;
+}
+
+// An object that was not drawn here. Its flat areas become one face each, every other triangle its
+// own; their numbers are stable, as the mesh never changes.
+Named from_mesh(const json& f, const std::string& id, std::map<std::string, Named>& known)
+{
+    const std::string key = json{ id, f.value("mesh", json()), num(f, "s") }.dump();
+    if (const auto it = known.find(key); it != known.end())
+        return it->second;
+    indexed_triangle_set its = stored_mesh(f);
     if (its.indices.empty() || its_num_open_edges(its) > 0)
         throw ParametricError("mesh_open");
     // Surfaces that touch may share the vertices there, which no solid can.
@@ -412,7 +442,7 @@ Named from_mesh(const json& f, const std::string& id, std::map<std::string, Name
     if (!voids.empty())
         out = boolean("cut", out, voids);
     check_solid(out, "mesh_invalid");
-    if (known.size() >= 8)
+    if (known.size() >= 128) // an object taken apart is many of them
         known.clear();
     return known[key] = out;
 }
@@ -426,7 +456,10 @@ std::optional<Named> primitive(const std::string& type, const json& f, const std
         n.shape = BRepPrimAPI_MakeBox(gp_Pnt(-l / 2., -w / 2., 0.), l, w, h).Shape();
     } else if (type == "cylinder") {
         const double d = positive(f, "d"), h = positive(f, "h");
-        n.shape = BRepPrimAPI_MakeCylinder(d / 2., h).Shape();
+        // An open end goes on into what it ends in, so that no skin is left between them.
+        const std::string open = str(f, "open");
+        const double      low = open == "both" || open == "start" ? 0.01 : 0., high = open == "both" || open == "end" ? 0.01 : 0.;
+        n.shape = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0., 0., -low), gp_Dir(0, 0, 1)), d / 2., h + low + high).Shape();
     } else if (type == "cone") {
         const double d1 = num(f, "d1"), d2 = num(f, "d2"), h = positive(f, "h");
         if (d1 < 0. || d2 < 0. || std::max(d1, d2) < 1e-3)
@@ -678,12 +711,13 @@ Extents extents(const Place& place)
     }
     return e;
 }
-Extents reference(const State& state, const std::string& id)
+Extents reference(const State& state, const From& from)
 {
-    for (const Body& b : state.bodies)
-        if (b.id == id)
-            return extents(b);
-    const auto it = state.places.find(id);
+    if (!from.step)
+        for (const Body& b : state.bodies)
+            if (b.id == from.ref)
+                return extents(b);
+    const auto it = state.places.find(from.ref);
     if (it == state.places.end())
         throw ParametricError("no_reference");
     return extents(it->second);
@@ -704,7 +738,7 @@ gp_Pnt hole_point(const json& f, const State& state, const gp_Ax3& face, double 
     const From from(f);
     if (!from)
         return face.Location().Translated(gp_Vec(face.XDirection()) * num(f, "x") + gp_Vec(face.YDirection()) * num(f, "y"));
-    const Extents ref  = reference(state, from.ref);
+    const Extents ref  = reference(state, from);
     gp_XYZ        p    = face.Location().XYZ();
     double        rise = 0.;
     for (int i : axes) {
@@ -923,7 +957,7 @@ Vec3d shift_from(const State& state, const json& f, const Extents& own, const st
     const From from(f);
     if (!from)
         return shift;
-    const Extents ref = reference(state, from.ref);
+    const Extents ref = reference(state, from);
     for (int i : axes)
         shift[i] = shift_to(from.side[i], num(f, AXES[i]), own.min[i], own.max[i], ref.min[i], ref.max[i]);
     return shift;
@@ -931,10 +965,14 @@ Vec3d shift_from(const State& state, const json& f, const Extents& own, const st
 
 // Starts a body with a solid, or joins it to, cuts it from or intersects it with the target. `through` is
 // the way of one that goes through everything, along which it has no position. A hole is already in place.
-void place(State& state, const json& f, const std::string& id, Named solid, const std::optional<gp_Dir>& through = {}, const Hole* drilled = nullptr)
+// `nominal` is the solid to measure, when that is not the one to build with.
+void place(State& state, const json& f, const std::string& id, Named solid, const std::optional<gp_Dir>& through = {}, const Hole* drilled = nullptr,
+           TopoDS_Shape nominal = {})
 {
     const std::string op = str(f, "op", "new");
     check_solid(solid, "invalid_result");
+    if (nominal.IsNull())
+        nominal = solid.shape;
     Placed placed;
     if (drilled != nullptr) {
         placed.at   = Vec3d(drilled->at.X(), drilled->at.Y(), drilled->at.Z());
@@ -943,12 +981,14 @@ void place(State& state, const json& f, const std::string& id, Named solid, cons
         for (int i = 0; i < 3; ++i)
             if (!through || std::abs(through->XYZ().Coord(i + 1)) < 0.01)
                 placed.axes.push_back(i);
-        const Vec3d shift = From(f) ? shift_from(state, f, extents(solid.shape), placed.axes) : Vec3d(Vec3d::Zero());
-        if (shift.norm() > 1e-9)
-            solid = transformed(solid, translation(shift));
+        const Vec3d shift = From(f) ? shift_from(state, f, extents(nominal), placed.axes) : Vec3d(Vec3d::Zero());
+        if (shift.norm() > 1e-9) {
+            solid   = transformed(solid, translation(shift));
+            nominal = nominal.Moved(TopLoc_Location(translation(shift)));
+        }
         placed.at = coordinates(f) + shift;
     }
-    Place where{ solid.shape, op == "new" ? id : str(f, "target"), through, {} };
+    Place where{ nominal, op == "new" ? id : str(f, "target"), through, {} };
     if (through)
         where.host = state.solid_body(where.body).solid.shape;
     const Extents e = extents(where);
@@ -1046,6 +1086,339 @@ void move(State& state, const json& f, const std::string& id)
         body.solid = transformed(body.solid, t);
 }
 
+// ---- Pulling a face --------------------------------------------------------------------------
+
+// Whether moving along `way` keeps a face on itself.
+bool runs_along(const TopoDS_Face& face, const gp_Dir& way)
+{
+    const BRepAdaptor_Surface surface(face);
+    switch (surface.GetType()) {
+    case GeomAbs_Plane: return std::abs(surface.Plane().Axis().Direction().Dot(way)) < 3.5e-3; // a mesh is not exact
+    case GeomAbs_Cylinder: return surface.Cylinder().Axis().Direction().IsParallel(way, 1e-4);
+    case GeomAbs_SurfaceOfExtrusion: return surface.Direction().IsParallel(way, 1e-4);
+    default: return false;
+    }
+}
+
+// What is known of a face to tell where the body behind the pulled one can be cut.
+struct Behind
+{
+    double  lo, hi;   // the depths it spans
+    double  joined;   // the depth from which on it hangs together with the pulled face
+    bool    along;
+    double  facing;   // the area of a flat one seen along the way, negative when it faces inwards
+    Bnd_Box box;      // seen along the way
+};
+
+// The faces of the solid the pulled one is on, or none when that is not found.
+std::vector<Behind> faces_behind(const TopoDS_Shape& solid, const TopoDS_Face& picked, const gp_Pnt& origin, const gp_Dir& way)
+{
+    gp_Trsf local; // the face on z = 0, what is behind it below
+    local.SetTransformation(gp_Ax3(origin, way));
+    const TopLoc_Location there(local);
+
+    NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> faces;
+    TopExp::MapShapes(solid, TopAbs_FACE, faces);
+    std::vector<Behind> out;
+    for (int i = 1; i <= faces.Extent(); ++i) {
+        const TopoDS_Face face = TopoDS::Face(faces(i));
+        const Bnd_Box     box  = bounds(face.Moved(there));
+        Behind            b{ -box.CornerMax().Z(), -box.CornerMin().Z(), 1e30, runs_along(face, way), 0., box };
+        if (const std::optional<gp_Ax3> frame = face_frame(face)) {
+            GProp_GProps props;
+            BRepGProp::SurfaceProperties(face, props);
+            b.facing = props.Mass() * frame->Direction().Dot(way);
+        }
+        out.push_back(b);
+    }
+
+    // The least depth at which a way along the faces leads to each one.
+    NCollection_IndexedDataMap<TopoDS_Shape, ShapeList, TopTools_ShapeMapHasher> edges;
+    TopExp::MapShapesAndUniqueAncestors(solid, TopAbs_EDGE, TopAbs_FACE, edges);
+    std::vector<std::vector<std::pair<int, double>>> next(out.size());
+    for (int i = 1; i <= edges.Extent(); ++i) {
+        if (edges(i).Extent() != 2)
+            continue;
+        const int    a = faces.FindIndex(edges(i).First()) - 1, b = faces.FindIndex(edges(i).Last()) - 1;
+        const double depth = -bounds(edges.FindKey(i).Moved(there)).CornerMax().Z();
+        next[a].emplace_back(b, depth);
+        next[b].emplace_back(a, depth);
+    }
+    const int start = faces.FindIndex(picked) - 1;
+    if (start < 0)
+        return {};
+    std::set<std::pair<double, int>> open{ { -1e30, start } };
+    out[start].joined = -1e30;
+    while (!open.empty()) {
+        const auto [depth, at] = *open.begin();
+        open.erase(open.begin());
+        if (depth > out[at].joined)
+            continue;
+        for (const auto& [to, edge] : next[at])
+            if (const double d = std::max(depth, edge); d < out[to].joined) {
+                out[to].joined = d;
+                open.emplace(d, to);
+            }
+    }
+    for (Behind& b : out)
+        if (b.joined > 1e29) // the surface of a void inside
+            b.joined = b.lo;
+    return out;
+}
+
+// The depths between which every side of the body runs along the way of the pull.
+std::vector<std::array<double, 2>> straight_depths(const std::vector<Behind>& faces)
+{
+    std::vector<double> stops{ 0. };
+    for (const Behind& b : faces)
+        for (double d : { b.lo, b.hi })
+            if (d > 0. && b.joined < d + 1e-3)
+                stops.push_back(d);
+    std::sort(stops.begin(), stops.end());
+    std::vector<std::array<double, 2>> out;
+    for (size_t i = 1; i < stops.size(); ++i) {
+        const double lo = stops[i - 1], hi = stops[i], middle = 0.5 * (lo + hi);
+        if (hi - lo < UNEVEN)
+            continue;
+        bool any = false, all = true;
+        for (const Behind& b : faces)
+            if (b.lo < middle && b.hi > middle && b.joined < middle) {
+                any = true;
+                all &= b.along;
+            }
+        if (any && all)
+            out.push_back({ lo, hi });
+    }
+    return out;
+}
+
+// Where to cut a body whose face is pulled, as an index into `cuts`, or -1 for at the face itself. A thin
+// wall in front of something hollow is moved whole; anything else grows or shrinks right behind the face.
+// To make the body shorter, the place needs `room_needed`.
+int usual_cut(const std::vector<std::array<double, 2>>& cuts, const std::vector<Behind>& faces, double area, double room_needed)
+{
+    if (cuts.empty())
+        return -1;
+    auto over = [](const Behind& a, const Behind& b) { // seen along the way
+        const gp_Pnt p = box_center(a.box), lo = b.box.CornerMin(), hi = b.box.CornerMax();
+        return p.X() > lo.X() - UNEVEN && p.X() < hi.X() + UNEVEN && p.Y() > lo.Y() - UNEVEN && p.Y() < hi.Y() + UNEVEN;
+    };
+    const Behind* picked = nullptr;
+    for (const Behind& b : faces)
+        if (b.joined < -1e29)
+            picked = &b;
+    double wall = 1e30, end = 0.;
+    for (const Behind& b : faces)
+        end = std::max(end, b.hi);
+    for (const Behind& b : faces) {
+        if (picked == nullptr || b.facing > -0.2 * area || b.hi - b.lo > UNEVEN || b.lo < UNEVEN || b.hi > end - UNEVEN || b.joined > b.hi + 1e-3 || !over(b, *picked))
+            continue;
+        double room = 1e30; // up to the other side of the hollow
+        for (const Behind& o : faces)
+            if (o.facing > 0. && o.hi - o.lo < UNEVEN && o.lo > b.hi && (over(b, o) || over(o, b)))
+                room = std::min(room, o.lo - b.hi);
+        if (b.hi < 0.4 * room)
+            wall = std::min(wall, b.hi);
+    }
+    if (wall > 1e29)
+        return cuts.front()[0] < UNEVEN ? -1 : 0;
+
+    // The section of the body at a depth: what was seen of it so far.
+    auto section = [&](const std::array<double, 2>& cut) {
+        const double middle = 0.5 * (cut[0] + cut[1]);
+        double       sum    = 0.;
+        for (const Behind& b : faces)
+            if (b.hi < middle && b.joined < middle)
+                sum += b.facing;
+        return sum;
+    };
+    int found = -1;
+    for (int i = 0; i < int(cuts.size()); ++i) {
+        if (cuts[i][0] < wall - UNEVEN || cuts[i][1] - cuts[i][0] < room_needed)
+            continue;
+        if (found >= 0 && section(cuts[i]) > 1.1 * section(cuts[found]))
+            break;
+        if (found < 0 || section(cuts[i]) < 0.9 * section(cuts[found]))
+            found = i;
+    }
+    if (found < 0 && room_needed > 0.)
+        return usual_cut(cuts, faces, area, 0.); // where it would be, to be told that it does not fit
+    return found >= 0 || cuts.front()[0] < UNEVEN ? found : 0;
+}
+
+// Joining sides that are nearly in one plane may leave an outline that crosses itself by a hair.
+Named mended(const Named& n)
+{
+    if (BRepCheck_Analyzer(n.shape).IsValid())
+        return n;
+    ShapeFix_Shape fix(n.shape);
+    fix.Perform();
+    Named out;
+    out.shape = fix.Shape();
+    for (Names::Iterator it(n.names); it.More(); it.Next())
+        if (const TopoDS_Shape now = fix.Context()->Apply(it.Key()); !now.IsNull())
+            for (TopExp_Explorer f(now, TopAbs_FACE); f.More(); f.Next())
+                if (!out.names.IsBound(f.Current()))
+                    out.names.Bind(f.Current(), it.Value());
+    return out;
+}
+
+// Moves a flat face. The body is cut behind it where its sides are straight, and what was cut off is moved
+// and joined again by its own section, so holes, walls and roundings on both sides keep their shape.
+void pull(State& state, const json& f, const std::string& id)
+{
+    Body&                       body = state.solid_body(str(f, "target"));
+    const Named&                solid = body.solid;
+    const std::vector<SubShape> faces = faces_of(solid);
+    const std::string           ref   = str(f, "face");
+    const TopoDS_Face           picked = TopoDS::Face(pick(faces, ref.empty() ? std::vector<std::string>{} : std::vector<std::string>{ ref }).front());
+    const std::optional<gp_Ax3> frame = face_frame(picked);
+    if (!frame)
+        throw ParametricError("face_not_flat");
+    const gp_Dir way    = frame->Direction();
+    gp_Pnt       origin = frame->Location();
+    std::string  name;
+    for (const SubShape& s : faces)
+        if (s.shape.IsSame(picked)) {
+            origin = s.center;
+            name   = s.base;
+        }
+
+    const double distance = num(f, "d"), length = std::abs(distance);
+    Pulled&      pulled = state.pulled[id] = { origin, way, 0. }; // it stays there when this fails
+    std::vector<Behind> behind;
+    for (TopExp_Explorer s(solid.shape, TopAbs_SOLID); s.More() && behind.empty(); s.Next())
+        behind = faces_behind(s.Current(), picked, origin, way);
+    pulled.straight = straight_depths(behind);
+
+    // Where to cut: -1 is at the face itself.
+    const auto&       cuts  = pulled.straight;
+    const std::string moves = str(f, "moves");
+    int               cut   = -1;
+    if (moves == "depth") {
+        const double depth = num(f, "depth");
+        const auto   off   = [depth](const std::array<double, 2>& c) { return std::max({ 0., c[0] - depth, depth - c[1] }); };
+        for (int i = 0; i < int(cuts.size()); ++i)
+            if (cut < 0 || off(cuts[i]) < off(cuts[cut]))
+                cut = i;
+    } else if (moves != "face") {
+        GProp_GProps props;
+        BRepGProp::SurfaceProperties(picked, props);
+        cut = usual_cut(cuts, behind, props.Mass(), distance < 0. ? length + 0.02 : 0.);
+    }
+    if (cut >= 0 && cuts[cut][0] < UNEVEN)
+        cut = -1;
+    pulled.depth = cut < 0 ? 0. : cuts[cut][0];
+    if (length < 1e-6)
+        return;
+
+    const gp_Vec by = gp_Vec(way) * distance;
+    Named        result;
+    if (cut < 0) {
+        BRepPrimAPI_MakePrism op(picked, by);
+        Named                 block;
+        block.shape = op.Shape();
+        block.names.Bind(op.LastShape(), name); // it is the same face to those that use it
+        name_rest(block, id + ".side");
+        orient_outwards(block.shape);
+        result = boolean(distance > 0. ? "add" : "cut", solid, { block });
+    } else {
+        const auto [lo, hi] = cuts[cut];
+        if (distance < 0. && length > hi - lo - 0.02)
+            throw ParametricError("pull_room");
+        const double size = 2. * reach(solid.shape, origin);
+        // The body cut at a depth: the piece with the face, the rest behind, and other pieces in front.
+        struct Halves { Named outer, inner; std::vector<Named> others; };
+        auto halves = [&](double depth) {
+            const gp_Ax2 corner(origin.Translated(gp_Vec(way) * -depth), way);
+            Named        half;
+            half.shape = BRepPrimAPI_MakeBox(gp_Ax2(corner.Location().Translated((gp_Vec(corner.XDirection()) + gp_Vec(corner.YDirection())) * (-0.5 * size)), way, corner.XDirection()),
+                                             size, size, size).Shape();
+            name_rest(half, id + ".cut");
+            const Named part = boolean("intersect", solid, { half });
+            auto        is_outer = [&](const TopoDS_Shape& piece) {
+                for (TopExp_Explorer i(piece, TopAbs_FACE); i.More(); i.Next()) {
+                    const std::string* own = part.names.Seek(i.Current());
+                    if (own == nullptr || *own != name)
+                        continue;
+                    GProp_GProps props;
+                    BRepGProp::SurfaceProperties(i.Current(), props);
+                    if (props.CentreOfMass().Distance(origin) < UNEVEN)
+                        return true;
+                }
+                return false;
+            };
+            Halves out;
+            for (TopExp_Explorer s(part.shape, TopAbs_SOLID); s.More(); s.Next()) {
+                if (out.outer.shape.IsNull() && is_outer(s.Current()))
+                    out.outer = { s.Current(), part.names };
+                else
+                    out.others.push_back({ s.Current(), part.names });
+            }
+            if (out.outer.shape.IsNull())
+                throw ParametricError("pull_failed");
+            out.inner = boolean("cut", solid, { half });
+            return out;
+        };
+        const double from  = 0.5 * (lo + hi - (distance < 0. ? length : 0.));
+        const Halves front = halves(from);
+        const Named& outer = front.outer;
+        gp_Trsf      shift;
+        shift.SetTranslation(by);
+        std::vector<Named> pieces;
+        if (distance > 0.) {
+            TopoDS_Compound section;
+            BRep_Builder    builder;
+            builder.MakeCompound(section);
+            for (TopExp_Explorer i(outer.shape, TopAbs_FACE); i.More(); i.Next())
+                if (const std::string* own = outer.names.Seek(i.Current()); own != nullptr && *own == id + ".cut")
+                    builder.Add(section, i.Current());
+            for (TopExp_Explorer i(section, TopAbs_FACE); i.More(); i.Next()) {
+                Named filling;
+                filling.shape = BRepPrimAPI_MakePrism(i.Current(), by).Shape();
+                name_rest(filling, id + ".side");
+                orient_outwards(filling.shape);
+                pieces.push_back(std::move(filling));
+            }
+        }
+        pieces.push_back(transformed(outer, shift));
+        const Halves        shorter = distance > 0. ? Halves() : halves(from + length);
+        const Halves&       kept    = distance > 0. ? front : shorter;
+        pieces.insert(pieces.end(), kept.others.begin(), kept.others.end());
+        // Sides that are not quite straight miss each other by a little.
+        for (double fuzzy : { 1e-5, 5e-3, 3e-2 }) {
+            try {
+                result = mended(boolean("add", kept.inner, pieces, fuzzy));
+                check_solid(result, "pull_failed");
+                if (its_num_open_edges(triangles_of(result)) == 0)
+                    break;
+            } catch (const ParametricError&) {
+                if (fuzzy > 1e-2)
+                    throw;
+            }
+        }
+
+        // What was cut from or joined to the part that moved is now somewhere else.
+        const Extents moved = extents(outer.shape);
+        for (auto& [feature, where] : state.places) {
+            if (where.body != body.id || feature == body.id)
+                continue;
+            const gp_Pnt middle = box_center(bounds(where.shape));
+            bool         inside = gp_Vec(origin, middle).Dot(gp_Vec(way)) > -from;
+            for (int i = 0; i < 3; ++i)
+                inside &= middle.Coord(i + 1) > moved.min[i] - 1e-3 && middle.Coord(i + 1) < moved.max[i] + 1e-3;
+            if (inside)
+                where.shape = where.shape.Moved(TopLoc_Location(shift));
+        }
+    }
+    check_solid(result, "pull_failed");
+    if (its_num_open_edges(triangles_of(result)) > 0)
+        throw ParametricError("pull_failed");
+    body.solid      = std::move(result);
+    pulled.at       = origin.Translated(by);
+    pulled.distance = distance;
+}
+
 void combine(State& state, const json& f)
 {
     const std::string              target = str(f, "target");
@@ -1120,6 +1493,8 @@ void apply(State& state, const json& f)
         return move(state, f, id);
     if (type == "combine")
         return combine(state, f);
+    if (type == "pull")
+        return pull(state, f, id);
     if (type == "fillet" || type == "chamfer" || type == "shell") {
         Body& b = state.solid_body(str(f, "target"));
         b.solid = type == "shell" ? shell(f, b.solid, id) : round_edges(f, b.solid, id, type == "chamfer");
@@ -1136,8 +1511,14 @@ void apply(State& state, const json& f)
         state.body(str(f, "target")).modifiers.push_back(m);
         return;
     }
-    if (std::optional<Named> solid = primitive(type, f, id, state))
-        return place(state, f, id, std::move(*solid));
+    const bool open = f.contains("open");
+    json       closed;
+    if (open) {
+        closed = f;
+        closed.erase("open");
+    }
+    if (std::optional<Named> solid = primitive(type, open && str(f, "op", "new") == "new" ? closed : f, id, state))
+        return place(state, f, id, std::move(*solid), {}, nullptr, open ? primitive(type, closed, id, state)->shape : TopoDS_Shape());
     throw ParametricError("unknown_type", type);
 }
 
@@ -1506,10 +1887,10 @@ struct ParametricModel::Impl
             }
             steps.resize(kept);
             Step step{ std::move(key), kept > 0 ? steps.back().state : State(), std::nullopt };
+            State next = step.state;
             try {
                 if (const auto it = f.find("unresolved"); it != f.end())
                     throw ParametricError(str(*it, "err"), str(*it, "detail"));
-                State next = step.state;
                 apply(next, f);
                 step.state = std::move(next);
             } catch (const ParametricError& e) {
@@ -1517,6 +1898,9 @@ struct ParametricModel::Impl
             } catch (const std::exception& e) {
                 step.error = ParametricError("kernel", e.what());
             }
+            // The face can still be moved to where it fits.
+            if (step.error)
+                step.state.pulled = std::move(next.pulled);
             steps.push_back(std::move(step));
             ++kept;
         }
@@ -1539,6 +1923,19 @@ json ParametricModel::mesh_data(const indexed_triangle_set& its)
     return { { "v", base64(points) }, { "t", base64(corners) } };
 }
 
+indexed_triangle_set ParametricModel::feature_mesh(const json& feature)
+{
+    try {
+        indexed_triangle_set its = stored_mesh(feature);
+        const gp_Trsf        t   = placement(feature);
+        for (Vec3f& v : its.vertices)
+            v = to_vec(gp_Pnt(v.x(), v.y(), v.z()).Transformed(t)).cast<float>();
+        return its;
+    } catch (const ParametricError&) {
+        return {};
+    }
+}
+
 json ParametricModel::resolve(const json& document) { return resolve_document(document).report; }
 
 json ParametricModel::build(const json& document)
@@ -1546,7 +1943,7 @@ json ParametricModel::build(const json& document)
     const Resolved resolved = resolve_document(document);
     const State&   state    = m_impl->replay(resolved.features);
 
-    json out = { { "bodies", json::array() }, { "sketches", json::object() }, { "errors", json::object() }, { "placed", json::object() } };
+    json out = { { "bodies", json::array() }, { "sketches", json::object() }, { "errors", json::object() }, { "placed", json::object() }, { "pulled", json::object() } };
     const Report report = [&out](const std::string& id, const ParametricError& e) { out["errors"][id] = { { "err", e.code }, { "detail", e.detail } }; };
     for (size_t i = 0; i < resolved.features.size(); ++i)
         if (const std::optional<ParametricError>& e = m_impl->steps[i].error)
@@ -1563,6 +1960,8 @@ json ParametricModel::build(const json& document)
     const auto point = [](const Vec3d& v) { return json{ v.x(), v.y(), v.z() }; };
     for (const auto& [id, p] : state.placed)
         out["placed"][id] = { { "min", point(p.min) }, { "max", point(p.max) }, { "at", point(p.at) }, { "axes", p.axes } };
+    for (const auto& [id, p] : state.pulled)
+        out["pulled"][id] = { { "at", vec(p.at.XYZ()) }, { "way", vec(p.way.XYZ()) }, { "distance", p.distance }, { "depth", p.depth }, { "straight", p.straight } };
     return out;
 }
 

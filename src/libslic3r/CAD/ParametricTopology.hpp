@@ -71,8 +71,9 @@ void carry_names(const Names& before, Op& op, Names& after)
     }
 }
 
-// mode: "cut", "intersect", anything else joins. Coplanar faces and collinear edges are merged.
-Named boolean(const std::string& mode, const Named& target, const std::vector<Named>& tools);
+// mode: "cut", "intersect", anything else joins. Coplanar faces and collinear edges are merged. What is
+// closer than `fuzzy` counts as touching.
+Named boolean(const std::string& mode, const Named& target, const std::vector<Named>& tools, double fuzzy = 1e-5);
 // With a prefix, the names become "prefix(name)", which tells the copies of a pattern apart.
 Named transformed(const Named& n, const gp_Trsf& t, const std::string& prefix = {});
 

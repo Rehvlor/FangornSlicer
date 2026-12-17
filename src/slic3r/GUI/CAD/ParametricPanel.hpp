@@ -62,6 +62,7 @@ private:
     void commit(const nlohmann::json& document);
     void put_on_plate(const std::string& drawing, const nlohmann::json& known, std::vector<ParametricModel::BodyMesh> bodies);
     void export_solids(const nlohmann::json& document, bool step);
+    void separate(const nlohmann::json& message);
     void open_drawing();
     void save_drawing(const nlohmann::json& document);
 

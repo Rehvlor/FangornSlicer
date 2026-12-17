@@ -34,6 +34,7 @@ const ICONS = {
   fillet: '<path d="M3 17V3h5M17 17V12M3 17h14"/><path class="a" d="M8 3c5 0 9 4 9 9"/>',
   chamfer: '<path d="M3 17V3h6M17 17v-6M3 17h14"/><path class="a" d="M9 3l8 8"/>',
   shell: '<path d="M3 4v13h14V4"/><path class="a" d="M6 4v10h8V4"/>',
+  pull: '<path d="M3 4h7v12H3z"/><path class="a" d="M10 4v12M12 10h6M15 7l3 3-3 3"/>',
   hole: '<path d="M2 8l8-4 8 4-8 4zM2 8v5l8 4 8-4V8"/><ellipse class="a" cx="10" cy="8" rx="3" ry="1.500"/>',
   lpattern: '<rect x="2" y="7" width="4.500" height="6"/><rect class="a" x="8" y="7" width="4.500" height="6"/><rect class="a" x="14" y="7" width="4.500" height="6"/>',
   cpattern: '<circle cx="10" cy="4" r="2"/><circle class="a" cx="15.500" cy="8" r="2"/><circle class="a" cx="13.500" cy="14.500" r="2"/><circle class="a" cx="6.500" cy="14.500" r="2"/><circle class="a" cx="4.500" cy="8" r="2"/>',
@@ -153,7 +154,7 @@ function drawToolbar() {
   bar.replaceChildren(history,
     h("div", { class: "group" }, ["box", "cylinder", "cone", "sphere", "torus", "tube", "prism", "wedge"].map(featureTool)),
     h("div", { class: "group" }, ["sketch", "extrude", "revolve", "sweep", "loft"].map(featureTool)),
-    h("div", { class: "group" }, ["hole", "fillet", "chamfer", "shell"].map(featureTool)),
+    h("div", { class: "group" }, ["pull", "hole", "fillet", "chamfer", "shell"].map(featureTool)),
     h("div", { class: "group" }, featureTool("move"), tool("distance", T("t_distance", "Distance"), Position.start, App.armed && App.armed.type === "distance", T("distance_tip", "Sets the distance between two objects, loose or attached to another one")), ["lpattern", "cpattern", "mirror", "combine"].map(featureTool)),
     h("div", { class: "group" }, ["twist", "bend", "taper"].map(featureTool)),
     h("div", { class: "group end" },
@@ -418,6 +419,10 @@ function featureProperties() {
     if (!f.all) out.push(h("div", { class: "row" }, h("button", { class: "button", onclick: () => Tools.repick(f) }, spec.refs === "edges" ? T("pick_edges", "Pick edges (%s)", n) : spec.refs === "faces" ? T("pick_faces", "Pick faces (%s)", n) : T("pick_face", "Pick another face"))));
   }
 
+  if (f.type === "pull") out.push(pullPart(f));
+  if (f.type === "mesh" && (f.op || "new") === "new" && !App.users(f.id).length)
+    out.push(h("div", { class: "row" }, h("button", { class: "button", title: T("separate_tip", "Each hole and each part on a flat face becomes a step of its own, to select, move or change"), onclick: () => App.separate(f) }, T("separate_parts", "Separate holes and parts"))));
+
   const placing = PLACE.map(([key]) => key);
   out.push(...spec.p.filter(([key]) => !hide(key) && !placing.includes(key)).map(field));
   if (["lpattern", "cpattern", "mirror"].includes(f.type)) out.push(check(T("separate", "Copies are separate bodies"), f.separate, (v) => { f.separate = v; }));
@@ -435,6 +440,21 @@ function featureProperties() {
   }
   if (spec.modifier) out.push(h("p", { class: "hint" }, T("modifier_hint", "Reshapes the finished body. Keep it below the solid features in the history.")));
   return out;
+}
+
+// What goes along with a pulled face: up to each depth where the body can be made longer.
+function pullPart(f) {
+  const now = (App.built.pulled || {})[f.id], depths = now ? now.straight.filter(([from]) => from >= 0.2).slice(0, 20) : [];
+  const moves = (from) => T("pull_depth", "The face and what is up to %s mm behind it", App.format(round(from, 2)));
+  const chosen = f.moves === "depth" ? depths.findIndex(([from]) => Math.abs(from - (now || {}).depth) < 1e-3) : -1;
+  return h("div", {}, choice(T("pull_moves", "What moves"), [["auto", T("pull_auto", "Automatic")], ["face", T("pull_face", "Only the face")], ...depths.map(([from], i) => [String(i), moves(from)])],
+    f.moves === "depth" ? String(chosen) : f.moves || "auto", (v) => {
+      delete f.p.depth;
+      if (v === "auto") delete f.moves;
+      else if (v === "face") f.moves = v;
+      else { f.moves = "depth"; f.p.depth = round((depths[v][0] + depths[v][1]) / 2); }
+    }),
+    !f.moves && now ? h("p", { class: "hint" }, now.depth > 1e-3 ? moves(now.depth) : T("pull_face", "Only the face")) : null);
 }
 
 // Only what can change is shown: the axes it can move along and the turns that make a difference.
@@ -547,7 +567,7 @@ function drawWelcome() {
 function refreshView() {
   const view = App.view, f = App.feature(App.selected);
   const marks = [...App.picks];
-  if (!marks.length && f && !App.armed)
+  if (f && !App.armed && (!marks.length || (f.target && f.target === marks[0].body)))
     for (const b of view.bodies) b.faces.forEach((face) => { if (face.ref.startsWith(f.id + ".")) marks.push({ kind: "face", body: b.id, ref: face.ref, soft: true }); });
   view.lines = [];
   for (const [id, s] of Object.entries(App.built.sketches)) {

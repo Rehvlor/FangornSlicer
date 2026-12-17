@@ -6,7 +6,7 @@
 const App = {
   doc: null,
   resolved: { vars: {}, features: {} },
-  built: { bodies: [], sketches: {}, errors: {}, placed: {} },
+  built: { bodies: [], sketches: {}, errors: {}, placed: {}, pulled: {} },
   selected: null,        // id of the feature shown in the properties
   picks: [],             // faces and edges picked in the viewport: {kind, body, ref}
   armed: null,           // a tool waiting for picks or for a drawing gesture
@@ -49,6 +49,7 @@ const FEATURES = {
   fillet:   { label: T("f_fillet", "Fillet"), refs: "edges", p: [["r", T("p_radius", "Radius"), 2, LEN]] },
   chamfer:  { label: T("f_chamfer", "Chamfer"), refs: "edges", p: [["d", T("p_distance", "Distance"), 2, LEN]] },
   shell:    { label: T("f_shell", "Shell"), refs: "faces", p: [["t", T("p_wall", "Wall thickness"), 2, LEN]] },
+  pull:     { label: T("f_pull", "Pull face"), refs: "face", p: [["d", T("p_distance", "Distance"), 0, LEN]] },
   hole:     { label: T("f_hole", "Hole"), refs: "face", p: [["d", P.d, 5, LEN], ["depth", T("p_depth", "Depth"), 10, LEN], ["d2", T("p_head_diameter", "Head diameter"), 10, LEN], ["depth2", T("p_head_depth", "Head depth"), 4, LEN], ["x", "X", 0, LEN], ["y", "Y", 0, LEN]] },
 
   lpattern: { label: T("f_lpattern", "Linear pattern"), p: [["n", T("p_copies", "Copies"), 3, QTY], ["dx", T("p_step_x", "Step X"), 20, LEN], ["dy", T("p_step_y", "Step Y"), 0, LEN], ["dz", T("p_step_z", "Step Z"), 0, LEN],
@@ -115,6 +116,8 @@ const ERRORS = {
   fillet_failed: T("err_fillet_failed", "The radius does not fit these edges"),
   chamfer_failed: T("err_chamfer_failed", "The chamfer does not fit these edges"),
   shell_failed: T("err_shell_failed", "The wall does not fit this body"),
+  pull_room: T("err_pull_room", "There is no room to move it that far without changing what is behind it"),
+  pull_failed: T("err_pull_failed", "The body cannot be lengthened here. Choose something else under What moves."),
   hole_head: T("err_hole_head", "The head must be wider than the hole"),
   pattern_step: T("err_pattern_step", "The step between copies is zero"),
   mesh_open: T("err_mesh_open", "The surface of this object is not closed. Repair it with Fix Model and bring it again."),
@@ -225,7 +228,7 @@ App.load = (doc, undoable) => {
   const next = valid ? doc : App.emptyDoc();
   next.uid = next.uid || newUid();
   next.next = Math.max(next.next || 1, 1 + next.features.reduce((m, f) => Math.max(m, parseInt(String(f.id).slice(1), 10) || 0), 0));
-  App.selected = App.sketchId = App.armed = App.rollback = null;
+  App.selected = App.sketchId = App.armed = App.rollback = apart = null;
   App.picks = [];
   if (undoable)
     App.change(() => { App.doc = next; });
@@ -288,6 +291,51 @@ App.build = () => {
 };
 App.busy = () => running;
 
+// Adds what an object was taken apart into: the body, then each hole and part as a step of its own, placed
+// from the body as it came so that they move with it and not with each other.
+App.addParts = (doc, base, parts, x) => {
+  const [body, ...rest] = parts, names = { cylinder: FEATURES.hole.label, cut: T("n_cutout", "Cutout"), add: T("n_part", "Attached part") };
+  Object.assign(base, { mesh: body.mesh, op: "new" });
+  Object.assign(base.p, { x: body.p.x + x, y: body.p.y, z: body.p.z, rx: 0, ry: 0, rz: 0, s: 100 });
+  let at = doc.features.indexOf(base);
+  if (at < 0) at = doc.features.push(base) - 1;
+  return rest.map((part) => {
+    const p = { ...part.p };
+    AXES.forEach((axis, i) => { p[axis] = round(part.center[i] - body.center[i], 5); });
+    const f = App.makeFeature(part.type, { op: part.op, target: base.id, from: { ref: base.id, step: true, x: "c", y: "c", z: "c" }, p });
+    if (part.mesh) f.mesh = part.mesh;
+    if (part.open) f.open = part.open;
+    f.name = part.name || App.uniqueName(part.type === "cylinder" && part.op === "cut" ? names.cylinder : names[part.op]);
+    doc.features.splice(++at, 0, f);
+    return f.id;
+  });
+};
+// What came apart has to make the same object again. If not, it stays one solid.
+let apart = null;
+function checkParts() {
+  const a = apart, base = a && App.feature(a.base), body = base && App.built.bodies.find((b) => b.id === a.base);
+  apart = null;
+  if (!base) return;
+  const same = body && (!a.volume || Math.abs(body.volume - a.volume) <= 0.02 * a.volume);
+  if (same && ![a.base, ...a.ids].some((id) => App.built.errors[id])) return;
+  App.amend((doc) => {
+    doc.features = doc.features.filter((f) => !a.ids.includes(f.id));
+    Object.assign(base, a.was);
+  });
+  App.toast(T("msg_not_apart", "The holes and parts of this object could not be separated, so it stays one solid."));
+}
+App.separate = (f) => App.send({ command: "param_separate", generation: App.generation, id: f.id, mesh: f.mesh, p: Object.fromEntries(Object.keys(f.p).map((k) => [k, App.value(f, k)])), at: (Position.placed(f) || {}).at });
+App.separated = (message) => {
+  const f = App.feature(message.id);
+  if (!f) return;
+  if (!message.parts) return App.toast(T("msg_no_parts", "No holes or attached parts were found. They are found where they start on a flat face."));
+  const was = clone({ mesh: f.mesh, p: f.p, from: f.from });
+  App.change((doc) => {
+    delete f.from;
+    apart = { base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts, 0) };
+  });
+};
+
 // An object from the plate. It goes beside what is drawn, so it waits for the bodies to be known.
 let taking = null;
 App.take = (message) => {
@@ -301,7 +349,11 @@ App.take = (message) => {
   App.selected = f.id;
   App.picks = [];
   App.fitNext = true;
-  App.change((doc) => doc.features.push(f));
+  App.change((doc) => {
+    if (!message.parts) return doc.features.push(f);
+    const was = clone({ mesh: f.mesh, p: f.p });
+    apart = { base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts, f.p.x) };
+  });
   if (message.object) App.send({ command: "param_taken", drawing: App.doc.uid, body: f.id, object: message.object });
   if (message.notice) App.toast(message.notice);
 };
@@ -327,6 +379,7 @@ window.ParametricsHost = (message) => {
     App.built = message.data;
     App.notify("built");
     if (waiting) App.build();
+    else if (apart) checkParts();
     else if (taking) App.take(taking);
     else if (!App.rollback) Position.settle();
     break;
@@ -348,6 +401,9 @@ window.ParametricsHost = (message) => {
     break;
   case "take":
     App.take(message);
+    break;
+  case "separated":
+    if (message.generation === App.generation) App.separated(message);
     break;
   case "select":
     Tools.cancel();

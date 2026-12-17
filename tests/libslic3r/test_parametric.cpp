@@ -6,6 +6,7 @@
 
 #include "libslic3r/CAD/ParametricExpr.hpp"
 #include "libslic3r/CAD/ParametricModel.hpp"
+#include "libslic3r/CAD/ParametricParts.hpp"
 #include "libslic3r/MeshRepair.hpp"
 #include "libslic3r/TriangleMesh.hpp"
 
@@ -521,4 +522,259 @@ TEST_CASE("A cut through everything has no position along its way", "[Parametric
     CHECK(built["placed"]["f3"]["axes"] == json({ 0, 1 }));
     CHECK_THAT(middle(built, "f3", 0), WithinAbs(170., 1e-4));
     CHECK_THAT(volume(built), WithinAbs(39000., 0.1));
+}
+
+// ---- Pulling a face --------------------------------------------------------------------------
+
+// The steps before it, then one that pulls the face of `f1` that has this name.
+static json pulled(const std::string& before, const std::string& face, double distance, const json& extra = json::object())
+{
+    json doc  = document("[" + before + "]");
+    json pull = { { "id", "p1" }, { "type", "pull" }, { "target", "f1" }, { "face", face }, { "p", { { "d", distance } } } };
+    pull.update(extra);
+    doc["features"].push_back(pull);
+    return doc;
+}
+
+static double extent(const json& b, int axis) { return b["max"][axis].get<double>() - b["min"][axis].get<double>(); }
+
+// The round faces of a body by the middle of each on X.
+static std::vector<double> rounds(const json& b)
+{
+    std::vector<double> out;
+    for (const json& f : b["faces"])
+        if (f.contains("radius"))
+            out.push_back(f["center"][0].get<double>());
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+static const std::string DRILLED = R"({"id":"f1","type":"box","p":{"l":40,"w":30,"h":10}},
+    {"id":"f2","type":"cylinder","op":"cut","target":"f1","p":{"d":6,"h":10,"x":10}})";
+static const std::string FRAME = R"({"id":"f1","type":"box","p":{"l":40,"w":30,"h":10}},
+    {"id":"f2","type":"box","op":"cut","target":"f1","p":{"l":34,"w":24,"h":10}})";
+
+TEST_CASE("Pulling a face makes the body longer and leaves its holes as they are", "[Parametric]")
+{
+    ParametricModel model;
+    const double    distance = GENERATE(10., -5., -30.);
+    CAPTURE(distance);
+    const json built = model.build(pulled(DRILLED, "f1.left", distance));
+    CHECK(built["errors"].empty());
+    CHECK_THAT(volume(built), WithinAbs((40. + distance) * 300. - (distance < -29. ? 0. : PI_ * 90.), distance < -29. ? 200. : 1.));
+    CHECK_THAT(extent(body(built), 0), WithinAbs(40. + distance, 1e-3));
+    if (distance > -29.) {
+        REQUIRE(rounds(body(built)).size() == 1);
+        CHECK_THAT(rounds(body(built)).front(), WithinAbs(10., 1e-3));
+        CHECK(body(built)["faces"].size() == 7);
+    }
+}
+
+TEST_CASE("A hole along the pull goes on through what is added", "[Parametric]")
+{
+    ParametricModel model;
+    CHECK_THAT(volume(model.build(pulled(DRILLED, "f1.top", 10.))), WithinAbs(2. * (12000. - PI_ * 90.), 2.));
+}
+
+TEST_CASE("The wall of a hollow body moves whole and keeps its thickness", "[Parametric]")
+{
+    ParametricModel model;
+    const double    distance = GENERATE(20., -20.);
+    CAPTURE(distance);
+    const json built = model.build(pulled(FRAME, "f1.right", distance));
+    CHECK(built["errors"].empty());
+    CHECK_THAT(volume(built), WithinAbs((40. + distance) * 300. - (34. + distance) * 240., 1e-2));
+    CHECK_THAT(extent(body(built), 0), WithinAbs(40. + distance, 1e-3));
+    CHECK(body(built)["faces"].size() == 10);
+    CHECK_THAT(built["pulled"]["p1"]["depth"].get<double>(), WithinAbs(3., 1e-3));
+    SECTION("or only its outside, when told to")
+    {
+        if (distance > 0.)
+            CHECK_THAT(volume(model.build(pulled(FRAME, "f1.right", distance, { { "moves", "face" } }))), WithinAbs(3840. + 6000., 1e-2));
+    }
+    SECTION("and cannot move past the opposite one")
+    {
+        const json refused = model.build(pulled(FRAME, "f1.right", -34.5));
+        CHECK(refused["errors"]["p1"]["err"] == "pull_room");
+        // The page still knows where the face is, to pull it less far.
+        CHECK_THAT(refused["pulled"]["p1"]["at"][0].get<double>(), WithinAbs(20., 1e-3));
+    }
+}
+
+TEST_CASE("A face of a mesh that is not exactly square can be pulled", "[Parametric]")
+{
+    ParametricModel      model;
+    indexed_triangle_set its = model.meshes(document("[" + FRAME + "]")).front().mesh.its;
+    for (size_t i = 0; i < its.vertices.size(); ++i)
+        for (int axis = 0; axis < 3; ++axis)
+            its.vertices[i][axis] += 0.002f * float(int((i * 7 + size_t(axis) * 3) % 5) - 2);
+    json doc        = document("[]");
+    doc["features"] = json::array({ mesh_feature(its) });
+    std::string right;
+    const json  before = model.build(doc);
+    for (const json& face : body(before)["faces"])
+        if (face.contains("frame") && face["frame"]["n"][0] > 0.99 && face["center"][0] > 19.)
+            right = face["ref"];
+    REQUIRE(!right.empty());
+    const double distance = GENERATE(20., -5.);
+    CAPTURE(distance);
+    const json built = model.build(pulled(doc["features"][0].dump(), right, distance));
+    INFO(built["errors"].dump());
+    CHECK_THAT(volume(built) - volume(before), WithinAbs(distance * 60., 5.));
+    CHECK_THAT(extent(body(built), 0) - extent(body(before), 0), WithinAbs(distance, 0.02));
+}
+
+TEST_CASE("A hole behind the pulled face can move with it", "[Parametric]")
+{
+    ParametricModel model;
+    const json      built = model.build(pulled(DRILLED, "f1.right", 10., { { "moves", "depth" }, { "p", { { "d", 10 }, { "depth", 14 } } } }));
+    CHECK(built["errors"].empty());
+    CHECK_THAT(volume(built), WithinAbs(15000. - PI_ * 90., 1.));
+    REQUIRE(rounds(body(built)).size() == 1);
+    CHECK_THAT(rounds(body(built)).front(), WithinAbs(20., 1e-3));
+}
+
+TEST_CASE("Rounded edges around the pulled face move with it", "[Parametric]")
+{
+    ParametricModel   model;
+    const std::string box = R"({"id":"f1","type":"box","p":{"l":40,"w":30,"h":10}})";
+    const std::string top = edge(body(model.build(document("[" + box + "]"))), ".top", ".right");
+    const std::string rounded = box + R"(,{"id":"f2","type":"fillet","target":"f1","edges":[")" + top + R"("],"p":{"r":3}})";
+    const double      before = volume(model.build(document("[" + rounded + "]")));
+    CHECK_THAT(volume(model.build(pulled(rounded, "f1.right", 10.))), WithinAbs(before + 3000., 1.));
+}
+
+TEST_CASE("Only the arm with the pulled face gets longer", "[Parametric]")
+{
+    ParametricModel model;
+    // Two arms along X on a bar; the one at the back has a hole across, where the other is cut.
+    const std::string fork = R"({"id":"f1","type":"box","p":{"l":10,"w":50,"h":10}},
+        {"id":"f2","type":"box","op":"add","target":"f1","p":{"l":40,"w":10,"h":10,"x":25,"y":-20}},
+        {"id":"f3","type":"box","op":"add","target":"f1","p":{"l":40,"w":10,"h":10,"x":25,"y":20}},
+        {"id":"f4","type":"cylinder","op":"cut","target":"f1","p":{"d":6,"h":10,"x":25,"y":20}})";
+    const double before = volume(model.build(document("[" + fork + "]")));
+    const json   built  = model.build(pulled(fork, "f2.right", 15., { { "moves", "depth" }, { "p", { { "d", 15 }, { "depth", 20 } } } }));
+    CHECK(built["errors"].empty());
+    CHECK_THAT(volume(built), WithinAbs(before + 1500., 1.));
+}
+
+// ---- Objects taken apart ---------------------------------------------------------------------
+
+// A cuboid of the mesh under test, by its middle on X and Y and its lower side.
+static std::string block(const char* id, const char* op, double l, double w, double h, double x, double y, double z)
+{
+    json f = { { "id", id }, { "type", "box" }, { "op", op }, { "p", { { "l", l }, { "w", w }, { "h", h }, { "x", x }, { "y", y }, { "z", z } } } };
+    if (f["op"] != "new")
+        f["target"] = "f1";
+    return f.dump();
+}
+
+static json rod(const char* id, const char* op, double d, double h, double x, double y, double z)
+{
+    return { { "id", id }, { "type", "cylinder" }, { "op", op }, { "target", "f1" }, { "p", { { "d", d }, { "h", h }, { "x", x }, { "y", y }, { "z", z } } } };
+}
+
+// The parts as the steps of a drawing, the way the page adds them.
+static json steps_of(const std::vector<MeshPart>& parts)
+{
+    json doc = document("[]");
+    for (size_t i = 0; i < parts.size(); ++i) {
+        const MeshPart& p = parts[i];
+        json            f;
+        if (p.round) {
+            f = { { "type", "cylinder" }, { "p", { { "d", p.round->diameter }, { "h", p.round->height }, { "x", p.round->start.x() }, { "y", p.round->start.y() }, { "z", p.round->start.z() },
+                                                   { "rx", -std::asin(p.round->axis.y()) * 180. / PI_ }, { "ry", std::atan2(p.round->axis.x(), p.round->axis.z()) * 180. / PI_ } } } };
+            f["open"] = p.round->open_start && p.round->open_end ? "both" : p.round->open_start ? "start" : p.round->open_end ? "end" : "none";
+        } else
+            f = mesh_feature(p.mesh);
+        f["id"] = "f" + std::to_string(i + 1);
+        f["op"] = i == 0 ? "new" : p.cut ? "cut" : "add";
+        if (i > 0)
+            f["target"] = "f1";
+        doc["features"].push_back(f);
+    }
+    return doc;
+}
+
+TEST_CASE("The holes and parts of a mesh come apart and make it again", "[Parametric]")
+{
+    ParametricModel model;
+    json            doc = document("[" + block("f1", "new", 60., 40., 10., 0., 0., 0.) + "]");
+    size_t          cuts = 0, joined = 0, cylinders = 0;
+    SECTION("round holes, one across")
+    {
+        doc["features"].push_back(rod("f2", "cut", 6., 10., 15., 5., 0.));
+        doc["features"].push_back(rod("f3", "cut", 8., 4., -15., 5., 6.));
+        json across            = rod("f4", "cut", 4., 40., 0., 20., 5.);
+        across["p"]["rx"]      = 90.;
+        doc["features"].push_back(across);
+        cuts = cylinders = 3;
+    }
+    SECTION("a counterbore")
+    {
+        doc["features"].push_back(rod("f2", "cut", 6., 10., 0., 0., 0.));
+        doc["features"].push_back(rod("f3", "cut", 12., 4., 0., 0., 6.));
+        cuts = cylinders = 2;
+    }
+    SECTION("a window, and a part inside a pocket")
+    {
+        doc["features"].push_back(json::parse(block("f2", "cut", 10., 10., 10., 20., 0., 0.)));
+        doc["features"].push_back(json::parse(block("f3", "cut", 20., 20., 5., -10., 0., 5.)));
+        doc["features"].push_back(json::parse(block("f4", "add", 6., 6., 12., -10., 0., 5.)));
+        cuts   = 2;
+        joined = 1;
+    }
+    SECTION("a part with a hole through it and the body")
+    {
+        doc["features"].push_back(rod("f2", "add", 20., 10., 0., 0., 10.));
+        doc["features"].push_back(rod("f3", "cut", 8., 20., 0., 0., 0.));
+        cuts      = 1;
+        joined    = 1;
+        cylinders = 2;
+    }
+    SECTION("a void, reached through a hole")
+    {
+        doc["features"].push_back(json::parse(block("f2", "cut", 30., 20., 4., 0., 0., 3.)));
+        doc["features"].push_back(rod("f3", "cut", 6., 5., 0., 0., 5.));
+        cuts      = 2;
+        cylinders = 1;
+    }
+    SECTION("a frame")
+    {
+        doc["features"].push_back(json::parse(block("f2", "cut", 54., 34., 10., 0., 0., 0.)));
+        cuts = 1;
+    }
+    const indexed_triangle_set  its   = model.meshes(doc).front().mesh.its;
+    const std::vector<MeshPart> parts = separate_parts(its);
+    CHECK(size_t(std::count_if(parts.begin(), parts.end(), [](const MeshPart& p) { return p.cut; })) == cuts);
+    CHECK(parts.size() == 1 + cuts + joined);
+    CHECK(size_t(std::count_if(parts.begin(), parts.end(), [](const MeshPart& p) { return p.round.has_value(); })) == cylinders);
+    for (const MeshPart& p : parts) {
+        CHECK(its_num_open_edges(p.mesh) == 0);
+        CHECK(its_volume(p.mesh) > 0.f);
+    }
+    const json built = model.build(steps_of(parts));
+    CHECK(built["errors"].empty());
+    CHECK_THAT(volume(built), WithinRel(double(its_volume(its)), 2e-3));
+}
+
+TEST_CASE("A mesh without holes or parts stays whole", "[Parametric]")
+{
+    const indexed_triangle_set its = GENERATE(its_make_cube(20., 20., 10.), its_make_sphere(10., PI_ / 18.), its_make_cylinder(10., 20.));
+    const std::vector<MeshPart> parts = separate_parts(its);
+    REQUIRE(parts.size() == 1);
+    CHECK(parts.front().mesh.indices.size() == its.indices.size());
+}
+
+TEST_CASE("What is measured from the solid of a step stays there when others join it", "[Parametric]")
+{
+    ParametricModel model;
+    json            doc = document("[" + block("f1", "new", 60., 40., 10., 0., 0., 0.) + "," + block("f2", "add", 20., 20., 10., 35., 0., 0.) + "]");
+    json            cut = rod("f3", "cut", 6., 10., 5., 0., 0.);
+    cut["open"]         = "both";
+    cut["from"]         = { { "ref", "f1" }, { "step", true }, { "x", "c" }, { "y", "c" }, { "z", "c" } };
+    doc["features"].push_back(cut);
+    const json built = model.build(doc);
+    CHECK_THAT(middle(built, "f3", 0), WithinAbs(5., 1e-6));
+    CHECK_THAT(built["placed"]["f3"]["max"][2].get<double>(), WithinAbs(10., 1e-6)); // without what it goes on past its end
 }

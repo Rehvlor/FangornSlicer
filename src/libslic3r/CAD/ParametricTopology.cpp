@@ -82,7 +82,7 @@ void name_rest(Named& n, const std::string& prefix, TopAbs_ShapeEnum type)
             n.names.Bind(it.Current(), prefix);
 }
 
-Named boolean(const std::string& mode, const Named& target, const std::vector<Named>& tools)
+Named boolean(const std::string& mode, const Named& target, const std::vector<Named>& tools, double fuzzy)
 {
     BRepAlgoAPI_Fuse              fuse;
     BRepAlgoAPI_Cut               cut;
@@ -101,7 +101,7 @@ Named boolean(const std::string& mode, const Named& target, const std::vector<Na
     op->SetTools(tool_list);
     op->SetRunParallel(true);
     op->SetNonDestructive(true);
-    op->SetFuzzyValue(1e-5);
+    op->SetFuzzyValue(fuzzy);
     op->Build();
     if (op->HasErrors() || !op->IsDone())
         throw ParametricError("boolean_failed");

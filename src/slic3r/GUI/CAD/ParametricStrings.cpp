@@ -331,6 +331,21 @@ nlohmann::json parametric_page_strings()
         { "ref_bed", _u8L("Bed") },
         { "ref_sketch", _u8L("Where it was drawn") },
         { "position_from", _u8L("Measured from") },
+        { "f_pull", _u8L("Pull face") },
+        { "err_pull_room", _u8L("There is no room to move it that far without changing what is behind it") },
+        { "err_pull_failed", _u8L("The body cannot be lengthened here. Choose something else under What moves.") },
+        { "n_cutout", _u8L("Cutout") },
+        { "n_part", _u8L("Attached part") },
+        { "msg_not_apart", _u8L("The holes and parts of this object could not be separated, so it stays one solid.") },
+        { "msg_no_parts", _u8L("No holes or attached parts were found. They are found where they start on a flat face.") },
+        { "hint_pull", _u8L("Click the flat face or wall to move") },
+        { "msg_pull", _u8L("Drag the arrow on the face, or type the distance") },
+        { "separate_tip", _u8L("Each hole and each part on a flat face becomes a step of its own, to select, move or change") },
+        { "separate_parts", _u8L("Separate holes and parts") },
+        { "pull_depth", _u8L("The face and what is up to %s mm behind it") },
+        { "pull_moves", _u8L("What moves") },
+        { "pull_auto", _u8L("Automatic") },
+        { "pull_face", _u8L("Only the face") },
     };
 }
 

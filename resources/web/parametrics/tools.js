@@ -47,6 +47,11 @@ const Tools = {
         const body = Position.box(p.body), [x, y, z] = AXES.map((_, i) => Math.round(p.point[i] - (body.min[i] + body.max[i]) / 2));
         Tools.add("hole", { target: p.body, face: p.ref, style: "simple", through: true, from: { ref: p.body, x: "c", y: "c", z: "c" }, p: { x, y, z } });
       } });
+    case "pull": {
+      const face = picks.length === 1 && picks[0].kind === "face" && Tools.face(picks[0]);
+      if (face && face.frame) return Tools.pull(picks[0]);
+      return Tools.arm({ type, pick: "face", single: true, flat: true, hint: T("hint_pull", "Click the flat face or wall to move"), done: ([p]) => Tools.pull(p) });
+    }
     case "combine":
       return Tools.arm({ type, pick: "body", min: 2, hint: T("hint_combine", "Click the body to keep, then the ones to combine with it"), done: (p) =>
         Tools.add("combine", { target: p[0].body, tools: p.slice(1).map((x) => x.body), op: "add", keep: false }) });
@@ -99,6 +104,11 @@ const Tools = {
     App.selected = f.id;
     App.change((doc) => doc.features.push(f));
     return f;
+  },
+
+  pull(pick) {
+    Tools.add("pull", { target: pick.body, face: pick.ref });
+    App.toast(T("msg_pull", "Drag the arrow on the face, or type the distance"));
   },
 
   face(pick) {
@@ -277,6 +287,9 @@ const Tools = {
       else if ("d" in f.p) grip("d", [v("d") / 2, 0, f.type === "sphere" ? v("d") / 2 : h / 2], [1, 0, 0], 2);
       if ("d1" in f.p) { grip("d1", [v("d1") / 2, 0, 0], [1, 0, 0], 2); grip("d2", [v("d2") / 2, 0, h], [1, 0, 0], 2); }
       if ("di" in f.p) grip("di", [0, -v("di") / 2, h], [0, -1, 0], 2);
+    } else if (f.type === "pull") {
+      const now = (App.built.pulled || {})[f.id];
+      if (now) out.push({ key: "d", origin: V3.add(now.at, V3.mul(now.way, v("d") - now.distance)), dir: now.way, arrow: true, factor: 1, color: [0, 0.59, 0.53] });
     } else if (f.type === "move") {
       const body = App.built.bodies.find((b) => b.id === App.bodyOf(f));
       if (body) arrows(V3.mul(V3.add(body.min, body.max), 0.5), world);
@@ -410,7 +423,7 @@ function bindViewport(canvas, view) {
     if (armed && ((armed.single && App.picks.length) || App.picks.length === armed.max)) return Tools.confirm();
     if (!armed) {
       // The feature that made the face is what its dimensions are edited on.
-      const made = hit && hit.ref && App.feature(hit.ref.split(/[.|#(]/)[0]);
+      const made = hit && Position.madeBy(hit.ref);
       App.selected = hit && !add ? (made || App.feature(hit.body.split(".")[0]) || {}).id || null : hit ? App.selected : null;
     }
     App.notify("selection");

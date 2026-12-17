@@ -6,7 +6,7 @@
 const App = {
   doc: null,
   resolved: { vars: {}, features: {} },
-  built: { bodies: [], sketches: {}, errors: {} },
+  built: { bodies: [], sketches: {}, errors: {}, placed: {} },
   selected: null,        // id of the feature shown in the properties
   picks: [],             // faces and edges picked in the viewport: {kind, body, ref}
   armed: null,           // a tool waiting for picks or for a drawing gesture
@@ -93,6 +93,7 @@ const ERRORS = {
   ref_lost: T("err_ref_lost", "A face or edge it uses no longer exists. Pick it again."),
   nothing_selected: T("err_nothing_selected", "Nothing is picked"),
   no_body: T("err_no_body", "The body it works on no longer exists"),
+  no_reference: T("err_no_reference", "The object it is positioned from no longer exists"),
   no_sketch: T("err_no_sketch", "The sketch it uses no longer exists"),
   body_modified: T("err_body_modified", "A twisted, bent or tapered body cannot be changed by this feature. Move it above the modifier in the history."),
   sketch_empty: T("err_sketch_empty", "The sketch has no filled area"),
@@ -117,6 +118,7 @@ const ERRORS = {
   hole_head: T("err_hole_head", "The head must be wider than the hole"),
   pattern_step: T("err_pattern_step", "The step between copies is zero"),
   mesh_open: T("err_mesh_open", "The surface of this object is not closed. Repair it with Fix Model and bring it again."),
+  mesh_invalid: T("err_mesh_invalid", "The surface of this object is closed, but it does not make a valid solid. It may cross itself."),
   bend_too_tight: T("err_bend_too_tight", "The body is too wide for this bend"),
 };
 
@@ -189,6 +191,8 @@ App.change = (change, key = null) => {
   App.changed();
 };
 App.endGesture = () => { gesture = null; };
+// Completes the last change: undone together with it.
+App.amend = (change) => { change(App.doc); App.changed(); };
 
 App.store = () => App.send({ command: "param_store", generation: App.generation, doc: App.doc.features.length || App.doc.vars.length ? App.doc : null });
 
@@ -207,6 +211,7 @@ const step = (from, to) => {
   gesture = null;
   App.picks = [];
   App.rollback = null;
+  Position.settling = null;
   App.changed();
 };
 App.undo = () => step(undoStack, redoStack);
@@ -257,7 +262,7 @@ App.bodyName = (id) => {
   return (f ? f.name : base) + (copy ? " " + copy : "");
 };
 App.users = (id) => App.doc.features.filter((f) => f.id !== id &&
-  (f.target === id || f.source === id || f.sketch === id || f.path === id || (f.sketches || []).includes(id) || (f.tools || []).includes(id) || (f.plane && f.plane.body === id)));
+  (f.target === id || f.source === id || f.sketch === id || f.path === id || (f.sketches || []).includes(id) || (f.tools || []).includes(id) || (f.plane && f.plane.body === id) || (f.from && f.from.ref === id)));
 
 App.removeFeature = (id) => {
   const orphans = App.users(id).length, name = App.feature(id).name;
@@ -298,6 +303,7 @@ App.take = (message) => {
   App.fitNext = true;
   App.change((doc) => doc.features.push(f));
   if (message.object) App.send({ command: "param_taken", drawing: App.doc.uid, body: f.id, object: message.object });
+  if (message.notice) App.toast(message.notice);
 };
 
 // Called by the application.
@@ -322,6 +328,7 @@ window.ParametricsHost = (message) => {
     App.notify("built");
     if (waiting) App.build();
     else if (taking) App.take(taking);
+    else if (!App.rollback) Position.settle();
     break;
   case "fonts":
     App.fonts = message.fonts;

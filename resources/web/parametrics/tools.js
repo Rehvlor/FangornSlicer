@@ -44,8 +44,8 @@ const Tools = {
     }
     case "hole":
       return Tools.arm({ type, pick: "face", single: true, flat: true, hint: T("hint_hole", "Click where the hole goes, on a flat face"), done: ([p]) => {
-        const f = Tools.face(p).frame, d = V3.sub(p.point, f.o);
-        Tools.add("hole", { target: p.body, face: p.ref, style: "simple", through: true, p: { x: Math.round(V3.dot(d, f.x)), y: Math.round(V3.dot(d, f.y)) } });
+        const body = Position.box(p.body), [x, y, z] = AXES.map((_, i) => Math.round(p.point[i] - (body.min[i] + body.max[i]) / 2));
+        Tools.add("hole", { target: p.body, face: p.ref, style: "simple", through: true, from: { ref: p.body, x: "c", y: "c", z: "c" }, p: { x, y, z } });
       } });
     case "combine":
       return Tools.arm({ type, pick: "body", min: 2, hint: T("hint_combine", "Click the body to keep, then the ones to combine with it"), done: (p) =>
@@ -256,9 +256,10 @@ const Tools = {
     const f = App.feature(App.selected);
     if (!f || App.armed || App.sketchId || f.enabled === false) return [];
     const v = (k) => App.value(f, k), out = [], COLORS = [[0.85, 0.3, 0.28], [0.35, 0.65, 0.3], [0.27, 0.48, 0.85]];
-    const arrows = (origin, axes) => axes.forEach(([key, dir, i]) => out.push({ key, origin, dir, arrow: true, color: COLORS[i], factor: 1 }));
+    const arrows = (origin, axes) => axes.forEach(([key, dir, i]) => out.push({ key, origin, dir, arrow: true, color: COLORS[i], factor: Position.sign(f, key) }));
+    const placed = f.from && Position.placed(f), world = AXES.map((key, i) => [key, [0, 1, 2].map((k) => k === i ? 1 : 0), i]).filter(([key]) => Position.axes(f).includes(key));
     if (FEATURES[f.type].place) {
-      const o = [v("x"), v("y"), v("z")], turnAll = (p) => {
+      const o = placed ? placed.at : [v("x"), v("y"), v("z")], turnAll = (p) => {
         let [x, y, z] = p;
         for (const [a, i] of [[v("rx"), 0], [v("ry"), 1], [v("rz"), 2]]) {
           const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180);
@@ -266,7 +267,7 @@ const Tools = {
         }
         return [x, y, z];
       };
-      arrows(o, [["x", [1, 0, 0], 0], ["y", [0, 1, 0], 1], ["z", [0, 0, 1], 2]]);
+      arrows(o, world);
       const grip = (key, p, dir, factor) => out.push({ key, origin: V3.add(o, turnAll(p)), dir: turnAll(dir), factor, color: [0, 0.59, 0.53] });
       const h = v("h");
       if ("h" in f.p) grip("h", [f.type === "wedge" ? -v("l") / 2 : 0, 0, h], [0, 0, 1], 1);
@@ -278,10 +279,14 @@ const Tools = {
       if ("di" in f.p) grip("di", [0, -v("di") / 2, h], [0, -1, 0], 2);
     } else if (f.type === "move") {
       const body = App.built.bodies.find((b) => b.id === App.bodyOf(f));
-      if (body) arrows(V3.mul(V3.add(body.min, body.max), 0.5), [["x", [1, 0, 0], 0], ["y", [0, 1, 0], 1], ["z", [0, 0, 1], 2]]);
+      if (body) arrows(V3.mul(V3.add(body.min, body.max), 0.5), world);
+    } else if (f.type === "hole" && f.from) {
+      if (placed) arrows(placed.at, world);
     } else if (f.type === "hole") {
       const face = Tools.face({ body: f.target, ref: f.face });
       if (face && face.frame) arrows(V3.add(face.frame.o, V3.add(V3.mul(face.frame.x, v("x")), V3.mul(face.frame.y, v("y")))), [["x", face.frame.x, 0], ["y", face.frame.y, 1]]);
+    } else if (placed) {
+      arrows(V3.mul(V3.add(placed.min, placed.max), 0.5), world);
     } else if (f.type === "extrude" && !f.through) {
       const s = App.built.sketches[f.sketch];
       if (s) {
@@ -332,7 +337,7 @@ const Tools = {
   dragHandle(x, y, e) {
     const h = Tools.handle, f = App.feature(h.feature);
     let v = Tools.snap(h.value + (Tools.along(x, y, h.origin, h.dir) - h.start) * h.factor, e);
-    if (!h.arrow || f.type === "extrude") v = Math.max(h.key === "d2" ? 0 : 0.2, v);
+    if (!h.arrow || h.key === "h") v = Math.max(h.key === "d2" ? 0 : 0.2, v);
     if (v === f.p[h.key]) return;
     App.change(() => { f.p[h.key] = v; }, "handle");
     App.status(paramLabel(f, h.key) + ": " + App.format(v) + " mm");
@@ -344,7 +349,7 @@ const Tools = {
 function bindViewport(canvas, view) {
   let press = null;
   const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const wanted = () => !App.armed ? "any" : ["face", "plane", "body"].includes(App.armed.pick) ? "face" : "any";
+  const wanted = () => !App.armed ? "any" : ["face", "plane", "body", "object"].includes(App.armed.pick) ? "face" : "any";
 
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); view.zoom(Math.exp(e.deltaY * 0.0012), ...at(e)); Tools.refreshOverlay(); }, { passive: false });
@@ -364,8 +369,9 @@ function bindViewport(canvas, view) {
     if (!press) {
       const h = Tools.handleAt(x, y);
       canvas.style.cursor = h ? "grab" : App.armed ? "crosshair" : "default";
-      const hover = h ? null : view.pick(x, y, wanted());
+      let hover = h ? null : view.pick(x, y, wanted());
       if (hover && App.armed && App.armed.pick === "body") hover.kind = "body";
+      if (hover && App.armed && App.armed.pick === "object") hover = Position.objectAt(hover);
       if (JSON.stringify([hover && hover.ref, hover && hover.body]) !== JSON.stringify([view.hover && view.hover.ref, view.hover && view.hover.body])) { view.setMarks(view.marks, hover); App.notify("hover"); }
       return;
     }
@@ -386,7 +392,8 @@ function bindViewport(canvas, view) {
     if (!was || was.handle) return;
     if (was.drawing) return App.armed && Tools.drawUp();
     if (was.moved || was.button !== 0) return;
-    const hit = view.pick(x, y, wanted()), armed = App.armed, add = e.ctrlKey || e.shiftKey || (armed && !armed.single);
+    let hit = view.pick(x, y, wanted());
+    const armed = App.armed, add = e.ctrlKey || e.shiftKey || (armed && !armed.single);
     if (armed && armed.pick === "plane") {
       const face = hit && Tools.face(hit);
       if (hit && !(face && face.frame)) return App.toast(ERRORS.face_not_flat);
@@ -395,11 +402,12 @@ function bindViewport(canvas, view) {
     if (armed && !hit) return;
     if (armed && armed.flat && !(Tools.face(hit) || {}).frame) return App.toast(ERRORS.face_not_flat);
     if (armed && armed.pick === "body") hit.kind = "body";
+    if (armed && armed.pick === "object") hit = Position.objectAt(hit);
     const same = (p) => p.kind === hit.kind && p.body === hit.body && (p.kind === "body" || p.ref === hit.ref);
     if (!hit) App.picks = [];
     else if (App.picks.some(same)) App.picks = add ? App.picks.filter((p) => !same(p)) : [hit];
     else App.picks = add ? [...App.picks, hit] : [hit];
-    if (armed && armed.single && App.picks.length) return Tools.confirm();
+    if (armed && ((armed.single && App.picks.length) || App.picks.length === armed.max)) return Tools.confirm();
     if (!armed) {
       // The feature that made the face is what its dimensions are edited on.
       const made = hit && hit.ref && App.feature(hit.ref.split(/[.|#(]/)[0]);

@@ -167,7 +167,8 @@ class View3D {
       const level = new Float32Array(b.faces.length);
       const mark = (p, v) => {
         if (!p || p.body !== b.id) return;
-        if (p.kind === "body") level.fill(v);
+        if (p.kind === "body" || (p.kind === "object" && p.ref === b.id)) level.fill(v);
+        else if (p.kind === "object") b.faces.forEach((f, i) => { if (f.ref.startsWith(p.ref + ".")) level[i] = Math.max(level[i], v); });
         else if (p.kind === "face") b.faces.forEach((f, i) => { if (f.ref === p.ref) level[i] = Math.max(level[i], v); });
       };
       picks.forEach((p) => mark(p, p.soft ? 1 : 2));

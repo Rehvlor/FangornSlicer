@@ -1182,6 +1182,50 @@ bool repair_its(const indexed_triangle_set &its, indexed_triangle_set &result, M
 
 } // namespace
 
+bool remove_flat_triangles(indexed_triangle_set &its, double height)
+{
+    std::vector<Kernel::Point_3> points;
+    points.reserve(its.vertices.size());
+    for (const stl_vertex &v : its.vertices)
+        points.emplace_back(v.x(), v.y(), v.z());
+    std::vector<Triangle> triangles;
+    triangles.reserve(its.indices.size());
+    for (const stl_triangle_vertex_indices &f : its.indices)
+        triangles.push_back({std::size_t(f[0]), std::size_t(f[1]), std::size_t(f[2])});
+    if (triangles.empty() || !PMP::is_polygon_soup_a_polygon_mesh(triangles))
+        return false;
+    Mesh mesh;
+    PMP::polygon_soup_to_polygon_mesh(points, triangles, mesh);
+    if (!CGAL::is_closed(mesh))
+        return false;
+
+    const std::size_t num_faces = mesh.number_of_faces();
+    try {
+        // The thresholds only tell which triangles to look at; none is changed that is not also within height.
+        PMP::remove_almost_degenerate_faces(mesh, CGAL::parameters::cap_threshold(-0.999)
+                                                      .needle_threshold(20.)
+                                                      .collapse_length_threshold(height)
+                                                      .flip_triangle_height_threshold(height));
+    } catch (const CGAL::Failure_exception &) {
+        return true; // its is as it was
+    }
+    // A part smaller than height may collapse to nothing, and a flip keeps the number of faces.
+    if (!CGAL::is_closed(mesh) || !CGAL::is_valid_polygon_mesh(mesh) || mesh.number_of_faces() > num_faces)
+        return true;
+    mesh.collect_garbage();
+    indexed_triangle_set result;
+    for (Vertex v : mesh.vertices()) {
+        const Kernel::Point_3 &p = mesh.point(v);
+        result.vertices.emplace_back(float(p.x()), float(p.y()), float(p.z()));
+    }
+    for (Face f : mesh.faces()) {
+        const Halfedge h = mesh.halfedge(f);
+        result.indices.emplace_back(int(mesh.source(h)), int(mesh.target(h)), int(mesh.target(mesh.next(h))));
+    }
+    its = std::move(result);
+    return true;
+}
+
 bool repair_mesh(TriangleMesh &mesh, MeshRepairStats *stats_out, std::string *error, const std::function<void(int)> &progress)
 {
     if (mesh.its.indices.empty())

@@ -37,8 +37,10 @@ public:
     // { vars: {name: {v | err, detail}}, features: {id: {p, entities, err, detail}} }.
     static nlohmann::json resolve(const nlohmann::json& document);
 
-    // Display meshes, the references of every face and edge, and the features that failed:
-    // { bodies: [...], sketches: {id: {frame, curves}}, errors: {id: {err, detail}} }.
+    // Display meshes, the references of every face and edge, the features that failed, and where each
+    // feature ended up and the axes it can move along:
+    // { bodies: [...], sketches: {id: {frame, curves}}, errors: {id: {err, detail}},
+    //   placed: {id: {min, max, at, axes}} }.
     nlohmann::json build(const nlohmann::json& document);
 
     // The bodies at printing quality.

@@ -39,6 +39,7 @@ const ICONS = {
   cpattern: '<circle cx="10" cy="4" r="2"/><circle class="a" cx="15.500" cy="8" r="2"/><circle class="a" cx="13.500" cy="14.500" r="2"/><circle class="a" cx="6.500" cy="14.500" r="2"/><circle class="a" cx="4.500" cy="8" r="2"/>',
   mirror: '<path d="M10 2v16" stroke-dasharray="2 2"/><path d="M8 5v10H2z"/><path class="a" d="M12 5v10h6z"/>',
   move: '<path d="M10 2v16M2 10h16M8 4l2-2 2 2M8 16l2 2 2-2M4 8l-2 2 2 2M16 8l2 2-2 2"/>',
+  distance: '<path d="M2 3v14M18 3v14"/><path class="a" d="M4.500 10h11M7 7.500L4.500 10 7 12.500M13 7.500l2.500 2.500-2.500 2.500"/>',
   combine: '<circle cx="7.500" cy="10" r="5"/><circle class="a" cx="12.500" cy="10" r="5"/>',
   twist: '<path d="M6 2c0 5 8 5 8 8s-8 4-8 8M14 2c0 5-8 5-8 8s8 4 8 8"/>',
   bend: '<path d="M5 18V9c0-4 3-6 7-6h5"/><path class="a" d="M10 18V10c0-1.500 1-2 2-2h5"/>',
@@ -153,7 +154,7 @@ function drawToolbar() {
     h("div", { class: "group" }, ["box", "cylinder", "cone", "sphere", "torus", "tube", "prism", "wedge"].map(featureTool)),
     h("div", { class: "group" }, ["sketch", "extrude", "revolve", "sweep", "loft"].map(featureTool)),
     h("div", { class: "group" }, ["hole", "fillet", "chamfer", "shell"].map(featureTool)),
-    h("div", { class: "group" }, ["move", "lpattern", "cpattern", "mirror", "combine"].map(featureTool)),
+    h("div", { class: "group" }, featureTool("move"), tool("distance", T("t_distance", "Distance"), Position.start, App.armed && App.armed.type === "distance", T("distance_tip", "Sets the distance between two objects, loose or attached to another one")), ["lpattern", "cpattern", "mirror", "combine"].map(featureTool)),
     h("div", { class: "group" }, ["twist", "bend", "taper"].map(featureTool)),
     h("div", { class: "group end" },
       h("button", { class: "button", onclick: (e) => showMenu(e.currentTarget, EXAMPLES.map((x) => [x.label, () => App.example(x)])) }, T("examples", "Examples")),
@@ -170,7 +171,7 @@ function drawToolbar() {
 
 // The features one is built on, which must stay above it.
 function inputsOf(f) {
-  return [f.target, f.source, f.sketch, f.path, ...(f.sketches || []), ...(f.tools || []), f.plane && f.plane.body].filter(Boolean).map((id) => id.split(".")[0]);
+  return [f.target, f.source, f.sketch, f.path, ...(f.sketches || []), ...(f.tools || []), f.plane && f.plane.body, f.from && f.from.ref].filter(Boolean).map((id) => id.split(".")[0]);
 }
 function moveFeature(id, before) {
   const list = App.doc.features, from = list.findIndex((f) => f.id === id);
@@ -417,20 +418,41 @@ function featureProperties() {
     if (!f.all) out.push(h("div", { class: "row" }, h("button", { class: "button", onclick: () => Tools.repick(f) }, spec.refs === "edges" ? T("pick_edges", "Pick edges (%s)", n) : spec.refs === "faces" ? T("pick_faces", "Pick faces (%s)", n) : T("pick_face", "Pick another face"))));
   }
 
-  out.push(...spec.p.filter(([key]) => !hide(key)).map(field));
+  const placing = PLACE.map(([key]) => key);
+  out.push(...spec.p.filter(([key]) => !hide(key) && !placing.includes(key)).map(field));
   if (["lpattern", "cpattern", "mirror"].includes(f.type)) out.push(check(T("separate", "Copies are separate bodies"), f.separate, (v) => { f.separate = v; }));
   if (f.type === "move") out.push(check(T("make_copy", "Move a copy"), f.copy, (v) => { f.copy = v; }));
-  if (spec.place) out.push(part(h("h2", {}, T("placement", "Position")), PLACE.map(field)));
+  if (Position.has(f)) out.push(positionPart(f, field));
   if (spec.solid) {
     const op = choice(T("operation", "Operation"), [["new", T("op_new", "New body")], ["add", T("op_join", "Join")], ["cut", T("op_subtract", "Subtract")], ["intersect", T("op_common", "Common part")]], f.op || "new", (v) => {
+      const before = f.target;
       f.op = v;
       if (v === "new") delete f.target;
       else if (!bodies.some(([id]) => id === f.target)) f.target = (bodies[bodies.length - 1] || [])[0];
+      if (f.target !== before) Position.attach(f, before);
     });
-    out.push(part(op, (f.op || "new") !== "new" && choice(T("body", "Body"), bodies, f.target, (v) => { f.target = v; })));
+    out.push(part(op, (f.op || "new") !== "new" && choice(T("body", "Body"), bodies, f.target, (v) => { const before = f.target; f.target = v; Position.attach(f, before); })));
   }
   if (spec.modifier) out.push(h("p", { class: "hint" }, T("modifier_hint", "Reshapes the finished body. Keep it below the solid features in the history.")));
   return out;
+}
+
+// Only what can change is shown: the axes it can move along and the turns that make a difference.
+function positionPart(f, field) {
+  const spec = FEATURES[f.type], turns = spec.place || f.type === "move", own = { hole: T("ref_face", "Middle of the face"), move: T("ref_still", "Where it was") }[f.type] || (spec.place ? T("ref_bed", "Bed") : T("ref_sketch", "Where it was drawn"));
+  const options = [["", own], ...Position.references(f).map((o) => [o.id, o.name])];
+  if (f.from && !options.some(([id]) => id === f.from.ref) && Position.box(f.from.ref)) options.push([f.from.ref, App.bodyName(f.from.ref)]); // a copy of a pattern
+  const out = [h("h2", {}, T("placement", "Position")), choice(T("position_from", "Measured from"), options, f.from ? f.from.ref : "", (v) => Position.setReference(f, v))];
+  if (f.from)
+    for (const axis of Position.axes(f)) out.push(h("div", { class: "side" }, choice(axis.toUpperCase(), SIDES[axis], Position.side(f, axis), (v) => Position.setSide(f, axis, v))), field([axis, T("p_distance", "Distance"), 0, LEN]));
+  else if (f.type === "hole") out.push(...spec.p.filter(([key]) => AXES.includes(key)).map(field));
+  else if (turns) out.push(...PLACE.filter(([key]) => AXES.includes(key)).map(field));
+  if (turns) {
+    const still = { sphere: ["rx", "ry", "rz"], cylinder: ["rz"], cone: ["rz"], torus: ["rz"], tube: ["rz"] }[f.type] || [];
+    const upright = !App.value(f, "rx") && !App.value(f, "ry");
+    out.push(...PLACE.filter(([key]) => !AXES.includes(key) && (f.p[key] || !still.includes(key) || (key === "rz" && !upright))).map(field));
+  }
+  return part(...out);
 }
 
 function bodiesSummary() {

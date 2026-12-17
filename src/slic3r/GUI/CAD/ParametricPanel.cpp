@@ -9,6 +9,7 @@
 #include "libslic3r/Format/STL.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
 #include "libslic3r/Geometry.hpp"
+#include "libslic3r/MeshRepair.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/ObjectID.hpp"
 #include "libslic3r/Point.hpp"
@@ -485,8 +486,11 @@ void ParametricPanel::take_from_plate(int object_index, int instance_index)
     } else
         mesh = Plater::combine_mesh_fff(object, -1);
     mesh.transform(instance.get_matrix_no_offset(), true);
-    if (mesh.empty() || its_num_open_edges(mesh.its) > 0) {
-        show_error(plater, _L("The surface of this object is not closed, so it cannot become a solid. Repair it with Fix Model first."));
+    // Only the copy is repaired: the object changes when the drawing is sent back.
+    const bool open     = its_num_open_edges(mesh.its) > 0;
+    auto       closed   = [](TriangleMesh& m) { return !m.empty() && (its_num_open_edges(m.its) == 0 || (repair_mesh(m) && its_num_open_edges(m.its) == 0)); };
+    if (!closed(mesh)) {
+        show_error(plater, _L("The surface of this object encloses no volume, so it cannot become a solid."));
         return;
     }
     // Every triangle that is not part of a flat area becomes a face, at about a second per thousand.
@@ -502,7 +506,9 @@ void ParametricPanel::take_from_plate(int object_index, int instance_index)
         if (answer == wxID_YES) {
             indexed_triangle_set its = mesh.its;
             its_quadric_edge_collapse(its, MANY);
-            mesh = TriangleMesh(std::move(its));
+            TriangleMesh simple(std::move(its));
+            if (closed(simple))
+                mesh = std::move(simple);
         }
     }
     const BoundingBoxf3 box = mesh.bounding_box();
@@ -510,6 +516,8 @@ void ParametricPanel::take_from_plate(int object_index, int instance_index)
     json message = { { "command", "take" }, { "name", object.name }, { "mesh", ParametricModel::mesh_data(mesh.its) }, { "width", box.size().x() } };
     if (single && object.instances.size() == 1)
         message["object"] = object.id().id; // sending back changes it in place
+    if (open)
+        message["notice"] = _u8L("The surface of this object was not closed. The copy in the drawing was repaired.");
     show(std::move(message));
 }
 

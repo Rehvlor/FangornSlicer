@@ -52,6 +52,24 @@ carried through that (`ParametricTopology`). A fillet therefore stays on its edg
 or a feature is inserted above it. When a reference is gone the feature reports `ref_lost` instead of
 applying itself to some other edge.
 
+### Positions
+
+`p.x`, `p.y` and `p.z` of a solid are coordinates on the bed, and those of a hole run from the middle of its
+face, unless the feature has a `from`: `{ref, x, y, z}`. `ref` is an earlier feature, either a body or
+something cut from or joined to one, and each axis says what the distance in `p` is measured between, on the
+boxes around the two: `c` from center to center; `min` and `max` from a side of the reference to the center;
+`inmin` and `inmax` between sides facing the same way; `before` and `after` as the gap between sides facing
+each other. The six sides of the reference are thus the `min` and `max` of the three axes.
+
+- A feature reads the reference as it is at that point of the history, so it follows later changes of size and
+  cannot depend on itself. What is cut from or joined to a body moves with it.
+- New holes, and solids that start to cut or join a body, are positioned from that body. Drawings without
+  `from` keep their bed coordinates.
+- The kernel reports in `placed` where each feature ended up and the axes it can move along, and the page shows
+  only those: a hole stays on its face, and a cut through everything has no position along its way.
+- *Distance* sets `from` on the first of two picked objects. A body that others were cut from or joined to gets
+  a `move` feature instead, which carries them along.
+
 ### Failures
 
 A feature that cannot be built is skipped and reported by a code (`ParametricError`), which the page
@@ -85,7 +103,13 @@ whole object, float and 32-bit index arrays in base64, as it stood on the plate:
 bed, with its rotation and scale applied. `mesh_to_brep` turns them into a solid with one face per flat
 area, and each separate shell becomes a piece or, when inside out, a void.
 
-- The surface has to be closed; an open one is refused, as it bounds no solid.
+- The surface has to be closed. The panel repairs an open one with `repair_mesh()`, in the copy only, and refuses
+  it if it encloses no volume.
+- Closed means by the indices of the triangles. A repaired mesh has separate vertices at the same position where
+  its surface touches itself, and may have slivers without area, so `mesh_to_brep` neither welds nor rejects
+  triangles here: either would open the surface again. `remove_flat_triangles()` takes the slivers out first.
+- Merging flat areas can make an outline that crosses itself. A solid that is not valid, or whose triangles do not
+  close again, is made anew with a face per triangle.
 - Curved surfaces keep a face per triangle, so time grows with their number, about a second per
   thousand. Above 10,000 the panel offers to simplify the copy. The solid is cached by content in the
   kernel state, so that moving the object or editing what follows does not convert it again.

@@ -6,8 +6,10 @@
 
 #include "libslic3r/CAD/ParametricExpr.hpp"
 #include "libslic3r/CAD/ParametricModel.hpp"
+#include "libslic3r/MeshRepair.hpp"
 #include "libslic3r/TriangleMesh.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <chrono>
 #include <string>
@@ -388,4 +390,135 @@ TEST_CASE("A mesh from the plate becomes a solid that can be cut", "[Parametric]
         doc["features"] = json::array({ { { "id", "f1" }, { "type", "mesh" }, { "mesh", { { "v", "AAAA" }, { "t", "/////////////////////w==" } } }, { "p", { { "s", 100 } } } } });
         CHECK(model.build(doc)["errors"]["f1"]["err"] == "mesh_open");
     }
+}
+
+// Closed by its indices, which is what Fix Model leaves, though not by the positions of its vertices.
+TEST_CASE("A closed mesh from the plate is a solid whatever its triangles look like", "[Parametric]")
+{
+    indexed_triangle_set its;
+    double               expected = 0.;
+    SECTION("pinched along an edge, after Fix Model")
+    {
+        // Two cubes that share only an edge, joined by three on top of them: the outer sides alone.
+        const std::vector<Vec3i32> cubes{ { 0, 0, 0 }, { 1, 1, 0 }, { 0, 0, 1 }, { 1, 0, 1 }, { 1, 1, 1 } };
+        for (const Vec3i32& c : cubes)
+            for (int axis = 0; axis < 3; ++axis)
+                for (int side = 0; side < 2; ++side) {
+                    Vec3i32 next = c;
+                    next[axis] += side == 0 ? -1 : 1;
+                    if (std::find(cubes.begin(), cubes.end(), next) != cubes.end())
+                        continue;
+                    Vec3i32 a = c, u = Vec3i32::Zero(), v = Vec3i32::Zero();
+                    a[axis] += side;
+                    u[(axis + (side == 0 ? 2 : 1)) % 3] = 1;
+                    v[(axis + (side == 0 ? 1 : 2)) % 3] = 1;
+                    const int first = int(its.vertices.size());
+                    for (const Vec3i32& corner : { a, Vec3i32(a + u), Vec3i32(a + u + v), Vec3i32(a + v) })
+                        its.vertices.emplace_back(10.f * corner.cast<float>());
+                    its.indices.emplace_back(first, first + 1, first + 2);
+                    its.indices.emplace_back(first, first + 2, first + 3);
+                }
+        its_merge_vertices(its);
+        TriangleMesh mesh(its);
+        REQUIRE(repair_mesh(mesh));
+        its      = mesh.its;
+        expected = 5000.;
+    }
+    SECTION("with a triangle that has no area")
+    {
+        its = its_make_cube(20., 20., 10.);
+        // Splits the first side of the first triangle only, and closes the gap with a flat triangle.
+        const Vec3i32 t = its.indices.front();
+        const int     m = int(its.vertices.size());
+        its.vertices.emplace_back(0.5f * (its.vertices[t[0]] + its.vertices[t[1]]));
+        its.indices.front() = Vec3i32(t[0], m, t[2]);
+        its.indices.emplace_back(m, t[1], t[2]);
+        its.indices.emplace_back(t[0], t[1], m);
+        expected = 4000.;
+    }
+    SECTION("with details below the resolution")
+    {
+        its = its_make_sphere(0.01, PI_ / 18.);
+        its_translate(its, Vec3f(40.f, 0.f, 0.f));
+        its_merge(its, its_make_cube(20., 20., 10.));
+        expected = 4000.;
+    }
+    REQUIRE(its_num_open_edges(its) == 0);
+    ParametricModel model;
+    json            doc = document("[]");
+    doc["features"]     = json::array({ mesh_feature(its) });
+    CHECK_THAT(volume(model.build(doc)), WithinRel(expected, 1e-3));
+}
+
+// The middle of what a feature made or cut, on one axis.
+static double middle(const json& built, const std::string& id, int axis)
+{
+    INFO(built["errors"].dump());
+    REQUIRE(built["placed"].contains(id));
+    return 0.5 * (built["placed"][id]["min"][axis].get<double>() + built["placed"][id]["max"][axis].get<double>());
+}
+
+// 100 x 40 x 10, its middle at 200, 50, 35.
+static const std::string PLATE = R"({"id":"f1","type":"box","p":{"l":"L","w":40,"h":10,"x":200,"y":50,"z":30}})";
+static const std::string LENGTH = R"([{"name":"L","expr":"100"}])";
+
+TEST_CASE("A cut is positioned from the object it is in", "[Parametric]")
+{
+    struct Case { const char* side; double expected; };
+    const Case c = GENERATE(Case{ "c", 203. }, Case{ "min", 153. }, Case{ "max", 247. }, Case{ "inmin", 157. }, Case{ "inmax", 243. }, Case{ "before", 143. }, Case{ "after", 257. });
+    CAPTURE(c.side);
+    const std::string peg = R"({"id":"f2","type":"cylinder","op":"add","target":"f1","from":{"ref":"f1","x":")" + std::string(c.side) +
+        R"(","y":"min","z":"inmax"},"p":{"d":8,"h":6,"x":3,"y":12,"z":1}})";
+    ParametricModel model;
+    const json      built = model.build(document("[" + PLATE + "," + peg + "]", LENGTH));
+    CHECK_THAT(middle(built, "f2", 0), WithinAbs(c.expected, 1e-4));
+    CHECK_THAT(middle(built, "f2", 1), WithinAbs(42., 1e-4));
+    CHECK_THAT(built["placed"]["f2"]["max"][2].get<double>(), WithinAbs(39., 1e-4));
+    CHECK_THAT(built["placed"]["f2"]["at"][2].get<double>(), WithinAbs(33., 1e-4));
+}
+
+TEST_CASE("A hole keeps its distance to a side when the object grows or moves, and stays on its face", "[Parametric]")
+{
+    const std::string hole = R"({"id":"f2","type":"hole","target":"f1","face":"f1.right","from":{"ref":"f1","x":"c","y":"max","z":"min"},"p":{"d":4,"x":99,"y":10,"z":3}})";
+    const std::string move = R"({"id":"f3","type":"move","target":"f1","p":{"x":7,"s":100}})";
+    const std::string next = R"({"id":"f4","type":"cylinder","op":"cut","target":"f1","from":{"ref":"f2","x":"c","y":"before","z":"c"},"p":{"d":4,"h":20,"x":0,"y":5,"z":0}})";
+    ParametricModel   model;
+    for (int l : { 100, 160 }) {
+        const json built = model.build(document("[" + PLATE + "," + hole + "," + move + "," + next + "]", R"([{"name":"L","expr":")" + std::to_string(l) + R"("}])"));
+        CHECK(built["errors"].empty());
+        CHECK(built["placed"]["f2"]["axes"] == json({ 1, 2 }));
+        CHECK_THAT(built["placed"]["f2"]["at"][0].get<double>(), WithinAbs(200. + l / 2., 1e-4));
+        CHECK_THAT(middle(built, "f2", 1), WithinAbs(60., 1e-4));
+        CHECK_THAT(middle(built, "f2", 2), WithinAbs(33., 1e-4));
+        // The hole goes through the body, whose middle it therefore has, and moved along with it.
+        CHECK_THAT(middle(built, "f4", 0), WithinAbs(207., 1e-4));
+        CHECK_THAT(built["placed"]["f4"]["max"][1].get<double>(), WithinAbs(53., 1e-4));
+    }
+}
+
+TEST_CASE("A body is kept at a distance from another one", "[Parametric]")
+{
+    const std::string other = R"({"id":"f2","type":"sphere","p":{"d":20}})";
+    const std::string notch = R"({"id":"f3","type":"box","op":"cut","target":"f2","p":{"l":30,"w":4,"h":10}})";
+    const std::string apart = R"({"id":"f4","type":"move","target":"f2","from":{"ref":"f1","x":"after","y":"c","z":"inmin"},"p":{"x":5,"y":0,"z":0,"s":100}})";
+    ParametricModel   model;
+    json              doc   = document("[" + PLATE + "," + other + "," + notch + "," + apart + "]", LENGTH);
+    const json        built = model.build(doc);
+    CHECK(built["errors"].empty());
+    CHECK_THAT(body(built, "f2")["min"][0].get<double>(), WithinAbs(255., 0.05));
+    CHECK_THAT(middle(built, "f4", 1), WithinAbs(50., 1e-3));
+    CHECK_THAT(built["placed"]["f4"]["min"][2].get<double>(), WithinAbs(30., 1e-3));
+    doc["features"][3]["from"]["ref"] = "gone";
+    CHECK(model.build(doc)["errors"]["f4"]["err"] == "no_reference");
+}
+
+TEST_CASE("A cut through everything has no position along its way", "[Parametric]")
+{
+    ParametricModel model;
+    const json built = model.build(document("[" + PLATE + R"(,{"id":"s","type":"sketch","plane":{"base":"XY"},"entities":[{"id":"e","type":"rect","p":{"w":10,"h":10}}]},
+        {"id":"f3","type":"extrude","sketch":"s","op":"cut","target":"f1","through":true,"from":{"ref":"f1","x":"min","y":"c","z":"c"},"p":{"x":20}}])", LENGTH));
+    CHECK(built["errors"].empty());
+    CHECK(built["placed"]["f3"]["axes"] == json({ 0, 1 }));
+    CHECK_THAT(middle(built, "f3", 0), WithinAbs(170., 1e-4));
+    CHECK_THAT(volume(built), WithinAbs(39000., 0.1));
 }

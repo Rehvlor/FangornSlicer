@@ -4,6 +4,7 @@
 #include "ParametricExpr.hpp"
 #include "ParametricSketch.hpp"
 #include "ParametricTopology.hpp"
+#include "libslic3r/MeshRepair.hpp"
 #include "libslic3r/Point.hpp"
 #include "libslic3r/TriangleMesh.hpp"
 
@@ -105,9 +106,29 @@ struct Tool
     std::string target;
 };
 
+// What a feature made or cut away, for other features to be positioned from. Kept apart from `tools`,
+// as it follows the body it is part of when that is moved.
+struct Place
+{
+    TopoDS_Shape          shape;
+    std::string           body;
+    std::optional<gp_Dir> through; // the way of a cut through everything, which reaches far out of
+    TopoDS_Shape          host;    // the body it was cut from
+};
+
+// Where a feature ended up, for the page.
+struct Placed
+{
+    Vec3d            min, max;
+    Vec3d            at;   // as if positioned from the bed
+    std::vector<int> axes; // those it can move along
+};
+
 struct State
 {
     std::vector<Body>             bodies;
+    std::map<std::string, Place>  places;
+    std::map<std::string, Placed> placed;
     std::map<std::string, Tool>   tools;
     std::map<std::string, Sketch> sketches;
     // Solids made from meshes, which takes seconds: kept while the object is only moved.
@@ -193,10 +214,51 @@ void name_primitive(Named& n, const std::string& id)
     }
 }
 
+const char* const AXES[3] = { "x", "y", "z" };
+
+// How a feature is positioned from another one: `from` holds the id of that one and, for each axis, what
+// the distance in `p` is measured between.
+struct From
+{
+    std::string                ref;
+    std::array<std::string, 3> side;
+
+    explicit From(const json& f)
+    {
+        if (const auto it = f.find("from"); it != f.end() && it->is_object()) {
+            ref = str(*it, "ref");
+            for (int i = 0; i < 3; ++i)
+                side[i] = str(*it, AXES[i], "c");
+        }
+    }
+    explicit operator bool() const { return !ref.empty(); }
+};
+
+struct Extents { Vec3d min, max; };
+
+// How far a box has to move along an axis to be at distance `d` of a reference.
+double shift_to(const std::string& side, double d, double lo, double hi, double ref_lo, double ref_hi)
+{
+    const double middle = 0.5 * (lo + hi);
+    if (side == "min")    return ref_lo + d - middle;
+    if (side == "max")    return ref_hi - d - middle;
+    if (side == "inmin")  return ref_lo + d - lo;
+    if (side == "inmax")  return ref_hi - d - hi;
+    if (side == "before") return ref_lo - d - hi;
+    if (side == "after")  return ref_hi + d - lo;
+    return 0.5 * (ref_lo + ref_hi) + d - middle;
+}
+
+// The coordinates of a feature positioned from the bed.
+Vec3d coordinates(const json& f) { return From(f) ? Vec3d(Vec3d::Zero()) : Vec3d(num(f, "x"), num(f, "y"), num(f, "z")); }
+
+// Turned, and moved when it is positioned from the bed. From another feature it is moved later, once
+// its size is known.
 gp_Trsf placement(const json& f)
 {
+    const Vec3d at = coordinates(f);
     gp_Trsf move, rx, ry, rz;
-    move.SetTranslation(gp_Vec(num(f, "x"), num(f, "y"), num(f, "z")));
+    move.SetTranslation(gp_Vec(at.x(), at.y(), at.z()));
     rx.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(1, 0, 0)), num(f, "rx") * PI_ / 180.);
     ry.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 1, 0)), num(f, "ry") * PI_ / 180.);
     rz.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 0, 1)), num(f, "rz") * PI_ / 180.);
@@ -259,6 +321,38 @@ std::vector<T> from_base64(const std::string& text)
     return out;
 }
 
+// The triangles of a solid at the precision of the page.
+indexed_triangle_set triangles_of(const Named& solid);
+
+// The solid of one closed surface. One face per flat area, or per triangle where merging them spoils it.
+TopoDS_Shape solid_of(const indexed_triangle_set& piece)
+{
+    const double volume = std::abs(its_volume(piece));
+    auto sound = [volume](const TopoDS_Shape& s) {
+        if (s.IsNull() || !TopExp_Explorer(s, TopAbs_SOLID).More() || !BRepCheck_Analyzer(s).IsValid() ||
+            std::abs(std::abs(volume_of(s)) - volume) > 1e-2 * volume)
+            return false;
+        // An outline that nearly crosses itself passes for valid, but its face gets no triangles.
+        const indexed_triangle_set its = triangles_of({ s, {} });
+        return its_num_open_edges(its) == 0 && std::abs(std::abs(its_volume(its)) - volume) <= 1e-2 * volume;
+    };
+    for (const double merge_angle : { 0.5, 0. }) {
+        GeometryEngine::MeshBrepStats stats;
+        TopoDS_Shape                  shape = GeometryEngine::mesh_to_brep(piece, 1e-3, merge_angle, stats, false);
+        if (!stats.is_solid || stats.faces_failed > 0)
+            break;
+        if (sound(shape))
+            return shape;
+        // The corners of a merged face are only nearly on its plane, as a mesh has rounded coordinates.
+        ShapeFix_Shape fix(shape);
+        fix.Perform();
+        shape = fix.Shape();
+        if (sound(shape))
+            return shape;
+    }
+    throw ParametricError("mesh_invalid");
+}
+
 // An object that was not drawn here. Its flat areas become one face each, every other triangle its
 // own; their numbers are stable, as the mesh never changes.
 Named from_mesh(const json& f, const std::string& id, std::map<std::string, Named>& known)
@@ -283,24 +377,24 @@ Named from_mesh(const json& f, const std::string& id, std::map<std::string, Name
             throw ParametricError("mesh_open");
         its.indices.emplace_back(int(corners[i]), int(corners[i + 1]), int(corners[i + 2]));
     }
-    if (its.indices.empty())
+    if (its.indices.empty() || its_num_open_edges(its) > 0)
         throw ParametricError("mesh_open");
+    // Surfaces that touch may share the vertices there, which no solid can.
+    if (!remove_flat_triangles(its, 1e-3)) {
+        TriangleMesh mesh(its);
+        if (!repair_mesh(mesh) || !remove_flat_triangles(mesh.its, 1e-3))
+            throw ParametricError("mesh_open");
+        its = std::move(mesh.its);
+    }
 
     // Each closed surface is a solid, or a void when it is inside out.
     std::vector<Named> solids, voids;
     int                number = 0;
     for (const indexed_triangle_set& piece : its_split(its)) {
-        GeometryEngine::MeshBrepStats stats;
-        Named                         n;
-        n.shape = GeometryEngine::mesh_to_brep(piece, 1e-3, 0.5, stats);
-        if (!stats.is_solid)
-            throw ParametricError("mesh_open");
-        // The corners of a merged face are only nearly on its plane, as a mesh has rounded coordinates.
-        if (!BRepCheck_Analyzer(n.shape).IsValid()) {
-            ShapeFix_Shape fix(n.shape);
-            fix.Perform();
-            n.shape = fix.Shape();
-        }
+        if (std::abs(its_volume(piece)) < 1e-4f) // a speck, below what can be printed
+            continue;
+        Named n;
+        n.shape = solid_of(piece);
         for (TopExp_Explorer it(n.shape, TopAbs_FACE); it.More(); it.Next())
             if (!n.names.IsBound(it.Current()))
                 n.names.Bind(it.Current(), id + ".m" + std::to_string(number++));
@@ -309,13 +403,15 @@ Named from_mesh(const json& f, const std::string& id, std::map<std::string, Name
     }
     if (solids.empty())
         std::swap(solids, voids);
+    if (solids.empty())
+        throw ParametricError("empty_result");
     Named out = std::move(solids.front());
     solids.erase(solids.begin());
     if (!solids.empty())
         out = boolean("add", out, solids);
     if (!voids.empty())
         out = boolean("cut", out, voids);
-    check_solid(out, "mesh_open");
+    check_solid(out, "mesh_invalid");
     if (known.size() >= 8)
         known.clear();
     return known[key] = out;
@@ -558,7 +654,78 @@ Named sweep(const json& f, State& state, const std::string& id)
     return out;
 }
 
-Named hole(const json& f, State& state, const std::string& id)
+// The box around a body or around what a feature made.
+Extents extents(const Body& body);
+Extents extents(const TopoDS_Shape& shape)
+{
+    const Bnd_Box box = bounds(shape);
+    if (box.IsVoid())
+        throw ParametricError("empty_result");
+    const gp_Pnt lo = box.CornerMin(), hi = box.CornerMax();
+    return { { lo.X(), lo.Y(), lo.Z() }, { hi.X(), hi.Y(), hi.Z() } };
+}
+Extents extents(const Place& place)
+{
+    Extents e = extents(place.shape);
+    if (place.through) {
+        const Extents host = extents(place.host);
+        const gp_XYZ  way  = place.through->XYZ();
+        for (int i = 0; i < 3; ++i)
+            if (std::abs(way.Coord(i + 1)) > 0.01) {
+                e.min[i] = std::max(e.min[i], host.min[i]);
+                e.max[i] = std::min(e.max[i], host.max[i]);
+            }
+    }
+    return e;
+}
+Extents reference(const State& state, const std::string& id)
+{
+    for (const Body& b : state.bodies)
+        if (b.id == id)
+            return extents(b);
+    const auto it = state.places.find(id);
+    if (it == state.places.end())
+        throw ParametricError("no_reference");
+    return extents(it->second);
+}
+
+// Where the axis of a hole meets its face. Positioned from an object, it keeps two of the three axes:
+// the one that points most out of the face follows from them.
+gp_Pnt hole_point(const json& f, const State& state, const gp_Ax3& face, double radius, std::vector<int>& axes)
+{
+    const gp_XYZ n   = face.Direction().XYZ();
+    int          out = 0;
+    for (int i = 1; i < 3; ++i)
+        if (std::abs(n.Coord(i + 1)) > std::abs(n.Coord(out + 1)) + 1e-9)
+            out = i;
+    for (int i = 0; i < 3; ++i)
+        if (i != out)
+            axes.push_back(i);
+    const From from(f);
+    if (!from)
+        return face.Location().Translated(gp_Vec(face.XDirection()) * num(f, "x") + gp_Vec(face.YDirection()) * num(f, "y"));
+    const Extents ref  = reference(state, from.ref);
+    gp_XYZ        p    = face.Location().XYZ();
+    double        rise = 0.;
+    for (int i : axes) {
+        const double c = p.Coord(i + 1), half = radius * std::sqrt(std::max(0., 1. - n.Coord(i + 1) * n.Coord(i + 1)));
+        const double shift = shift_to(from.side[i], num(f, AXES[i]), c - half, c + half, ref.min[i], ref.max[i]);
+        p.SetCoord(i + 1, c + shift);
+        rise -= shift * n.Coord(i + 1) / n.Coord(out + 1);
+    }
+    p.SetCoord(out + 1, p.Coord(out + 1) + rise);
+    return gp_Pnt(p);
+}
+
+struct Hole
+{
+    Named            tool;
+    gp_Dir           way;
+    gp_Pnt           at;
+    std::vector<int> axes;
+};
+
+Hole hole(const json& f, State& state, const std::string& id)
 {
     const Named&              solid = state.solid_body(str(f, "target")).solid;
     const std::string         ref   = str(f, "face");
@@ -566,9 +733,12 @@ Named hole(const json& f, State& state, const std::string& id)
     const std::optional<gp_Ax3> frame = face_frame(TopoDS::Face(faces.front()));
     if (!frame)
         throw ParametricError("face_not_flat");
-    const gp_Pnt at = frame->Location().Translated(gp_Vec(frame->XDirection()) * num(f, "x") + gp_Vec(frame->YDirection()) * num(f, "y"));
-    const gp_Ax2 down(at, frame->Direction().Reversed());
-    const double d = positive(f, "d");
+    const double      d     = positive(f, "d");
+    const std::string style = str(f, "style");
+    const bool        headed = style == "cbore" || style == "csink";
+    std::vector<int>  axes;
+    const gp_Pnt      at = hole_point(f, state, *frame, (headed ? std::max(d, num(f, "d2")) : d) / 2., axes);
+    const gp_Ax2      down(at, frame->Direction().Reversed());
 
     auto part = [](const TopoDS_Shape& shape, const std::string& name) {
         Named n;
@@ -578,8 +748,7 @@ Named hole(const json& f, State& state, const std::string& id)
         return n;
     };
     Named tool = part(BRepPrimAPI_MakeCylinder(down, d / 2., flag(f, "through", true) ? reach(solid.shape, at) : positive(f, "depth")).Shape(), id);
-    const std::string style = str(f, "style");
-    if (style == "cbore" || style == "csink") {
+    if (headed) {
         const double head = positive(f, "d2");
         if (head <= d)
             throw ParametricError("hole_head");
@@ -588,7 +757,7 @@ Named hole(const json& f, State& state, const std::string& id)
             part(BRepPrimAPI_MakeCylinder(down, head / 2., positive(f, "depth2")).Shape(), id + ".head") :
             part(BRepPrimAPI_MakeCone(down, head / 2., d / 2., (head - d) / 2.).Shape(), id + ".head") });
     }
-    return tool;
+    return { std::move(tool), down.Direction(), at, std::move(axes) };
 }
 
 Named round_edges(const json& f, const Named& solid, const std::string& id, bool chamfer)
@@ -740,13 +909,55 @@ std::vector<gp_Trsf> copies_of(const std::string& type, const json& f)
 
 // ---- Features --------------------------------------------------------------------------------
 
-// Starts a body with a solid, or joins it to, cuts it from or intersects it with the target.
-void place(State& state, const json& f, const std::string& id, Named solid)
+gp_Trsf translation(const Vec3d& v)
+{
+    gp_Trsf t;
+    t.SetTranslation(gp_Vec(v.x(), v.y(), v.z()));
+    return t;
+}
+
+// What moves a feature from where it is to where its distances put it, along the axes it can move.
+Vec3d shift_from(const State& state, const json& f, const Extents& own, const std::vector<int>& axes)
+{
+    Vec3d      shift = Vec3d::Zero();
+    const From from(f);
+    if (!from)
+        return shift;
+    const Extents ref = reference(state, from.ref);
+    for (int i : axes)
+        shift[i] = shift_to(from.side[i], num(f, AXES[i]), own.min[i], own.max[i], ref.min[i], ref.max[i]);
+    return shift;
+}
+
+// Starts a body with a solid, or joins it to, cuts it from or intersects it with the target. `through` is
+// the way of one that goes through everything, along which it has no position. A hole is already in place.
+void place(State& state, const json& f, const std::string& id, Named solid, const std::optional<gp_Dir>& through = {}, const Hole* drilled = nullptr)
 {
     const std::string op = str(f, "op", "new");
     check_solid(solid, "invalid_result");
+    Placed placed;
+    if (drilled != nullptr) {
+        placed.at   = Vec3d(drilled->at.X(), drilled->at.Y(), drilled->at.Z());
+        placed.axes = drilled->axes;
+    } else {
+        for (int i = 0; i < 3; ++i)
+            if (!through || std::abs(through->XYZ().Coord(i + 1)) < 0.01)
+                placed.axes.push_back(i);
+        const Vec3d shift = From(f) ? shift_from(state, f, extents(solid.shape), placed.axes) : Vec3d(Vec3d::Zero());
+        if (shift.norm() > 1e-9)
+            solid = transformed(solid, translation(shift));
+        placed.at = coordinates(f) + shift;
+    }
+    Place where{ solid.shape, op == "new" ? id : str(f, "target"), through, {} };
+    if (through)
+        where.host = state.solid_body(where.body).solid.shape;
+    const Extents e = extents(where);
+    placed.min      = e.min;
+    placed.max      = e.max;
     if (op == "new") {
         state.bodies.push_back({ id, std::move(solid), {} });
+        state.places[id] = std::move(where);
+        state.placed[id] = std::move(placed);
         return;
     }
     Body& target = state.solid_body(str(f, "target"));
@@ -754,6 +965,8 @@ void place(State& state, const json& f, const std::string& id, Named solid)
     check_solid(result, "invalid_result");
     target.solid    = std::move(result);
     state.tools[id] = { std::move(solid), op, target.id };
+    state.places[id] = std::move(where);
+    state.placed[id] = std::move(placed);
 }
 
 void repeat(State& state, const std::string& type, const json& f, const std::string& id)
@@ -780,7 +993,8 @@ void repeat(State& state, const std::string& type, const json& f, const std::str
 
 void move(State& state, const json& f, const std::string& id)
 {
-    Body&        body  = state.body(str(f, "target"));
+    const std::string target = str(f, "target");
+    Body&        body  = state.body(target);
     const gp_Pnt pivot = box_center(bounds(body.solid.shape));
     const double scale = num(f, "s", 100.) / 100.;
     if (scale < 1e-3)
@@ -790,8 +1004,34 @@ void move(State& state, const json& f, const std::string& id)
     to_origin.SetTranslation(gp_Vec(pivot, gp_Pnt()));
     back.SetTranslation(gp_Vec(gp_Pnt(), pivot));
     size.SetScale(gp_Pnt(), scale);
-    const gp_Trsf t = back * placement(f) * size * to_origin;
-    const bool copy = flag(f, "copy");
+    gp_Trsf     t = back * placement(f) * size * to_origin;
+    auto        moved_by = [&](const gp_Trsf& by) {
+        Body moved = body;
+        if (moved.modifiers.empty())
+            moved.solid = transformed(body.solid, by);
+        else
+            moved.modifiers.push_back({ id, "move", 0., 0., by });
+        return extents(moved);
+    };
+    Placed placed;
+    placed.axes       = { 0, 1, 2 };
+    Extents     own   = moved_by(t);
+    const Vec3d shift = shift_from(state, f, own, placed.axes);
+    t                 = translation(shift) * t;
+    placed.min        = own.min + shift;
+    placed.max        = own.max + shift;
+    placed.at         = coordinates(f) + shift;
+    state.placed[id]  = placed;
+    const bool copy   = flag(f, "copy");
+    if (!copy)
+        for (auto& [feature, where] : state.places)
+            if (where.body == target) {
+                where.shape = transformed({ where.shape, {} }, t).shape;
+                if (where.through) {
+                    where.through = where.through->Transformed(t);
+                    where.host    = transformed({ where.host, {} }, t).shape;
+                }
+            }
     if (!body.modifiers.empty()) {
         Body moved = body;
         moved.modifiers.push_back({ id, "move", 0., 0., t });
@@ -820,6 +1060,10 @@ void combine(State& state, const json& f)
     Named result = boolean(str(f, "op", "add"), body.solid, solids);
     check_solid(result, "invalid_result");
     body.solid = std::move(result);
+    if (!flag(f, "keep"))
+        for (auto& [feature, where] : state.places)
+            if (std::find(tools.begin(), tools.end(), where.body) != tools.end())
+                where.body = target;
     if (!flag(f, "keep"))
         state.bodies.erase(std::remove_if(state.bodies.begin(), state.bodies.end(), [&](const Body& b) {
             return b.id != target && std::find(tools.begin(), tools.end(), b.id) != tools.end();
@@ -852,8 +1096,12 @@ void apply(State& state, const json& f)
     const std::string type = str(f, "type"), id = str(f, "id");
     if (type == "sketch")
         return sketch(state, f, id);
-    if (type == "extrude")
-        return place(state, f, id, extrude(f, state, id));
+    if (type == "extrude") {
+        std::optional<gp_Dir> through;
+        if (flag(f, "through") && str(f, "op", "new") != "new")
+            through = state.sketch(str(f, "sketch")).frame.Direction();
+        return place(state, f, id, extrude(f, state, id), through);
+    }
     if (type == "revolve")
         return place(state, f, id, revolve(f, state, id));
     if (type == "loft")
@@ -863,7 +1111,8 @@ void apply(State& state, const json& f)
     if (type == "hole") {
         json cut  = f;
         cut["op"] = "cut";
-        return place(state, cut, id, hole(f, state, id));
+        const Hole drilled = hole(f, state, id);
+        return place(state, cut, id, drilled.tool, flag(f, "through", true) ? std::optional<gp_Dir>(drilled.way) : std::nullopt, &drilled);
     }
     if (type == "lpattern" || type == "cpattern" || type == "mirror")
         return repeat(state, type, f, id);
@@ -953,6 +1202,26 @@ Mesh tessellate(const Named& solid, const std::vector<SubShape>& faces, const st
         mesh.edges.push_back(std::move(line));
     }
     return mesh;
+}
+
+indexed_triangle_set to_triangles(const Mesh& mesh)
+{
+    indexed_triangle_set its;
+    for (const Vec3d& v : mesh.vertices)
+        its.vertices.emplace_back(v.cast<float>());
+    for (const std::array<int, 3>& t : mesh.triangles)
+        its.indices.emplace_back(t[0], t[1], t[2]);
+    return its;
+}
+
+indexed_triangle_set triangles_of(const Named& solid)
+{
+    std::vector<SubShape> faces;
+    for (TopExp_Explorer it(solid.shape, TopAbs_FACE); it.More(); it.Next()) {
+        faces.emplace_back();
+        faces.back().shape = it.Current();
+    }
+    return to_triangles(tessellate(solid, faces, {}, false));
 }
 
 // Splits every edge longer than `length`. Both triangles of an edge split it alike, so the surface
@@ -1092,6 +1361,22 @@ void apply_modifiers(Mesh& mesh, const Body& body, bool fine, const Report& repo
             report(m.id, e);
         }
     }
+}
+
+Extents extents(const Body& body)
+{
+    if (body.modifiers.empty())
+        return extents(body.solid.shape);
+    Mesh mesh = tessellate(body.solid, faces_of(body.solid), {}, false);
+    apply_modifiers(mesh, body, false, [](const std::string&, const ParametricError&) {});
+    if (mesh.vertices.empty())
+        throw ParametricError("empty_result");
+    Extents e{ mesh.vertices.front(), mesh.vertices.front() };
+    for (const Vec3d& v : mesh.vertices) {
+        e.min = e.min.cwiseMin(v);
+        e.max = e.max.cwiseMax(v);
+    }
+    return e;
 }
 
 double volume_of(const Mesh& mesh)
@@ -1261,7 +1546,7 @@ json ParametricModel::build(const json& document)
     const Resolved resolved = resolve_document(document);
     const State&   state    = m_impl->replay(resolved.features);
 
-    json out = { { "bodies", json::array() }, { "sketches", json::object() }, { "errors", json::object() } };
+    json out = { { "bodies", json::array() }, { "sketches", json::object() }, { "errors", json::object() }, { "placed", json::object() } };
     const Report report = [&out](const std::string& id, const ParametricError& e) { out["errors"][id] = { { "err", e.code }, { "detail", e.detail } }; };
     for (size_t i = 0; i < resolved.features.size(); ++i)
         if (const std::optional<ParametricError>& e = m_impl->steps[i].error)
@@ -1275,6 +1560,9 @@ json ParametricModel::build(const json& document)
     }
     for (const auto& [id, sketch] : state.sketches)
         out["sketches"][id] = display(sketch);
+    const auto point = [](const Vec3d& v) { return json{ v.x(), v.y(), v.z() }; };
+    for (const auto& [id, p] : state.placed)
+        out["placed"][id] = { { "min", point(p.min) }, { "max", point(p.max) }, { "at", point(p.at) }, { "axes", p.axes } };
     return out;
 }
 
@@ -1291,16 +1579,11 @@ std::vector<ParametricModel::BodyMesh> ParametricModel::meshes(const json& docum
         const std::vector<SubShape> faces = faces_of(b.solid);
         Mesh                        mesh  = tessellate(b.solid, faces, {}, true);
         apply_modifiers(mesh, b, true, [](const std::string&, const ParametricError&) {});
-        indexed_triangle_set its;
-        for (const Vec3d& v : mesh.vertices)
-            its.vertices.emplace_back(v.cast<float>());
-        for (const std::array<int, 3>& t : mesh.triangles)
-            its.indices.emplace_back(t[0], t[1], t[2]);
         const size_t dot = b.id.find('.'); // copies of a pattern: "f4.2"
         std::string  name = names[b.id.substr(0, dot)];
         if (dot != std::string::npos)
             name += " " + b.id.substr(dot + 1);
-        out.push_back({ b.id, name, TriangleMesh(std::move(its)) });
+        out.push_back({ b.id, name, TriangleMesh(to_triangles(mesh)) });
     }
     return out;
 }

@@ -143,7 +143,8 @@ std::vector<TopoDS_Shape> GeometryEngine::read_step_solids(const std::string& pa
 TopoDS_Shape GeometryEngine::mesh_to_brep(const indexed_triangle_set& its,
                                           double tolerance,
                                           double merge_angle_deg,
-                                          MeshBrepStats& stats)
+                                          MeshBrepStats& stats,
+                                          bool weld)
 {
     stats = MeshBrepStats{};
     stats.input_tris = int(its.indices.size());
@@ -160,6 +161,11 @@ TopoDS_Shape GeometryEngine::mesh_to_brep(const indexed_triangle_set& its,
     verts.reserve(its.vertices.size());
     for (size_t i = 0; i < its.vertices.size(); ++i) {
         const Vec3d p = its.vertices[i].cast<double>();
+        if (!weld) {
+            old_to_new[i] = int(verts.size());
+            verts.push_back(p);
+            continue;
+        }
         const std::array<long long, 3> cell{ (long long) std::llround(p.x() / tolerance),
                                              (long long) std::llround(p.y() / tolerance),
                                              (long long) std::llround(p.z() / tolerance) };
@@ -175,6 +181,7 @@ TopoDS_Shape GeometryEngine::mesh_to_brep(const indexed_triangle_set& its,
     for (const Vec3i32& t : its.indices) {
         const int a = old_to_new[t(0)], b = old_to_new[t(1)], c = old_to_new[t(2)];
         if (a == b || b == c || a == c) { ++stats.degenerate_collapsed; continue; }
+        if (!weld) { tris.emplace_back(a, b, c); continue; }
         const Vec3d& pa = verts[a]; const Vec3d& pb = verts[b]; const Vec3d& pc = verts[c];
         const double e0 = (pb - pa).norm(), e1 = (pc - pb).norm(), e2 = (pa - pc).norm();
         const double longest = std::max(e0, std::max(e1, e2));

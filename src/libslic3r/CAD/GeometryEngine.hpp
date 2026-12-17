@@ -52,12 +52,16 @@ public:
     // merge_angle_deg > 0: run ShapeUpgrade_UnifySameDomain to merge coplanar neighbours into
     //   single faces (a 12-triangle cube -> 6 pickable faces). This is what makes the imported
     //   body editable with the face/edge tools; <= 0 keeps the exact one-face-per-triangle form.
+    // weld = false: the triangles are connected by their indices alone and none is rejected. For a
+    //   mesh known to be closed: welding by position would join surfaces that only touch, and
+    //   dropping a sliver would leave a gap, either of which opens it.
     // Never wraps a non-watertight shell as a fake solid: an open mesh comes back as a shell,
     // with the reason (boundary / non-manifold edge counts) reported in stats.
     static TopoDS_Shape mesh_to_brep(const indexed_triangle_set& its,
                                      double tolerance,
                                      double merge_angle_deg,
-                                     MeshBrepStats& stats);
+                                     MeshBrepStats& stats,
+                                     bool weld = true);
 
     struct MassProps {
         double volume{0.0};

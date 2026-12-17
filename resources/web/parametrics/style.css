@@ -98,3 +98,7 @@ td + td { text-align: right; }
 #welcome h2 { font-size: 17px; }
 #welcome .row { gap: 8px; }
 footer { display: flex; justify-content: space-between; gap: 12px; height: 24px; padding: 3px 12px; border-top: 1px solid var(--border-color); font-size: 12px; color: var(--fg-color-label); white-space: nowrap; overflow: hidden; }
+/* How a distance is measured needs the width, and its label is one letter. */
+.side .field { display: flex; gap: 8px; }
+.side .field label { flex: 0 0 14px; }
+.side .field select { flex: 1; min-width: 0; }

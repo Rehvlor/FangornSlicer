@@ -27055,9 +27055,6 @@ msgstr ""
 msgid "The geometry could not be computed."
 msgstr ""
 
-msgid "The surface of this object is not closed, so it cannot become a solid. Repair it with Fix Model first."
-msgstr ""
-
 #, possible-boost-format
 msgid ""
 "Triangles in this object: %1%. With more than %2%, each step in the drawing may take long.\n"
@@ -27781,6 +27778,97 @@ msgid "Computing…"
 msgstr ""
 
 msgid "The surface of this object is not closed. Repair it with Fix Model and bring it again."
+msgstr ""
+
+msgid "The object it is positioned from no longer exists"
+msgstr ""
+
+msgid "The surface of this object is closed, but it does not make a valid solid. It may cross itself."
+msgstr ""
+
+msgid "Center to center"
+msgstr ""
+
+msgid "Left edge to center"
+msgstr ""
+
+msgid "Right edge to center"
+msgstr ""
+
+msgid "Left edge to left edge"
+msgstr ""
+
+msgid "Right edge to right edge"
+msgstr ""
+
+msgid "Gap on the left"
+msgstr ""
+
+msgid "Gap on the right"
+msgstr ""
+
+msgid "Front edge to center"
+msgstr ""
+
+msgid "Back edge to center"
+msgstr ""
+
+msgid "Front edge to front edge"
+msgstr ""
+
+msgid "Back edge to back edge"
+msgstr ""
+
+msgid "Gap in front"
+msgstr ""
+
+msgid "Gap behind"
+msgstr ""
+
+msgid "Bottom edge to center"
+msgstr ""
+
+msgid "Top edge to center"
+msgstr ""
+
+msgid "Bottom edge to bottom edge"
+msgstr ""
+
+msgid "Top edge to top edge"
+msgstr ""
+
+msgid "Gap below"
+msgstr ""
+
+msgid "Gap above"
+msgstr ""
+
+msgid "Click the object to move, then the one to measure from"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "\"%s\" is used by later steps, so it cannot be measured from an object made after them"
+msgstr ""
+
+msgid "Sets the distance between two objects, loose or attached to another one"
+msgstr ""
+
+msgid "Middle of the face"
+msgstr ""
+
+msgid "Where it was"
+msgstr ""
+
+msgid "Where it was drawn"
+msgstr ""
+
+msgid "Measured from"
+msgstr ""
+
+msgid "The surface of this object encloses no volume, so it cannot become a solid."
+msgstr ""
+
+msgid "The surface of this object was not closed. The copy in the drawing was repaired."
 msgstr ""
 
 msgctxt "Keyboard Shortcut"

@@ -30070,10 +30070,6 @@ msgid "The geometry could not be computed."
 msgstr "A geometria não pôde ser calculada."
 
 # AI Translated
-msgid "The surface of this object is not closed, so it cannot become a solid. Repair it with Fix Model first."
-msgstr "A superfície deste objeto não é fechada, então ele não pode virar um sólido. Repare-o antes com Corrigir Modelo."
-
-# AI Translated
 #, boost-format
 msgid ""
 "Triangles in this object: %1%. With more than %2%, each step in the drawing may take long.\n"
@@ -31022,6 +31018,127 @@ msgstr "Calculando…"
 # AI Translated
 msgid "The surface of this object is not closed. Repair it with Fix Model and bring it again."
 msgstr "A superfície deste objeto não é fechada. Repare-o com Corrigir Modelo e traga-o de novo."
+
+# AI Translated
+msgid "The object it is positioned from no longer exists"
+msgstr "O objeto a partir do qual ele é posicionado não existe mais"
+
+# AI Translated
+msgid "The surface of this object is closed, but it does not make a valid solid. It may cross itself."
+msgstr "A superfície deste objeto é fechada, mas não forma um sólido válido. Ela pode se cruzar."
+
+# AI Translated
+msgid "Center to center"
+msgstr "Centro a centro"
+
+# AI Translated
+msgid "Left edge to center"
+msgstr "Borda esquerda ao centro"
+
+# AI Translated
+msgid "Right edge to center"
+msgstr "Borda direita ao centro"
+
+# AI Translated
+msgid "Left edge to left edge"
+msgstr "Borda esquerda à borda esquerda"
+
+# AI Translated
+msgid "Right edge to right edge"
+msgstr "Borda direita à borda direita"
+
+# AI Translated
+msgid "Gap on the left"
+msgstr "Distância à esquerda"
+
+# AI Translated
+msgid "Gap on the right"
+msgstr "Distância à direita"
+
+# AI Translated
+msgid "Front edge to center"
+msgstr "Borda frontal ao centro"
+
+# AI Translated
+msgid "Back edge to center"
+msgstr "Borda traseira ao centro"
+
+# AI Translated
+msgid "Front edge to front edge"
+msgstr "Borda frontal à borda frontal"
+
+# AI Translated
+msgid "Back edge to back edge"
+msgstr "Borda traseira à borda traseira"
+
+# AI Translated
+msgid "Gap in front"
+msgstr "Distância à frente"
+
+# AI Translated
+msgid "Gap behind"
+msgstr "Distância atrás"
+
+# AI Translated
+msgid "Bottom edge to center"
+msgstr "Borda inferior ao centro"
+
+# AI Translated
+msgid "Top edge to center"
+msgstr "Borda superior ao centro"
+
+# AI Translated
+msgid "Bottom edge to bottom edge"
+msgstr "Borda inferior à borda inferior"
+
+# AI Translated
+msgid "Top edge to top edge"
+msgstr "Borda superior à borda superior"
+
+# AI Translated
+msgid "Gap below"
+msgstr "Distância abaixo"
+
+# AI Translated
+msgid "Gap above"
+msgstr "Distância acima"
+
+# AI Translated
+msgid "Click the object to move, then the one to measure from"
+msgstr "Clique no objeto a mover e depois naquele a partir do qual medir"
+
+# AI Translated
+#, possible-c-format, possible-boost-format
+msgid "\"%s\" is used by later steps, so it cannot be measured from an object made after them"
+msgstr "\"%s\" é usado por passos seguintes, então não pode ser medido a partir de um objeto feito depois deles"
+
+# AI Translated
+msgid "Sets the distance between two objects, loose or attached to another one"
+msgstr "Define a distância entre dois objetos, soltos ou anexados a outro"
+
+# AI Translated
+msgid "Middle of the face"
+msgstr "Meio da face"
+
+# AI Translated
+msgid "Where it was"
+msgstr "Onde estava"
+
+# AI Translated
+msgid "Where it was drawn"
+msgstr "Onde foi desenhado"
+
+# AI Translated
+msgid "Measured from"
+msgstr "Medido a partir de"
+
+# AI Translated
+msgid "The surface of this object encloses no volume, so it cannot become a solid."
+msgstr "A superfície deste objeto não delimita um volume, então ele não pode virar um sólido."
+
+# AI Translated
+msgid "The surface of this object was not closed. The copy in the drawing was repaired."
+msgstr "A superfície deste objeto não era fechada. A cópia no desenho foi reparada."
 
 # AI Translated
 msgctxt "Keyboard Shortcut"

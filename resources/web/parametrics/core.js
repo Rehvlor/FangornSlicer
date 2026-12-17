@@ -222,8 +222,8 @@ App.redo = () => step(redoStack, undoStack);
 App.canUndo = () => undoStack.length > 0;
 App.canRedo = () => redoStack.length > 0;
 
-// Shows another document. Undoable when the user did it, not when a project was opened.
-App.load = (doc, undoable) => {
+// Shows another document. Undoable when the user did it, not when a project was opened. `fill` completes it.
+App.load = (doc, undoable, fill = null) => {
   const valid = doc && Array.isArray(doc.features) && Array.isArray(doc.vars);
   const next = valid ? doc : App.emptyDoc();
   next.uid = next.uid || newUid();
@@ -231,7 +231,7 @@ App.load = (doc, undoable) => {
   App.selected = App.sketchId = App.armed = App.rollback = apart = null;
   App.picks = [];
   if (undoable)
-    App.change(() => { App.doc = next; });
+    App.change(() => { App.doc = next; if (fill) fill(next); });
   else {
     undoStack.length = redoStack.length = 0;
     gesture = null;
@@ -293,10 +293,10 @@ App.busy = () => running;
 
 // Adds what an object was taken apart into: the body, then each hole and part as a step of its own, placed
 // from the body as it came so that they move with it and not with each other.
-App.addParts = (doc, base, parts, x) => {
+App.addParts = (doc, base, parts) => {
   const [body, ...rest] = parts, names = { cylinder: FEATURES.hole.label, cut: T("n_cutout", "Cutout"), add: T("n_part", "Attached part") };
   Object.assign(base, { mesh: body.mesh, op: "new" });
-  Object.assign(base.p, { x: body.p.x + x, y: body.p.y, z: body.p.z, rx: 0, ry: 0, rz: 0, s: 100 });
+  Object.assign(base.p, { x: body.p.x, y: body.p.y, z: body.p.z, rx: 0, ry: 0, rz: 0, s: 100 });
   let at = doc.features.indexOf(base);
   if (at < 0) at = doc.features.push(base) - 1;
   return rest.map((part) => {
@@ -332,29 +332,23 @@ App.separated = (message) => {
   const was = clone({ mesh: f.mesh, p: f.p, from: f.from });
   App.change((doc) => {
     delete f.from;
-    apart = { base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts, 0) };
+    apart = { base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts) };
   });
 };
 
-// An object from the plate. It goes beside what is drawn, so it waits for the bodies to be known.
-let taking = null;
+// An object from the plate starts a drawing of its own. Undo brings the one before back.
 App.take = (message) => {
-  if (running) { taking = message; return; }
-  taking = null;
   Tools.cancel();
   App.closeSketch();
-  const edge = App.built.bodies.reduce((m, b) => Math.max(m, b.max[0]), -Infinity);
-  const f = App.makeFeature("mesh", { mesh: message.mesh, op: "new", p: { x: edge > -Infinity ? Math.ceil(edge + 10 + message.width / 2) : 0 } });
-  f.name = message.name || f.name;
-  App.selected = f.id;
-  App.picks = [];
-  App.fitNext = true;
-  App.change((doc) => {
+  App.load(null, true, (doc) => {
+    const f = App.makeFeature("mesh", { mesh: message.mesh, op: "new" });
+    f.name = message.name || f.name;
+    App.selected = f.id;
     if (!message.parts) return doc.features.push(f);
     const was = clone({ mesh: f.mesh, p: f.p });
-    apart = { base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts, f.p.x) };
+    apart = { base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts) };
   });
-  if (message.object) App.send({ command: "param_taken", drawing: App.doc.uid, body: f.id, object: message.object });
+  if (message.object) App.send({ command: "param_taken", drawing: App.doc.uid, body: App.selected, object: message.object });
   if (message.notice) App.toast(message.notice);
 };
 
@@ -380,7 +374,6 @@ window.ParametricsHost = (message) => {
     App.notify("built");
     if (waiting) App.build();
     else if (apart) checkParts();
-    else if (taking) App.take(taking);
     else if (!App.rollback) Position.settle();
     break;
   case "fonts":

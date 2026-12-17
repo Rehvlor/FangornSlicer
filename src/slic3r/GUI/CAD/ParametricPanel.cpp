@@ -638,7 +638,7 @@ void ParametricPanel::take_from_plate(int object_index, int instance_index)
         if (n.part.round)
             n.part.round->start -= origin;
     }
-    json message = { { "command", "take" }, { "name", object.name }, { "mesh", ParametricModel::mesh_data(mesh.its) }, { "width", box.size().x() } };
+    json message = { { "command", "take" }, { "name", object.name }, { "mesh", ParametricModel::mesh_data(mesh.its) } };
     if (single && object.instances.size() == 1)
         message["object"] = object.id().id; // sending back changes it in place
     if (!parts.empty()) {

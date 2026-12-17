@@ -113,8 +113,8 @@ name, a new object is made and nothing of the user's is overwritten.
 
 ### Objects from the plate
 
-*Open in Object Design*, in the menu of an object, adds it to the drawing as a `mesh` feature, or just
-selects the body if the object is already one of the drawing. The feature holds the triangles of the
+*Open in Object Design*, in the menu of an object, starts a new drawing with it as a `mesh` feature, or just
+selects the body if the object is already one of the drawing. Undo brings the previous drawing back. The feature holds the triangles of the
 whole object, float and 32-bit index arrays in base64, as it stood on the plate: centred, resting on the
 bed, with its rotation and scale applied. `mesh_to_brep` turns them into a solid with one face per flat
 area, and each separate shell becomes a piece or, when inside out, a void.

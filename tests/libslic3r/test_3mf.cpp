@@ -9,6 +9,8 @@
 #include "libslic3r/Model.hpp"
 #include "libslic3r/Format/3mf.hpp"
 #include "libslic3r/Format/bbs_3mf.hpp"
+#include "libslic3r/Machine.hpp"
+#include "libslic3r/Format/ProjectStrategy.hpp"
 #include "libslic3r/GCode/ThumbnailData.hpp"
 #include "libslic3r/Format/STL.hpp"
 #include "libslic3r/Utils.hpp"
@@ -16,6 +18,7 @@
 #include "libslic3r/Zipper.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/Semver.hpp"
+#include "libslic3r/Slicing.hpp"
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/MultiNozzleUtils.hpp"
 #include "libslic3r/ProjectTask.hpp"
@@ -25,7 +28,6 @@
 
 #include "libslic3r/Config.hpp"
 #include "libslic3r/Geometry.hpp"
-#include "libslic3r/BoundingBox.hpp"
 #include <cstddef>
 #include "libslic3r/Point.hpp"
 #include "libslic3r/Utils.hpp"
@@ -33,7 +35,10 @@
 #include "libslic3r/TriangleMesh.hpp"
 #include "libslic3r/TriangleSelector.hpp"
 #include "libslic3r/TextureDisplacement.hpp"
+#include "libslic3r/EmbossShape.hpp"
+#include "libslic3r/TextConfiguration.hpp"
 #include <memory>
+#include <optional>
 #include <cstdint>
 #include <ios>
 #include <nlohmann/json.hpp>
@@ -111,6 +116,128 @@ namespace Catch {
 #include <catch2/catch_all.hpp>
 
 using namespace Slic3r;
+
+namespace {
+
+// A plain CAD archive exercises core object names without exporter-generated part metadata.
+void write_named_cad_3mf(const std::string &path, bool project_part_names, bool leaf_names = true)
+{
+    std::string model = R"xml(<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+<resources>
+<object id="1" name="Leaf2" type="model"><mesh><vertices>
+<vertex x="0" y="0" z="0"/><vertex x="1" y="0" z="0"/>
+<vertex x="0" y="1" z="0"/><vertex x="0" y="0" z="1"/>
+</vertices><triangles><triangle v1="0" v2="2" v3="1"/><triangle v1="0" v2="1" v3="3"/>
+<triangle v1="0" v2="3" v3="2"/><triangle v1="1" v2="2" v3="3"/></triangles></mesh></object>
+<object id="2" name="Leaf10" type="model"><mesh><vertices>
+<vertex x="0" y="0" z="0"/><vertex x="2" y="0" z="0"/>
+<vertex x="0" y="2" z="0"/><vertex x="0" y="0" z="2"/>
+</vertices><triangles><triangle v1="0" v2="2" v3="1"/><triangle v1="0" v2="1" v3="3"/>
+<triangle v1="0" v2="3" v3="2"/><triangle v1="1" v2="2" v3="3"/></triangles></mesh></object>
+<object id="3" name="Assembly" type="model"><components>
+<component objectid="1"/><component objectid="2" transform="1 0 0 0 1 0 0 0 1 10 0 5"/>
+</components></object>
+</resources><build><item objectid="3"/></build></model>)xml";
+    if (!leaf_names)
+        for (const std::string label : {" name=\"Leaf2\"", " name=\"Leaf10\""})
+            model.erase(model.find(label), label.size());
+    Zipper archive(path);
+    archive.add_entry("[Content_Types].xml");
+    archive << R"xml(<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>)xml";
+    archive.add_entry("_rels/.rels");
+    archive << R"xml(<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>)xml";
+    archive.add_entry("3D/3dmodel.model", model.data(), model.size());
+    if (project_part_names) {
+        // Conflicting names prove that project metadata takes priority over core mesh labels.
+        archive.add_entry("Metadata/model_settings.config");
+        archive << R"xml(<?xml version="1.0"?><config><object id="3">
+<metadata key="name" value="ProjectAssembly"/>
+<part id="1" subtype="normal_part"><metadata key="name" value="UserPartA"/></part>
+<part id="2" subtype="normal_part"><metadata key="name" value="UserPartB"/></part>
+</object></config>)xml";
+    }
+    archive.finalize();
+}
+
+bool load_named_cad_3mf(const std::string &path, Model &model, LoadStrategy options)
+{
+    DynamicPrintConfig config;
+    ConfigSubstitutionContext substitutions(ForwardCompatibilitySubstitutionRule::Enable);
+    PlateDataPtrs plates;
+    std::vector<Preset *> presets;
+    bool is_bambu = false;
+    bool is_orca = false;
+    Semver version;
+    const bool loaded = load_bbs_3mf(path.c_str(), &config, &substitutions, &model, &plates,
+        &presets, &is_bambu, &is_orca, &version, nullptr, options);
+    release_PlateData_list(plates);
+    for (Preset *preset : presets)
+        delete preset;
+    return loaded;
+}
+
+} // namespace
+
+TEST_CASE("CAD 3MF imports leaf names only when original names are enabled", "[3mf][OriginalNames]")
+{
+    const bool keep_names = GENERATE(false, true);
+    ScopedSlic3rTemporaryDir temporary_dir("orca_cad_names");
+    ScopedTemporaryFile file(".3mf");
+    write_named_cad_3mf(file.string(), false);
+    LoadStrategy options = LoadStrategy::LoadModel | LoadStrategy::AssembleParts;
+    if (keep_names)
+        options = options | LoadStrategy::KeepOriginalNames;
+    Model model;
+    REQUIRE(load_named_cad_3mf(file.string(), model, options));
+    REQUIRE(model.objects.size() == 1);
+    CHECK(model.objects.front()->name == "Assembly");
+    const auto &parts = model.objects.front()->volumes;
+    REQUIRE(parts.size() == 2);
+    CHECK(parts[0]->name == (keep_names ? "Leaf2" : "Assembly"));
+    CHECK(parts[1]->name == (keep_names ? "Leaf10" : "Assembly_2"));
+    // Different shapes and offsets prove name-to-geometry correspondence, not just a name set.
+    TriangleMesh first(parts[0]->mesh());
+    TriangleMesh second(parts[1]->mesh());
+    first.transform(parts[0]->get_matrix());
+    second.transform(parts[1]->get_matrix());
+    CHECK_THAT(first.bounding_box().size().x(), Catch::Matchers::WithinAbs(1.0, 1e-6));
+    CHECK_THAT(second.bounding_box().size().x(), Catch::Matchers::WithinAbs(2.0, 1e-6));
+    CHECK_THAT(second.bounding_box().min.x() - first.bounding_box().min.x(), Catch::Matchers::WithinAbs(10.0, 1e-6));
+    CHECK_THAT(second.bounding_box().min.z() - first.bounding_box().min.z(), Catch::Matchers::WithinAbs(5.0, 1e-6));
+}
+
+TEST_CASE("A CAD 3MF without part labels keeps Orca's part names", "[3mf][OriginalNames]")
+{
+    ScopedSlic3rTemporaryDir temporary_dir("orca_cad_unnamed");
+    ScopedTemporaryFile file(".3mf");
+    write_named_cad_3mf(file.string(), false, false);
+    Model model;
+    REQUIRE(load_named_cad_3mf(file.string(), model,
+        LoadStrategy::LoadModel | LoadStrategy::AssembleParts | LoadStrategy::KeepOriginalNames));
+    REQUIRE(model.objects.size() == 1);
+    REQUIRE(model.objects.front()->volumes.size() == 2);
+    CHECK(model.objects.front()->volumes[0]->name == "Assembly");
+    CHECK(model.objects.front()->volumes[1]->name == "Assembly_2");
+}
+
+TEST_CASE("3MF project part names take priority over CAD mesh names", "[3mf][OriginalNames]")
+{
+    const bool keep_names = GENERATE(false, true);
+    ScopedSlic3rTemporaryDir temporary_dir("orca_project_names");
+    ScopedTemporaryFile file(".3mf");
+    write_named_cad_3mf(file.string(), true);
+    LoadStrategy options = LoadStrategy::LoadModel;
+    if (keep_names)
+        options = options | LoadStrategy::KeepOriginalNames;
+    Model model;
+    REQUIRE(load_named_cad_3mf(file.string(), model, options));
+    REQUIRE(model.objects.size() == 1);
+    CHECK(model.objects.front()->name == "ProjectAssembly");
+    REQUIRE(model.objects.front()->volumes.size() == 2);
+    CHECK(model.objects.front()->volumes[0]->name == "UserPartA");
+    CHECK(model.objects.front()->volumes[1]->name == "UserPartB");
+}
 
 
 SCENARIO("Reading 3mf file", "[3mf]") {
@@ -484,6 +611,46 @@ static bool load_project(const std::string& path, Model& model, const ScopedTemp
                                      &is_orca_3mf, &file_version, nullptr, LoadStrategy::LoadModel | LoadStrategy::LoadConfig);
     release_PlateData_list(plates);
     return loaded;
+}
+
+TEST_CASE("A single imported object retains hidden named bodies through cloning and project reload", "[3mf][OriginalNames]")
+{
+    const bool hidden = GENERATE(false, true);
+    ScopedSlic3rTemporaryDir temporary_dir("orca_hidden_parts");
+    ScopedTemporaryDir backup_dir("orca_hidden_parts_reload");
+    ScopedTemporaryFile file(".3mf");
+    Model source;
+    ModelObject *object = source.add_object();
+    object->name = "Assembly";
+    object->add_volume(make_cube(1., 1., 1.))->name = "FirstBody";
+    object->add_volume(make_cube(2., 2., 2.))->name = "SecondBody";
+    object->add_instance();
+    object->imported_parts_hidden = hidden;
+
+    // Cloning must preserve the wrapper without collapsing its underlying independent bodies.
+    Model cloned(source);
+    REQUIRE(cloned.objects.size() == 1);
+    CHECK(cloned.objects.front()->imported_parts_hidden == hidden);
+    REQUIRE(cloned.objects.front()->volumes.size() == 2);
+    CHECK(cloned.objects.front()->volumes[0]->name == "FirstBody");
+    CHECK(cloned.objects.front()->volumes[1]->name == "SecondBody");
+    store_project(cloned, file.string(), SaveStrategy::Zip64 | SaveStrategy::Silence);
+    bool metadata_present = false;
+    rewrite_3mf_entries(file.string(), [&](std::string &name, std::string &data) {
+        if (boost::algorithm::ends_with(name, "model_settings.config"))
+            metadata_present = data.find("orca:imported_parts_hidden") != std::string::npos;
+        return false;
+    });
+    CHECK(metadata_present == hidden);
+
+    Model restored;
+    REQUIRE(load_project(file.string(), restored, backup_dir));
+    REQUIRE(restored.objects.size() == 1);
+    CHECK(restored.objects.front()->imported_parts_hidden == hidden);
+    CHECK_FALSE(restored.objects.front()->config.has("orca:imported_parts_hidden"));
+    REQUIRE(restored.objects.front()->volumes.size() == 2);
+    CHECK(restored.objects.front()->volumes[0]->name == "FirstBody");
+    CHECK(restored.objects.front()->volumes[1]->name == "SecondBody");
 }
 
 TEST_CASE("A plate's G-code statistics are stored next to its G-code", "[3mf]")
@@ -861,6 +1028,8 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
 
         const std::string recipe = make_cad_recipe();
         model.cad_recipe = recipe;
+        const std::string drawing = R"({"version":1,"vars":[{"name":"espa\u00e7o","expr":"2"}],"features":[]})";
+        model.parametric_recipe = drawing;
 
         WHEN("saved through the BBS backend (the format the GUI uses)") {
             ScopedTemporaryFile temp(".3mf");
@@ -897,6 +1066,7 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
                                      LoadStrategy::LoadModel | LoadStrategy::LoadConfig));
                 REQUIRE(dst_model.cad_recipe.size() == recipe.size());
                 REQUIRE(dst_model.cad_recipe == recipe);
+                REQUIRE(dst_model.parametric_recipe == drawing);
 
                 release_PlateData_list(dst_plates);
             }
@@ -904,6 +1074,7 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
 
         WHEN("the same model is saved with no recipe") {
             model.cad_recipe.clear();
+            model.parametric_recipe.clear();
             ScopedTemporaryFile temp(".3mf");
             const std::string test_file = temp.string();
 
@@ -918,6 +1089,7 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
             THEN("no entry is written at all") {
                 std::string got;
                 REQUIRE_FALSE(read_cad_recipe_entry(test_file, got));
+                REQUIRE_FALSE(read_cad_recipe_entry(test_file, got, "Metadata/orca_parametric.json"));
             }
         }
     }
@@ -1163,9 +1335,7 @@ SCENARIO("Non-standard nozzle diameter survives .3mf save on a single-nozzle pri
     }
 }
 
-// A legacy / foreign project (no multi-nozzle metadata) must load crash-safe through the BBS
-// importer and must not fabricate a filament_volume_map.
-SCENARIO("Legacy project loads crash-safe via load_bbs_3mf", "[3mf][MultiNozzle]") {
+SCENARIO("Loading via load_bbs_3mf is crash-safe and invents no volume map", "[3mf][MultiNozzle]") {
     GIVEN("a project without any multi-nozzle metadata") {
         std::string path = std::string(TEST_DATA_DIR) + "/test_3mf/Geräte/Büchse.3mf";
         Model                model;
@@ -1182,10 +1352,47 @@ SCENARIO("Legacy project loads crash-safe via load_bbs_3mf", "[3mf][MultiNozzle]
                                                   &project_presets, &is_bbl_3mf, &is_orca_3mf,
                                                   &file_version, nullptr,
                                                   LoadStrategy::LoadModel | LoadStrategy::LoadConfig));
-            THEN("it does not crash and invents no per-filament volume map") {
-                for (PlateData* p : plates) {
-                    REQUIRE(p->config.option<ConfigOptionInts>("filament_volume_map") == nullptr);
-                }
+            THEN("it loads") {
+                CHECK(loaded);
+            }
+            release_PlateData_list(plates);
+        }
+    }
+    GIVEN("a project whose plate has no per-filament volume map") {
+        Model model;
+        REQUIRE(load_stl((std::string(TEST_DATA_DIR) + "/test_3mf/Prusa.stl").c_str(), &model));
+        model.add_default_instances();
+        ScopedTemporaryDir backup_dir("orca_no_volume_map");
+        model.set_backup_path(backup_dir.string());
+        DynamicPrintConfig config = DynamicPrintConfig::full_print_config();
+        PlateData          plate;
+        plate.plate_index = 0;
+
+        ScopedTemporaryFile temp(".3mf");
+        const std::string   path = temp.string();
+        StoreParams         store_params;
+        store_params.path     = path.c_str();
+        store_params.model    = &model;
+        store_params.config   = &config;
+        store_params.plate_data_list.push_back(&plate);
+        store_params.strategy = SaveStrategy::Zip64 | SaveStrategy::Silence;
+        REQUIRE(store_bbs_3mf(store_params));
+
+        WHEN("loaded through the BBS importer") {
+            Model                     dst_model;
+            DynamicPrintConfig        dst_config;
+            ConfigSubstitutionContext ctxt{ ForwardCompatibilitySubstitutionRule::Enable };
+            PlateDataPtrs             plates;
+            std::vector<Preset*>      project_presets;
+            bool   is_bbl_3mf = false, is_orca_3mf = false;
+            Semver file_version;
+            const bool loaded = load_bbs_3mf(path.c_str(), &dst_config, &ctxt, &dst_model, &plates, &project_presets,
+                                             &is_bbl_3mf, &is_orca_3mf, &file_version, nullptr,
+                                             LoadStrategy::LoadModel | LoadStrategy::LoadConfig);
+            THEN("the loaded plate has no per-filament volume map") {
+                REQUIRE(loaded);
+                REQUIRE(plates.size() == 1);
+                CHECK(plates.front()->config.option<ConfigOptionInts>("filament_volume_map") == nullptr);
             }
             release_PlateData_list(plates);
         }
@@ -2734,4 +2941,207 @@ SCENARIO("a rendered no-light thumbnail does not suppress the plate thumbnail", 
             }
         }
     }
+}
+
+TEST_CASE("A text part's arc radius survives a project round trip", "[3mf][Emboss]")
+{
+    ScopedTemporaryDir  backup_dir("orca_arc_text_reload");
+    ScopedTemporaryFile file(".3mf");
+    Model               source;
+    ModelObject        *object = source.add_object();
+    object->add_instance();
+    // A text bent along a circle, then a straight one as every project had before the radius existed.
+    const std::optional<float> radii[] = {-12.5f, std::nullopt};
+    double                     size    = 1.;
+    for (const std::optional<float> &radius : radii) {
+        ModelVolume      *volume = object->add_volume(make_cube(size, size, size));
+        TextConfiguration text;
+        text.text                  = "Radial";
+        text.style.prop.arc_radius = radius;
+        volume->text_configuration = text;
+        volume->emboss_shape       = EmbossShape{};
+        size += 1.;
+    }
+    store_project(source, file.string(), SaveStrategy::Zip64 | SaveStrategy::Silence);
+
+    Model restored;
+    REQUIRE(load_project(file.string(), restored, backup_dir));
+    REQUIRE(restored.objects.size() == 1);
+    const ModelVolumePtrs &volumes = restored.objects.front()->volumes;
+    REQUIRE(volumes.size() == 2);
+
+    REQUIRE(volumes[0]->text_configuration.has_value());
+    const std::optional<float> &bent = volumes[0]->text_configuration->style.prop.arc_radius;
+    REQUIRE(bent.has_value());
+    CHECK_THAT(static_cast<double>(*bent), Catch::Matchers::WithinAbs(-12.5, 1e-4));
+
+    REQUIRE(volumes[1]->text_configuration.has_value());
+    CHECK_FALSE(volumes[1]->text_configuration->style.prop.arc_radius.has_value());
+}
+
+TEST_CASE("A text part's arc radius that is not a number is dropped on load", "[3mf][Emboss]")
+{
+    const std::string   bad = GENERATE("nan", "inf", "-inf");
+    ScopedTemporaryDir  backup_dir("orca_arc_text_bad");
+    ScopedTemporaryFile file(".3mf");
+    Model               source;
+    ModelObject        *object = source.add_object();
+    object->add_instance();
+    ModelVolume      *volume = object->add_volume(make_cube(1., 1., 1.));
+    TextConfiguration text;
+    text.style.prop.arc_radius = 12.5f;
+    volume->text_configuration = text;
+    volume->emboss_shape       = EmbossShape{};
+    store_project(source, file.string(), SaveStrategy::Zip64 | SaveStrategy::Silence);
+    REQUIRE(replace_in_3mf_entry(file.string(), "model_settings.config", "arc_radius=\"12.5\"", "arc_radius=\"" + bad + "\""));
+
+    Model restored;
+    REQUIRE(load_project(file.string(), restored, backup_dir));
+    REQUIRE(restored.objects.size() == 1);
+    REQUIRE(restored.objects.front()->volumes.size() == 1);
+    const ModelVolume &loaded = *restored.objects.front()->volumes.front();
+    REQUIRE(loaded.text_configuration.has_value());
+    CHECK_FALSE(loaded.text_configuration->style.prop.arc_radius.has_value());
+}
+
+TEST_CASE("Plate JSON preserves first-layer print bounds and reads older metadata", "[3mf][PlateBBox]")
+{
+    PlateBBoxData plate;
+    plate.bbox_all = {-15.0, -13.0, 15.0, -8.0};
+    plate.first_layer_print_min = {-30.0, -37.0};
+    plate.first_layer_print_max = {30.0, -4.0};
+
+    BBoxData object{};
+    object.id = 1;
+    object.bbox = plate.bbox_all;
+    object.name = "part";
+    object.area = 10.0f;
+    object.layer_height = 0.2f;
+    plate.bbox_objs.push_back(object);
+
+    nlohmann::json json;
+    plate.to_json(json);
+    REQUIRE(json.contains("first_layer_print_min"));
+    REQUIRE(json.contains("first_layer_print_max"));
+
+    PlateBBoxData restored;
+    restored.from_json(json);
+    CHECK(restored.first_layer_print_min == plate.first_layer_print_min);
+    CHECK(restored.first_layer_print_max == plate.first_layer_print_max);
+    CHECK(restored.bbox_all == plate.bbox_all);
+
+    json.erase("first_layer_print_min");
+    json.erase("first_layer_print_max");
+    PlateBBoxData legacy;
+    REQUIRE_NOTHROW(legacy.from_json(json));
+    CHECK(legacy.first_layer_print_min.empty());
+    CHECK(legacy.first_layer_print_max.empty());
+
+    // Reading legacy data into a reused result must not retain an earlier plate's bounds.
+    restored.from_json(json);
+    CHECK(restored.first_layer_print_min.empty());
+    CHECK(restored.first_layer_print_max.empty());
+}
+
+TEST_CASE("Spiral height bands and their flow settings survive an Orca 3MF round trip", "[3mf][SpiralVase]")
+{
+    ScopedSlic3rTemporaryDir temporary_dir("orca_range_spiral");
+    Model model;
+    model.set_backup_path((temporary_dir.path() / "source_backup").string());
+    ModelObject *object = model.add_object();
+    object->add_volume(make_cube(20., 20., 20.));
+    object->add_instance();
+    DynamicPrintConfig source;
+    source.set_key_value("filament_settings_id", new ConfigOptionStrings{"PLA"});
+    DynamicPrintConfig band;
+    band.set_deserialize_strict({
+        { "range_spiral_mode", true }, { "range_spiral_mode_smooth", true },
+        { "range_spiral_max_xy_smoothing", "75%" },
+        { "range_spiral_starting_flow_ratio", 0.25 },
+        { "range_spiral_finishing_flow_ratio", 0.6 },
+        { "wall_loops", 1 }, { "sparse_infill_density", 0 },
+    });
+    for (const t_layer_height_range &range : {t_layer_height_range{5., 10.}, t_layer_height_range{12., 17.}}) {
+        ModelConfig config;
+        config.assign_config(band);
+        object->layer_config_ranges.emplace(range, config);
+    }
+    const std::string path = (temporary_dir.path() / "range_spiral.3mf").string();
+    StoreParams params;
+    params.path = path;
+    params.model = &model;
+    params.config = &source;
+    params.strategy = SaveStrategy::Zip64 | SaveStrategy::Silence;
+    REQUIRE(store_bbs_3mf(params));
+
+    Model reloaded_model;
+    DynamicPrintConfig reloaded_config;
+    ConfigSubstitutionContext substitutions{ForwardCompatibilitySubstitutionRule::Disable};
+    PlateDataPtrs plates;
+    std::vector<Preset *> presets;
+    bool bbl = false, orca = false;
+    Semver version;
+    const bool loaded = load_bbs_3mf(path.c_str(), &reloaded_config, &substitutions, &reloaded_model,
+        &plates, &presets, &bbl, &orca, &version, nullptr, LoadStrategy::LoadModel | LoadStrategy::LoadConfig);
+    release_PlateData_list(plates);
+    for (Preset *preset : presets)
+        delete preset;
+    REQUIRE(loaded);
+    REQUIRE(reloaded_model.objects.size() == 1);
+    const auto &ranges = reloaded_model.objects.front()->layer_config_ranges;
+    REQUIRE(ranges.size() == 2);
+    for (const auto &[range, config] : ranges) {
+        REQUIRE(object->layer_config_ranges.count(range) == 1);
+        CHECK(config.get().opt_bool("range_spiral_mode"));
+        CHECK(config.get().opt_bool("range_spiral_mode_smooth"));
+        const auto *smoothing = config.get().option<ConfigOptionFloatOrPercent>("range_spiral_max_xy_smoothing");
+        REQUIRE(smoothing != nullptr);
+        CHECK(smoothing->percent);
+        CHECK_THAT(smoothing->value, Catch::Matchers::WithinAbs(75., 1e-6));
+        CHECK_THAT(config.opt_float("range_spiral_starting_flow_ratio"), Catch::Matchers::WithinAbs(0.25, 1e-6));
+        CHECK_THAT(config.opt_float("range_spiral_finishing_flow_ratio"), Catch::Matchers::WithinAbs(0.6, 1e-6));
+    }
+}
+
+TEST_CASE("A non-Bambu Klipper project names its objects as the G-code does", "[3mf][Machine]")
+{
+    const auto stored_object_name = [](const Machine &machine) {
+        ScopedTemporaryFile gcode(".gcode");
+        save_string_file(gcode.path(), "G1 X10 Y10 E1\n");
+
+        Model        model;
+        ModelObject *object = model.add_object();
+        object->name        = "Cube";
+        object->add_volume(make_cube(10., 10., 10.));
+        object->add_instance();
+        ScopedTemporaryDir backup_dir("orca_machine_src");
+        model.set_backup_path(backup_dir.string());
+
+        DynamicPrintConfig cfg = DynamicPrintConfig::full_print_config();
+        cfg.set_deserialize_strict({ { "gcode_flavor", "klipper" } });
+        PlateData plate;
+        plate.plate_index     = 0;
+        plate.gcode_file      = gcode.string();
+        plate.is_sliced_valid = true;
+        plate.objects_and_instances.emplace_back(0, 0);
+        ScopedTemporaryFile file(".3mf");
+        const std::string   path = file.string();
+        StoreParams         sp;
+        sp.path     = path.c_str();
+        sp.model    = &model;
+        sp.config   = &cfg;
+        sp.machine  = machine;
+        sp.strategy = SaveStrategy::Zip64 | SaveStrategy::Silence | SaveStrategy::WithGcode;
+        sp.plate_data_list.push_back(&plate);
+        REQUIRE(store_bbs_3mf(sp));
+
+        std::string slice_info;
+        REQUIRE(read_cad_recipe_entry(path, slice_info, "Metadata/slice_info.config"));
+        const std::string name_attr = "name=\"";
+        const size_t      begin     = slice_info.find(name_attr, slice_info.find("<object "));
+        REQUIRE(begin != std::string::npos);
+        return slice_info.substr(begin + name_attr.size(), slice_info.find('"', begin + name_attr.size()) - begin - name_attr.size());
+    };
+    CHECK(stored_object_name(Machine::from_bambu_flag(false)) == "Cube_id_0_copy_0");
+    CHECK(stored_object_name(Machine::from_bambu_flag(true)) == "Cube");
 }

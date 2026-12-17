@@ -190,6 +190,12 @@ void KBShortcutsDialog::fill_pages()
             fixed(Section::Objects, { "1-9" }, L("Keyboard 1-9: set filament for object/part")),
             fixed(Section::Placement, { shift, any_key }, L("Movement step set to 1mm")),
             fixed(Section::Placement, { ctrl, any_key }, L("Movement in camera space")),
+            // Cmd has other uses on macOS, where a plate is dragged only by its name.
+#if defined(_WIN32)
+            fixed(Section::Placement, { "Win", left_button }, L("Drag a plate to another position")),
+#elif !defined(__APPLE__)
+            fixed(Section::Placement, { "Super", left_button }, L("Drag a plate to another position")),
+#endif
             mouse(Section::Camera, left_button, "left_mouse_drag_action"),
             mouse(Section::Camera, _L("Middle mouse"), "middle_mouse_drag_action"),
             mouse(Section::Camera, _L("Right mouse"), "right_mouse_drag_action"),

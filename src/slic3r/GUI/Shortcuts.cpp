@@ -175,11 +175,17 @@ constexpr std::array<ShortcutInfo, size_t(Shortcut::Count)> shortcut_table = {{
     SHORTCUT(GoToDevice,        "go_to_device",       L("Go to the Device tab"),                                 GLOBAL, {}),
     SHORTCUT(GoToMultiDevice,   "go_to_multi_device", L("Go to the Multi-device tab"),                           GLOBAL, {}),
     SHORTCUT(GoToProject,       "go_to_project",      L("Go to the Project tab"),                                GLOBAL, {}),
+#ifdef SLIC3R_CAD
+    SHORTCUT(GoToParametric,    "go_to_parametric",   L("Go to the Object Design tab"),                          GLOBAL, {}),
+#endif
     SHORTCUT(GoToCalibration,   "go_to_calibration",  L("Go to the Calibration tab"),                            GLOBAL, {}),
     SHORTCUT(TabNext,           "tab_next",           L("Switch to the next tab"),                               GLOBAL, TAB_NEXT_CHORD),
     SHORTCUT(TabPrevious,       "tab_previous",       L("Switch to the previous tab"),                           GLOBAL, TAB_PREVIOUS_CHORD),
     SHORTCUT(ReloadDevicePage,  "reload_device_page", L("Reload the device page"),                               CANVAS, { WXK_F5 }),
     SHORTCUT(KeyboardShortcuts, "keyboard_shortcuts", L("Show keyboard shortcuts list"),                         CANVAS, { '?' }),
+    // Not Ctrl+Shift+R, which ReloadFromDisk holds in the Plater context. Ctrl+Alt would be AltGr on the
+    // Windows layouts that type with it.
+    SHORTCUT(ToggleRunScript,   "toggle_run_script",  L("Show or hide the Run Script panel"),                    GLOBAL, { 'T', CTRL_SHIFT }),
     SHORTCUT(Quit,              "quit",               L("Quit"),                                                 GLOBAL, { 'Q', CTRL }),
 
     // Speed Dial

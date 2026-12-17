@@ -2,18 +2,25 @@
 #include "GUI_Utils.hpp"
 #include "GUI_App.hpp"
 #include "I18N.hpp"
+#include "MsgDialog.hpp"
+#include "format.hpp"
+#include "libslic3r/Config.hpp"
+#include "slic3r/Utils/NetworkAgentFactory.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/format.hpp>
 #include "libslic3r/Utils.hpp"
+#include <boost/log/trivial.hpp>
 #include <string>
 #include <functional>
 #include <wx/event.h>
 #include <wx/settings.h>
 #include <wx/panel.h>
 #include <wx/string.h>
+#include <wx/defs.h>
 #include <wx/gdicmn.h>
 #include <boost/optional/optional.hpp>
 #include <vector>
@@ -27,6 +34,7 @@
 #include <cstring>
 #include <deque>
 #include <fstream>
+#include <thread>
 
 #ifdef _WIN32
     #include <Windows.h>
@@ -36,6 +44,12 @@
 
 #ifdef __WXGTK__
 #include <gtk/gtk.h>
+#include <pango/pangocairo.h>
+#include <pango/pango-context.h>
+#include <pango/pango-font.h>
+#include <pango/pango-language.h>
+#include <pango/pango-types.h>
+#include <map>
 #endif 
 
 #include <wx/toplevel.h>
@@ -46,8 +60,6 @@
 #include <wx/fontutil.h>
 #include <wx/display.h>
 #include <wx/utils.h>
-
-#include "libslic3r/Config.hpp"
 
 namespace Slic3r {
 namespace GUI {
@@ -230,6 +242,122 @@ void open_ms_store_product_page()
 #endif
 }
 
+namespace {
+
+// True when this unresolved value is worth warning about. printer_agent also stores ids of
+// built-in agents (Orca, Bambu Lab, Qidi, ...): those are not plugin capabilities, so the resolver
+// cannot map them and they need no manifest reference. Only a plugin-provided agent that is
+// unavailable is reportable.
+bool is_reportable_unresolved_plugin(const UnresolvedPluginCapability& item)
+{
+    if (item.opt_key != "printer_agent")
+        return true;
+    const PrinterAgentInfo* agent = NetworkAgentFactory::get_printer_agent_info(item.capability_name);
+    return agent == nullptr || agent->is_plugin();
+}
+
+} // namespace
+
+bool has_unresolved_plugin_capabilities(const ConfigBase& config)
+{
+    for (const UnresolvedPluginCapability& item : config.unresolved_plugin_capabilities())
+        if (is_reportable_unresolved_plugin(item))
+            return true;
+    return false;
+}
+
+namespace {
+
+// Appends one row per unresolved plugin-backed value. `preset_name` is empty for a single-preset
+// or project warning and set when several presets are reported together. Returns true if any row
+// was appended, so a batch whose entries are all built-in printer agents stays silent.
+bool append_unresolved_plugin_rows(const ConfigBase& config, const wxString& preset_name, wxString& rows)
+{
+    const std::vector<UnresolvedPluginCapability> unresolved = config.unresolved_plugin_capabilities();
+    if (unresolved.empty())
+        return false;
+
+    const ConfigDef* def      = config.def();
+    bool             appended = false;
+    for (const UnresolvedPluginCapability& item : unresolved) {
+        if (!is_reportable_unresolved_plugin(item))
+            continue;
+
+        const ConfigOptionDef* opt_def = def != nullptr ? def->get(item.opt_key) : nullptr;
+        wxString label = opt_def != nullptr && !opt_def->label.empty() ? _L(opt_def->label) : from_u8(item.opt_key);
+        wxString value = from_u8(item.capability_name);
+        // The message is rendered as a Label, where '&' introduces a mnemonic. Escape both the
+        // translated label and the stored value.
+        label.Replace("&", "&&");
+        value.Replace("&", "&&");
+        if (!rows.IsEmpty())
+            rows += "\n";
+        if (preset_name.IsEmpty()) {
+            // TRN %1% is a setting's label and %2% the plugin capability name stored in that setting.
+            rows += format_wxstr(_L("• %1%: %2%"), label, value);
+        } else {
+            wxString escaped_name = preset_name;
+            escaped_name.Replace("&", "&&");
+            // TRN %1% is a preset name, %2% a setting's label and %3% the plugin capability name.
+            rows += format_wxstr(_L("• %1% — %2%: %3%"), escaped_name, label, value);
+        }
+
+        BOOST_LOG_TRIVIAL(warning) << "Unresolved plugin capability on save: " << item.opt_key
+                                   << " = " << item.capability_name;
+        appended = true;
+    }
+    return appended;
+}
+
+} // namespace
+
+bool confirm_save_with_unresolved_plugins(wxWindow* parent, const ConfigBase& config, SaveSubject subject)
+{
+    wxString rows;
+    if (!append_unresolved_plugin_rows(config, wxString(), rows))
+        return true;
+
+    // TRN %1% is the list of affected settings built above, one "label: value" per line.
+    const wxString message =
+        subject == SaveSubject::Preset
+            ? format_wxstr(_L("The following settings refer to plugins Orca Slicer can't identify on this computer:\n\n%1%\n\n"
+                              "If you save anyway, the preset won't keep the plugin references for these settings. On another computer, "
+                              "Orca Slicer won't know which plugins to offer, and the settings may not work there."),
+                           rows)
+            : format_wxstr(_L("The following settings refer to plugins Orca Slicer can't identify on this computer:\n\n%1%\n\n"
+                              "If you save anyway, the project won't keep the plugin references for these settings. On another computer, "
+                              "Orca Slicer won't know which plugins to offer, and the settings may not work there."),
+                           rows);
+
+    MessageDialog dlg(parent, message, _L("Plugin Not Identified"), wxOK | wxCANCEL | wxICON_WARNING);
+    dlg.SetButtonLabel(wxID_OK, _L("Save anyway"));
+    dlg.SetButtonLabel(wxID_CANCEL, _L("Cancel"), true); // the safe choice gets the focus
+    return dlg.ShowModal() == wxID_OK;
+}
+
+bool confirm_save_presets_with_unresolved_plugins(wxWindow* parent, const std::vector<SaveConfigToCheck>& configs)
+{
+    wxString rows;
+    bool     any = false;
+    for (const SaveConfigToCheck& entry : configs)
+        if (entry.config != nullptr && append_unresolved_plugin_rows(*entry.config, entry.name, rows))
+            any = true;
+    if (!any)
+        return true;
+
+    // TRN %1% is the list of affected presets and settings built above, one "preset — setting: value" per line.
+    const wxString message = format_wxstr(
+        _L("The presets being saved refer to plugins Orca Slicer can't identify on this computer:\n\n%1%\n\n"
+           "If you save anyway, the presets won't keep the plugin references for these settings. On another computer, "
+           "Orca Slicer won't know which plugins to offer, and the settings may not work there."),
+        rows);
+
+    MessageDialog dlg(parent, message, _L("Plugin Not Identified"), wxOK | wxCANCEL | wxICON_WARNING);
+    dlg.SetButtonLabel(wxID_OK, _L("Save anyway"));
+    dlg.SetButtonLabel(wxID_CANCEL, _L("Cancel"), true); // the safe choice gets the focus
+    return dlg.ShowModal() == wxID_OK;
+}
+
 // If called with nullptr, a DPI for the primary monitor is returned.
 int get_dpi_for_window(const wxWindow *window)
 {
@@ -306,6 +434,60 @@ wxFont get_default_font_for_dpi(const wxWindow *window, int dpi)
     }
 #endif
     return wxSystemSettings::GetFont(wxSYS_DEFAULT_GUI_FONT);
+}
+
+bool is_super_key_down()
+{
+#if defined(_WIN32)
+    return wxGetKeyState(WXK_WINDOWS_LEFT) || wxGetKeyState(WXK_WINDOWS_RIGHT);
+#elif defined(__WXGTK__)
+    // wxGetKeyState() does not know this key on Wayland.
+    return (gdk_keymap_get_modifier_state(gdk_keymap_get_for_display(gdk_display_get_default())) & GDK_MOD4_MASK) != 0;
+#else
+    return false;
+#endif
+}
+
+#ifdef _WIN32
+static bool is_windows_key(DWORD key) { return key == VK_LWIN || key == VK_RWIN; }
+
+// The menu opens only if no other key was pressed since the last press of the Windows key, and
+// holding the key repeats that press. So another key has to be sent right before the release.
+static LRESULT CALLBACK start_menu_hook(int code, WPARAM message, LPARAM data)
+{
+    if (code == HC_ACTION && (message == WM_KEYUP || message == WM_SYSKEYUP) &&
+        is_windows_key(reinterpret_cast<const KBDLLHOOKSTRUCT*>(data)->vkCode)) {
+        constexpr WORD UNASSIGNED_KEY = 0xE8;
+        INPUT          inputs[2]      = {};
+        inputs[0].type = inputs[1].type = INPUT_KEYBOARD;
+        inputs[0].ki.wVk = inputs[1].ki.wVk = UNASSIGNED_KEY;
+        inputs[1].ki.dwFlags = KEYEVENTF_KEYUP;
+        SendInput(2, inputs, sizeof(INPUT));
+    }
+    return CallNextHookEx(nullptr, code, message, data);
+}
+#endif
+
+void suppress_start_menu()
+{
+#ifdef _WIN32
+    static std::atomic<bool> watching{ false };
+    if (watching.exchange(true))
+        return;
+
+    // Windows skips a hook whose thread is busy, as the main one is while a plate moves.
+    std::thread([] {
+        const HHOOK hook = SetWindowsHookExW(WH_KEYBOARD_LL, start_menu_hook, GetModuleHandleW(nullptr), 0);
+        const UINT_PTR timer = SetTimer(nullptr, 0, 50, nullptr);
+        MSG message;
+        while (hook != nullptr && timer != 0 && ((GetAsyncKeyState(VK_LWIN) | GetAsyncKeyState(VK_RWIN)) & 0x8000) != 0 &&
+               GetMessageW(&message, nullptr, 0, 0) > 0) {}
+        KillTimer(nullptr, timer);
+        if (hook != nullptr)
+            UnhookWindowsHookEx(hook);
+        watching = false;
+    }).detach();
+#endif
 }
 
 bool check_dark_mode() {
@@ -664,6 +846,34 @@ void RemoveInputBorder(wxWindow* win)
         "class \"GtkEntry\" style \"no-padding-entry\""
     );
 #endif
+}
+
+int GetInputTextHeight(wxWindow* win)
+{
+    const int char_height = win->GetCharHeight();
+    GtkWidget* widget = win->GetHandle();
+    PangoContext* ctx = widget ? gtk_widget_get_pango_context(widget) : nullptr;
+    if (!ctx)
+        return char_height;
+
+    // ORCA: GetCharHeight() only measures "H" in the primary font. Text in the UI language may fall back to taller
+    // fonts (e.g. Thai tone marks), which the language metrics include. Pango shapes a sample text of the language
+    // to compute them, so cache them per font, language and resolution.
+    const wxFont font = win->GetFont();
+    PangoFontDescription* desc = font.GetNativeFontInfo()->description;
+    const std::string lang = into_u8(wxGetApp().current_language_code());
+    char* desc_str = pango_font_description_to_string(desc);
+    const std::string key = std::string(desc_str) + '|' + lang + '|' + std::to_string(pango_cairo_context_get_resolution(ctx));
+    g_free(desc_str);
+
+    static std::map<std::string, int> line_heights;
+    auto it = line_heights.find(key);
+    if (it == line_heights.end()) {
+        PangoFontMetrics* metrics = pango_context_get_metrics(ctx, desc, lang.empty() ? nullptr : pango_language_from_string(lang.c_str()));
+        it = line_heights.emplace(key, PANGO_PIXELS_CEIL(pango_font_metrics_get_ascent(metrics) + pango_font_metrics_get_descent(metrics))).first;
+        pango_font_metrics_unref(metrics);
+    }
+    return std::max(char_height, it->second);
 }
 
 void SetGaugeColor(wxGauge* gauge, const wxString& barColor, const wxString& troughColor)

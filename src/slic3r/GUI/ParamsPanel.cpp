@@ -11,6 +11,9 @@
 #include "MainFrame.hpp"
 #include "GUI_App.hpp"
 #include "Plater.hpp"
+#include "PartPlate.hpp"
+#include "GUI_ObjectSettings.hpp"
+#include "libslic3r/Model.hpp"
 
 #include "Widgets/Label.hpp"
 #include "Widgets/SwitchButton.hpp"
@@ -36,6 +39,7 @@
 #include <wx/timer.h>
 #include <cstddef>
 #include <boost/log/trivial.hpp>
+#include <boost/format.hpp>
 #include <wx/wupdlock.h>
 #include <vector>
 
@@ -273,9 +277,9 @@ ParamsPanel::ParamsPanel( wxWindow* parent, wxWindowID id, const wxPoint& pos, c
 
     if (dynamic_cast<Notebook*>(parent)) {
         // BBS: new layout
-        m_top_panel = new StaticBox(this, wxID_ANY, wxDefaultPosition);
-        m_top_panel->SetBackgroundColor(0xF8F8F8);
-        m_top_panel->SetBackgroundColor2(0xF1F1F1);
+        m_top_panel = new StaticBox(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL | wxBORDER_NONE);
+        m_top_panel->SetBackgroundColor(0xF1F1F1);
+        m_top_panel->SetCornerRadius(0);
 
         m_process_icon = new ScalableButton(m_top_panel, wxID_ANY, "process");
 
@@ -283,9 +287,10 @@ ParamsPanel::ParamsPanel( wxWindow* parent, wxWindowID id, const wxPoint& pos, c
 
         //int width, height;
         // BBS: new layout
-        m_mode_region = new SwitchButton(m_top_panel);
-        m_mode_region->SetMaxSize({em_unit(this) * 12, -1});
-        m_mode_region->SetLabels(_L("Global"), _L("Objects"));
+        m_mode_region = new MultiSwitchButton(m_top_panel);
+        m_mode_region->SetFitToOptions();
+        m_mode_region->SetOptions({_L("Global"), _L("Plate"), _L("Objects")});
+        m_mode_region->SetSelection(mrGlobal);
         //m_mode_region->GetSize(&width, &height);
         m_tips_arrow = new ScalableButton(m_top_panel, wxID_ANY, "tips_arrow");
         m_tips_arrow->Hide();
@@ -416,7 +421,7 @@ ParamsPanel::ParamsPanel( wxWindow* parent, wxWindowID id, const wxPoint& pos, c
     //m_page_view->SetScrollRate( 5, 5 );
 
     if (m_mode_region)
-        m_mode_region->Bind(wxEVT_TOGGLEBUTTON, &ParamsPanel::OnToggled, this);
+        m_mode_region->Bind(wxCUSTOMEVT_MULTISWITCH_SELECTION, &ParamsPanel::OnToggled, this);
     //Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { wxGetApp().plater()->search(false); }, wxID_FIND);
     //m_export_to_file->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { wxGetApp().mainframe->export_config(); });
     //m_import_from_file->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) { wxGetApp().mainframe->load_config_file(); });
@@ -619,8 +624,20 @@ void ParamsPanel::set_active_tab(wxPanel* tab)
     Tab* cur_tab = dynamic_cast<Tab *> (tab);
 
     if (cur_tab == nullptr) {
-        if (!m_mode_region->GetValue()) {
+        const int mode = m_mode_region->GetSelection();
+        if (mode != mrPlate && m_object_tab_holds_plate_objects) {
+            // Give the tabs back the object list's selection; that calls this again.
+            m_object_tab_holds_plate_objects = false;
+            if (wxGetApp().obj_settings()->update_settings_list())
+                return;
+            if (m_tab_print_object)
+                ((TabPrintModel*) m_tab_print_object)->set_model_config({});
+        }
+        if (mode == mrGlobal) {
             cur_tab = (Tab*) m_tab_print;
+        } else if (mode == mrPlate) {
+            if (load_current_plate_objects())
+                cur_tab = (Tab*) m_tab_print_object;
         } else if (m_tab_print_part && ((TabPrintModel*) m_tab_print_part)->has_model_config()) {
             cur_tab = (Tab*) m_tab_print_part;
         } else if (m_tab_print_layer && ((TabPrintModel*)m_tab_print_layer)->has_model_config()) {
@@ -631,7 +648,7 @@ void ParamsPanel::set_active_tab(wxPanel* tab)
             cur_tab = (Tab*)m_tab_print_plate;
         }
         Show(cur_tab != nullptr);
-        wxGetApp().sidebar().show_object_list(m_mode_region->GetValue());
+        wxGetApp().sidebar().show_object_list(mode == mrObjects);
         if (m_current_tab == cur_tab)
             return;
         if (cur_tab)
@@ -724,7 +741,7 @@ void ParamsPanel::msw_rescale()
     if (m_mode_sizer)
         m_mode_sizer->SetMinSize(-1, 3 * em_unit(this));
     if (m_mode_region)
-        ((SwitchButton* )m_mode_region)->Rescale();
+        m_mode_region->Rescale();
     if (m_mode_icon) m_mode_icon->msw_rescale();
     if (m_mode_view)
     {
@@ -739,18 +756,43 @@ void ParamsPanel::msw_rescale()
 
 void ParamsPanel::switch_to_global()
 {
-    m_mode_region->SetValue(false);
+    m_mode_region->SetSelection(mrGlobal);
     set_active_tab(nullptr);
 }
 
 void ParamsPanel::switch_to_object(bool with_tips)
 {
-    m_mode_region->SetValue(true);
+    m_mode_region->SetSelection(mrObjects);
     set_active_tab(nullptr);
     if (with_tips) {
         m_highlighter.init(std::pair(m_tips_arrow, &m_tips_arror_blink), m_top_panel);
         m_highlighter.blink();
     }
+}
+
+bool ParamsPanel::load_current_plate_objects()
+{
+    auto tab_object = dynamic_cast<TabPrintModel*>(m_tab_print_object);
+    PartPlate* plate = wxGetApp().plater()->get_partplate_list().get_curr_plate();
+    if (tab_object == nullptr || plate == nullptr)
+        return false;
+    // The same as selecting all of the plate's objects in the object list: the tab shows the values
+    // they share, leaves the others blank, and writes an edit to every object.
+    std::map<ObjectBase*, ModelConfig*> object_configs;
+    for (ModelObject* object : plate->get_objects_on_this_plate())
+        object_configs.emplace(object, &object->config);
+    for (auto tab : {m_tab_print_plate, m_tab_print_part, m_tab_print_layer})
+        if (tab)
+            ((TabPrintModel*) tab)->set_model_config({});
+    tab_object->set_model_config(object_configs);
+    m_object_tab_holds_plate_objects = true;
+    return !object_configs.empty();
+}
+
+void ParamsPanel::on_current_plate_changed()
+{
+    if (m_mode_region && m_mode_region->GetSelection() == mrPlate)
+        set_active_tab(nullptr);
 }
 
 void ParamsPanel::notify_object_config_changed()
@@ -778,17 +820,13 @@ void ParamsPanel::notify_object_config_changed()
     }
     if (has_config == m_has_object_config) return;
     m_has_object_config = has_config;
-    if (has_config)
-        m_mode_region->SetTextColor2(StateColor(std::pair{0xfffffe, (int) StateColor::Checked}, std::pair{wxGetApp().get_label_clr_modified(), 0}));
-    else
-        m_mode_region->SetTextColor2(StateColor());
-    m_mode_region->Rescale();
+    m_mode_region->SetModified(mrObjects, has_config);
 }
 
 void ParamsPanel::switch_to_object_if_has_object_configs()
 {
     if (m_has_object_config)
-        m_mode_region->SetValue(true);
+        m_mode_region->SetSelection(mrObjects);
     set_active_tab(nullptr);
 }
 
@@ -809,93 +847,11 @@ void ParamsPanel::free_sizers()
     m_button_sizer = nullptr;
 }
 
-void ParamsPanel::delete_subwindows()
-{
-    if (m_title_label)
-    {
-        delete m_title_label;
-        m_title_label = nullptr;
-    }
-
-    if (m_mode_region)
-    {
-        delete m_mode_region;
-        m_mode_region = nullptr;
-    }
-
-    if (m_mode_view)
-    {
-        m_mode_view = nullptr;
-    }
-
-    if (m_mode_icon) // ORCA m_title_view replacement
-    {
-        delete m_mode_icon;
-        m_mode_icon = nullptr;
-    }
-
-    if (m_search_btn)
-    {
-        delete m_search_btn;
-        m_search_btn = nullptr;
-    }
-
-    if (m_staticline_print)
-    {
-        delete m_staticline_print;
-        m_staticline_print = nullptr;
-    }
-
-    if (m_staticline_print_part)
-    {
-        delete m_staticline_print_part;
-        m_staticline_print_part = nullptr;
-    }
-
-    if (m_staticline_print_object)
-    {
-        delete m_staticline_print_object;
-        m_staticline_print_object = nullptr;
-    }
-
-    if (m_staticline_filament)
-    {
-        delete m_staticline_filament;
-        m_staticline_filament = nullptr;
-    }
-
-    if (m_staticline_printer)
-    {
-        delete m_staticline_printer;
-        m_staticline_printer = nullptr;
-    }
-
-    if (m_export_to_file)
-    {
-        delete m_export_to_file;
-        m_export_to_file = nullptr;
-    }
-
-    if (m_import_from_file)
-    {
-        delete m_import_from_file;
-        m_import_from_file = nullptr;
-    }
-
-    if (m_page_view)
-    {
-        delete m_page_view;
-        m_page_view = nullptr;
-    }
-}
-
 ParamsPanel::~ParamsPanel()
 {
 #if 0
     free_sizers();
     delete m_top_sizer;
-
-    delete_subwindows();
 #endif
     // BBS: fix double destruct of OG_CustomCtrl
     Tab* cur_tab = dynamic_cast<Tab*> (m_current_tab);

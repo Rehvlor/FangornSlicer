@@ -4,6 +4,8 @@
 #include <functional>
 #include <string>
 
+struct indexed_triangle_set;
+
 namespace Slic3r {
 
 class TriangleMesh;
@@ -24,5 +26,9 @@ struct MeshRepairStats
 // throw to cancel. See docs/HLSD/mesh-repair.md.
 bool repair_mesh(TriangleMesh &mesh, MeshRepairStats *stats = nullptr, std::string *error = nullptr,
                  const std::function<void(int)> &progress = {});
+
+// Takes out the triangles of a closed mesh thinner than height without opening it: their short side is collapsed or
+// their long one flipped. Returns false, leaving the mesh untouched, if it is not a closed 2-manifold by its indices.
+bool remove_flat_triangles(indexed_triangle_set &its, double height);
 
 } // namespace Slic3r

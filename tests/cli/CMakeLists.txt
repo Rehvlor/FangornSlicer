@@ -55,6 +55,14 @@ set_tests_properties(cli_filament_colour_count PROPERTIES
     SKIP_RETURN_CODE 77
     TIMEOUT 300)
 
+add_test(NAME cli_load_filaments_count
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_cli_load_filaments_count.sh $<TARGET_FILE:OrcaSlicer> ${ORCA_CLI_TEST_PYTHON}
+        ${CMAKE_SOURCE_DIR}/resources/profiles/BBL)
+set_tests_properties(cli_load_filaments_count PROPERTIES
+    LABELS "CLI;RequiresApp"
+    SKIP_RETURN_CODE 77
+    TIMEOUT 300)
+
 add_test(NAME cli_malformed_input
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_cli_malformed_input.sh $<TARGET_FILE:OrcaSlicer> ${ORCA_CLI_TEST_PYTHON})
 set_tests_properties(cli_malformed_input PROPERTIES
@@ -77,3 +85,11 @@ set_tests_properties(cli_retarget_plate_grid PROPERTIES
     LABELS "CLI;RequiresApp"
     SKIP_RETURN_CODE 77
     TIMEOUT 900)
+
+add_test(NAME cli_prime_tower_offset_bed
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_cli_prime_tower_offset_bed.sh $<TARGET_FILE:OrcaSlicer> ${ORCA_CLI_TEST_PYTHON}
+        ${CMAKE_SOURCE_DIR}/resources/profiles/Flashforge)
+set_tests_properties(cli_prime_tower_offset_bed PROPERTIES
+    LABELS "CLI;RequiresApp"
+    SKIP_RETURN_CODE 77
+    TIMEOUT 600)

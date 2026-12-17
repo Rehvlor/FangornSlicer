@@ -36,7 +36,7 @@
 #include "Lazy.hpp"
 
 class ModeSwitchButton;
-class SwitchButton;
+class MultiSwitchButton;
 class StaticBox;
 
 namespace Slic3r {
@@ -74,7 +74,6 @@ class ParamsPanel : public wxPanel
 
 	private:
         void free_sizers();
-        void delete_subwindows();
         void refresh_tabs();
 
 	protected:
@@ -85,7 +84,10 @@ class ParamsPanel : public wxPanel
         StaticBox* m_top_panel{ nullptr };
         ScalableButton* m_process_icon{ nullptr };
         wxStaticText* m_title_label { nullptr };
-        SwitchButton* m_mode_region { nullptr };
+        // Positions of the switch's options.
+        enum ModeRegion { mrGlobal = 0, mrPlate = 1, mrObjects = 2 };
+        // Which process settings the panel shows: one of the ModeRegion values.
+        MultiSwitchButton* m_mode_region { nullptr };
         ScalableButton *m_tips_arrow{nullptr};
         bool m_tips_arror_blink{false};
         ScalableButton* m_mode_icon { nullptr }; // ORCA
@@ -142,6 +144,8 @@ class ParamsPanel : public wxPanel
         } m_settings_page_prebuild{ *this };
 
         bool m_has_object_config { false };
+        // The object tab holds the current plate's objects for the Plate mode, not the object list's selection.
+        bool m_object_tab_holds_plate_objects { false };
 
         struct Highlighter
         {
@@ -159,6 +163,9 @@ class ParamsPanel : public wxPanel
         } m_highlighter;
 
         void OnToggled(wxCommandEvent& event);
+        // Loads every object on the current plate into the object tab, so that an edit changes all of
+        // them at once. Returns false when the plate has no object.
+        bool load_current_plate_objects();
 
 	public:
 		ParamsPanel( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( 1800,1080 ), long style = wxTAB_TRAVERSAL, const wxString& type = wxEmptyString );
@@ -179,6 +186,8 @@ class ParamsPanel : public wxPanel
         void msw_rescale();
         void switch_to_global();
         void switch_to_object(bool with_tips = false);
+        // Shows the objects of the newly selected plate if the Plate mode is active.
+        void on_current_plate_changed();
 
         void notify_object_config_changed();
         void switch_to_object_if_has_object_configs();

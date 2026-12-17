@@ -31141,6 +31141,74 @@ msgid "The surface of this object was not closed. The copy in the drawing was re
 msgstr "A superfície deste objeto não era fechada. A cópia no desenho foi reparada."
 
 # AI Translated
+msgid "Pull face"
+msgstr "Puxar face"
+
+# AI Translated
+msgid "There is no room to move it that far without changing what is behind it"
+msgstr "Não há espaço para movê-la tanto sem mudar o que está atrás dela"
+
+# AI Translated
+msgid "The body cannot be lengthened here. Choose something else under What moves."
+msgstr "O corpo não pode ser alongado aqui. Escolha outra opção em O que se move."
+
+# AI Translated
+msgid "Cutout"
+msgstr "Recorte"
+
+# AI Translated
+msgid "Attached part"
+msgstr "Parte anexada"
+
+# AI Translated
+msgid "The holes and parts of this object could not be separated, so it stays one solid."
+msgstr "Não foi possível separar os furos e as partes deste objeto, então ele continua um sólido só."
+
+# AI Translated
+msgid "No holes or attached parts were found. They are found where they start on a flat face."
+msgstr "Nenhum furo ou parte anexada foi encontrado. Eles são encontrados quando começam em uma face plana."
+
+# AI Translated
+msgid "Click the flat face or wall to move"
+msgstr "Clique na face plana ou na parede a mover"
+
+# AI Translated
+msgid "Drag the arrow on the face, or type the distance"
+msgstr "Arraste a seta na face ou digite a distância"
+
+# AI Translated
+msgid "Each hole and each part on a flat face becomes a step of its own, to select, move or change"
+msgstr "Cada furo e cada parte em uma face plana vira um passo próprio, para selecionar, mover ou alterar"
+
+# AI Translated
+msgid "Separate holes and parts"
+msgstr "Separar furos e partes"
+
+# AI Translated
+#, possible-c-format, possible-boost-format
+msgid "The face and what is up to %s mm behind it"
+msgstr "A face e o que está até %s mm atrás dela"
+
+# AI Translated
+msgid "What moves"
+msgstr "O que se move"
+
+# AI Translated
+msgid "Only the face"
+msgstr "Somente a face"
+
+# AI Translated
+#, possible-boost-format
+msgid ""
+"Holes and cutouts in this object: %1%. Attached parts: %2%.\n"
+"\n"
+"Bring each one as a step of its own, to select, move or change it? Otherwise the object comes as one solid."
+msgstr ""
+"Furos e recortes neste objeto: %1%. Partes anexadas: %2%.\n"
+"\n"
+"Trazer cada um como um passo próprio, para selecionar, mover ou alterar? Caso contrário, o objeto vem como um sólido só."
+
+# AI Translated
 msgctxt "Keyboard Shortcut"
 msgid "Ins"
 msgstr "Ins"

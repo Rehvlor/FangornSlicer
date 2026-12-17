@@ -40,6 +40,8 @@ const Position = {
   placed: (f) => (App.built.placed || {})[f.id],
   // The box around a body, or around what a feature added or cut.
   box: (id) => App.built.bodies.find((b) => b.id === id) || (App.built.placed || {})[id],
+  // The box its position is measured from: of the object, or of the solid that step made alone.
+  refBox: (f) => (f.from.step && (App.built.placed || {})[f.from.ref]) || Position.box(f.from.ref),
   // The axes it can move along. A hole stays on its face.
   axes(f) { const at = Position.placed(f); return at ? at.axes.map((i) => AXES[i]) : AXES; },
   side: (f, axis) => (f.from && f.from[axis]) || "c",
@@ -54,7 +56,7 @@ const Position = {
 
   // The rest change the document, inside App.change(). The feature stays where it is.
   setSide(f, axis, side) {
-    const own = Position.placed(f), ref = Position.box(f.from.ref);
+    const own = Position.placed(f), ref = Position.refBox(f);
     f.from[axis] = side;
     if (own) Position.settling = { id: f.id, min: own.min, max: own.max };
     if (own && ref) f.p[axis] = Position.distance(side, own, ref, AXES.indexOf(axis));
@@ -97,8 +99,13 @@ const Position = {
   // ---- The distance between two objects -------------------------------------------------------
 
   // What was clicked: the hole, cut or joined solid that made the face, or else the body.
+  // The feature that made a face. An edge is of the later of its two: the rim of a hole is of the hole.
+  madeBy(ref) {
+    const ids = (ref || "").split("|").map((name) => name.split(/[.#(]/)[0]);
+    return App.doc.features.filter((f) => ids.includes(f.id)).pop();
+  },
   objectAt(hit) {
-    const made = hit.ref && App.feature(hit.ref.split(/[.|#(]/)[0]);
+    const made = Position.madeBy(hit.ref);
     const attached = made && !makesBody(made) && (FEATURES[made.type].solid || made.type === "hole");
     return { kind: "object", body: hit.body, ref: attached ? made.id : hit.body };
   },

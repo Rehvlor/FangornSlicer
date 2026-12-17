@@ -4,6 +4,7 @@
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/BuildVolume.hpp"
+#include "libslic3r/CAD/ParametricParts.hpp"
 #include "libslic3r/CAD/SketchImport.hpp"
 #include "libslic3r/Emboss.hpp"
 #include "libslic3r/Format/STL.hpp"
@@ -231,6 +232,8 @@ void ParametricPanel::handle(const json& message)
         open_drawing();
     else if (command == "param_save")
         save_drawing(value_of(message, "doc"));
+    else if (command == "param_separate")
+        separate(message);
     else if (command == "param_save_project") {
         // The plater forgets the mark when its own undo returns to the saved state.
         Plater* plater = wxGetApp().plater();
@@ -431,6 +434,68 @@ static void drop_taken_matrix(ModelObject& object, ModelVolume& part, const Tran
     object.invalidate_bounding_box();
 }
 
+// A part on its way to the page, with the name of the volume it was, if any.
+struct NamedPart
+{
+    MeshPart    part;
+    std::string name;
+};
+
+// The parts as the page makes steps of them. `center` is the middle of the solid, which it is placed by.
+static json describe(const std::vector<NamedPart>& parts)
+{
+    json out = json::array();
+    for (const NamedPart& n : parts) {
+        const MeshPart& part = n.part;
+        json            j    = { { "op", part.cut ? "cut" : "add" }, { "name", n.name } };
+        Vec3d           center;
+        if (part.round) {
+            const MeshPart::Round& r      = *part.round;
+            const auto             degree = [](double a) { return std::round(Geometry::rad2deg(a) * 1e4) / 1e4; };
+            center    = r.start + r.axis * (0.5 * r.height);
+            j["type"] = "cylinder";
+            // Upright, then turned about X and Y onto its axis.
+            j["p"]    = { { "d", std::round(r.diameter * 1e2) / 1e2 }, { "h", std::round(r.height * 1e3) / 1e3 },
+                          { "rx", degree(-std::asin(std::clamp(r.axis.y(), -1., 1.))) }, { "ry", degree(std::atan2(r.axis.x(), r.axis.z())) } };
+            j["open"] = r.open_start && r.open_end ? "both" : r.open_start ? "start" : r.open_end ? "end" : "none";
+        } else {
+            TriangleMesh        mesh(part.mesh);
+            const BoundingBoxf3 box = mesh.bounding_box();
+            center = box.center();
+            mesh.translate(-Vec3f(float(center.x()), float(center.y()), float(box.min.z())));
+            j["type"] = "mesh";
+            j["mesh"] = ParametricModel::mesh_data(mesh.its);
+            j["p"]    = { { "x", center.x() }, { "y", center.y() }, { "z", box.min.z() } };
+        }
+        j["center"] = { center.x(), center.y(), center.z() };
+        out.push_back(std::move(j));
+    }
+    return out;
+}
+
+// The volume a body made of the parts has to have, or 0 when surfaces may overlap, which hides it.
+static double volume_to_expect(const indexed_triangle_set& whole) { return its_split(whole).size() == 1 ? std::abs(its_volume(whole)) : 0.; }
+
+void ParametricPanel::separate(const json& message)
+{
+    json feature = { { "mesh", value_of(message, "mesh") }, { "p", value_of(message, "p") } };
+    // Where it is, also when it is measured from another object.
+    if (const json at = value_of(message, "at"); at.is_array() && at.size() == 3 && feature["p"].is_object())
+        for (int i = 0; i < 3; ++i)
+            feature["p"][i == 0 ? "x" : i == 1 ? "y" : "z"] = at[i];
+    wxBusyCursor               busy;
+    const indexed_triangle_set whole = ParametricModel::feature_mesh(feature);
+    std::vector<NamedPart>     parts;
+    for (MeshPart& part : separate_parts(whole))
+        parts.push_back({ std::move(part), {} });
+    json answer = { { "command", "separated" }, { "generation", value_of(message, "generation") }, { "id", value_of(message, "id") } };
+    if (parts.size() > 1) {
+        answer["parts"]  = describe(parts);
+        answer["volume"] = volume_to_expect(whole);
+    }
+    post(answer);
+}
+
 void ParametricPanel::take_from_plate(int object_index, int instance_index)
 {
     Plater* plater = wxGetApp().plater();
@@ -484,7 +549,7 @@ void ParametricPanel::take_from_plate(int object_index, int instance_index)
         mesh = part->mesh();
         mesh.transform(part->get_matrix(), true);
     } else
-        mesh = Plater::combine_mesh_fff(object, -1);
+        mesh = Plater::combine_mesh_fff(object, -2); // -1 would add every instance, each in its place
     mesh.transform(instance.get_matrix_no_offset(), true);
     // Only the copy is repaired: the object changes when the drawing is sent back.
     const bool open     = its_num_open_edges(mesh.its) > 0;
@@ -493,29 +558,93 @@ void ParametricPanel::take_from_plate(int object_index, int instance_index)
         show_error(plater, _L("The surface of this object encloses no volume, so it cannot become a solid."));
         return;
     }
+
+    // The volumes of the object and what is found in its mesh, each to become a step of the drawing.
+    std::vector<NamedPart> parts;
+    if (single)
+        for (MeshPart& part : separate_parts(mesh.its))
+            parts.push_back({ std::move(part), {} });
+    else {
+        std::vector<NamedPart> cuts;
+        for (const ModelVolume* volume : object.volumes) {
+            if (!volume->is_model_part() && !volume->is_negative_volume())
+                continue;
+            TriangleMesh piece = volume->mesh();
+            piece.transform(instance.get_matrix_no_offset() * volume->get_matrix(), true);
+            if (!closed(piece)) {
+                parts.clear();
+                cuts.clear();
+                break;
+            }
+            if (volume->is_negative_volume())
+                cuts.push_back({ MeshPart{ piece.its, true, std::nullopt }, volume->name });
+            else if (!parts.empty())
+                parts.push_back({ MeshPart{ piece.its, false, std::nullopt }, volume->name });
+            else
+                // What is joined later fills the holes of the first one, as it does when slicing.
+                for (MeshPart& part : separate_parts(piece.its))
+                    parts.push_back({ std::move(part), {} });
+        }
+        if (!parts.empty()) // a negative volume cuts all others
+            parts.insert(parts.end(), std::make_move_iterator(cuts.begin()), std::make_move_iterator(cuts.end()));
+    }
+    if (parts.size() > 1) {
+        const auto    holes = std::count_if(parts.begin(), parts.end(), [](const NamedPart& p) { return p.part.cut; });
+        MessageDialog dialog(plater, format_wxstr(_L("Holes and cutouts in this object: %1%. Attached parts: %2%.\n\n"
+                                                     "Bring each one as a step of its own, to select, move or change it? Otherwise the object comes as one solid."),
+                                                  holes, int(parts.size()) - 1 - holes),
+                             _L("Object Design"), wxYES_NO | wxCANCEL | wxICON_QUESTION);
+        const int answer = dialog.ShowModal();
+        if (answer != wxID_YES && answer != wxID_NO)
+            return;
+        if (answer == wxID_NO)
+            parts.clear();
+    } else
+        parts.clear();
+    const double volume = single ? volume_to_expect(mesh.its) : 0.;
+
     // Every triangle that is not part of a flat area becomes a face, at about a second per thousand.
-    constexpr uint32_t MANY = 10000;
-    if (mesh.its.indices.size() > MANY) {
+    constexpr uint32_t MANY  = 10000;
+    size_t             count = parts.empty() ? mesh.its.indices.size() : 0;
+    for (const NamedPart& n : parts)
+        if (!n.part.round)
+            count += n.part.mesh.indices.size();
+    if (count > MANY) {
         MessageDialog dialog(plater, format_wxstr(_L("Triangles in this object: %1%. With more than %2%, each step in the drawing may take long.\n\n"
                                                      "Simplify the copy in the drawing? The object on the plate changes only when you send the drawing back."),
-                                                  mesh.its.indices.size(), MANY),
+                                                  count, MANY),
                              _L("Object Design"), wxYES_NO | wxCANCEL | wxICON_QUESTION);
         const int answer = dialog.ShowModal();
         if (answer != wxID_YES && answer != wxID_NO)
             return;
         if (answer == wxID_YES) {
-            indexed_triangle_set its = mesh.its;
-            its_quadric_edge_collapse(its, MANY);
-            TriangleMesh simple(std::move(its));
-            if (closed(simple))
-                mesh = std::move(simple);
+            auto simplify = [&closed](const indexed_triangle_set& from, uint32_t triangles) {
+                indexed_triangle_set its = from;
+                its_quadric_edge_collapse(its, triangles);
+                TriangleMesh simple(std::move(its));
+                return closed(simple) ? std::move(simple.its) : from;
+            };
+            mesh = TriangleMesh(simplify(mesh.its, MANY));
+            for (NamedPart& n : parts) // each in proportion, but none down to nothing
+                if (const size_t own = n.part.mesh.indices.size(); !n.part.round && own > 200)
+                    n.part.mesh = simplify(n.part.mesh, uint32_t(std::max<size_t>(200, own * MANY / count)));
         }
     }
     const BoundingBoxf3 box = mesh.bounding_box();
-    mesh.translate(-Vec3f(float(box.center().x()), float(box.center().y()), float(box.min.z())));
-    json message = { { "command", "take" }, { "name", object.name }, { "mesh", ParametricModel::mesh_data(mesh.its) }, { "width", box.size().x() } };
+    const Vec3d         origin(box.center().x(), box.center().y(), box.min.z());
+    mesh.translate(-origin.cast<float>());
+    for (NamedPart& n : parts) {
+        its_translate(n.part.mesh, Vec3f(-origin.cast<float>()));
+        if (n.part.round)
+            n.part.round->start -= origin;
+    }
+    json message = { { "command", "take" }, { "name", object.name }, { "mesh", ParametricModel::mesh_data(mesh.its) } };
     if (single && object.instances.size() == 1)
         message["object"] = object.id().id; // sending back changes it in place
+    if (!parts.empty()) {
+        message["parts"]  = describe(parts);
+        message["volume"] = volume;
+    }
     if (open)
         message["notice"] = _u8L("The surface of this object was not closed. The copy in the drawing was repaired.");
     show(std::move(message));

@@ -70,6 +70,22 @@ each other. The six sides of the reference are thus the `min` and `max` of the t
 - *Distance* sets `from` on the first of two picked objects. A body that others were cut from or joined to gets
   a `move` feature instead, which carries them along.
 
+### Pulling a face
+
+`pull` moves a flat face of a body by `p.d` so that the body gets longer or shorter while everything else keeps
+its shape. Scaling would distort holes and walls, and moving only the face would thicken the wall it belongs to.
+Instead the body is cut across the way of the face at a depth where its section does not change, the part in
+front is moved, and the gap is filled with that section, or the overlap removed.
+
+- Such depths are those where every face that reaches them runs along the way (`straight_depths`). The kernel
+  reports them in `pulled` and the page offers them as *What moves*.
+- Without a choice in `moves`, a thin wall in front of a hollow is moved whole, with the holes in it; any other
+  face moves alone (`usual_cut`).
+- Faces of a mesh are not exactly flat or square, so differences up to `UNEVEN` are taken as none. The result has
+  to be a valid, closed solid, or the step reports `pull_failed`.
+- Positions measured from the body (`from`) normally read it as it is then. `from.step` reads the solid that
+  the feature made instead, so that a hole taken apart from a mesh keeps its place.
+
 ### Failures
 
 A feature that cannot be built is skipped and reported by a code (`ParametricError`), which the page
@@ -97,12 +113,20 @@ name, a new object is made and nothing of the user's is overwritten.
 
 ### Objects from the plate
 
-*Open in Object Design*, in the menu of an object, adds it to the drawing as a `mesh` feature, or just
-selects the body if the object is already one of the drawing. The feature holds the triangles of the
+*Open in Object Design*, in the menu of an object, starts a new drawing with it as a `mesh` feature, or just
+selects the body if the object is already one of the drawing. Undo brings the previous drawing back. The feature holds the triangles of the
 whole object, float and 32-bit index arrays in base64, as it stood on the plate: centred, resting on the
 bed, with its rotation and scale applied. `mesh_to_brep` turns them into a solid with one face per flat
 area, and each separate shell becomes a piece or, when inside out, a void.
 
+- The parts of the object come as steps of their own, if the user agrees, to be selected, moved or changed:
+  its model parts and negative volumes, or, in one fused mesh, what `separate_parts()` recognises. That is
+  whatever starts inside the border of a flat face: holes and cavities are closed into solids that cut, and parts
+  standing on the face into solids that join. Round holes become cylinders, whose diameter can be edited. Holes in
+  curved sides and notches open to an edge are not found, and stay in the solid.
+- The volume of what a fused mesh came apart into is compared with that of the mesh. If it differs, it stays one
+  solid.
+- A cutting cylinder with `open` goes on a little past those ends, so that it leaves no skin on the surface.
 - The surface has to be closed. The panel repairs an open one with `repair_mesh()`, in the copy only, and refuses
   it if it encloses no volume.
 - Closed means by the indices of the triangles. A repaired mesh has separate vertices at the same position where

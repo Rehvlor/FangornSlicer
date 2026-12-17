@@ -624,6 +624,8 @@ if (SLIC3R_CAD)
             CAD/ParametricExpr.hpp
             CAD/ParametricModel.cpp
             CAD/ParametricModel.hpp
+            CAD/ParametricParts.cpp
+            CAD/ParametricParts.hpp
             CAD/ParametricSketch.cpp
             CAD/ParametricSketch.hpp
             CAD/ParametricTopology.cpp

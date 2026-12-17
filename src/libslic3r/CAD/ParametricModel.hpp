@@ -33,14 +33,18 @@ public:
     // A mesh as the `mesh` of a feature of that type keeps it.
     static nlohmann::json mesh_data(const indexed_triangle_set& its);
 
+    // The triangles of a `mesh` feature as it stands in the drawing. Empty when its data is damaged.
+    static indexed_triangle_set feature_mesh(const nlohmann::json& feature);
+
     // The numbers behind every formula and the solved sketches, without building any geometry:
     // { vars: {name: {v | err, detail}}, features: {id: {p, entities, err, detail}} }.
     static nlohmann::json resolve(const nlohmann::json& document);
 
-    // Display meshes, the references of every face and edge, the features that failed, and where each
-    // feature ended up and the axes it can move along:
+    // Display meshes, the references of every face and edge, the features that failed, where each
+    // feature ended up and the axes it can move along, and for a pulled face where it is, how much moved
+    // with it and the depths where the body behind it can be lengthened:
     // { bodies: [...], sketches: {id: {frame, curves}}, errors: {id: {err, detail}},
-    //   placed: {id: {min, max, at, axes}} }.
+    //   placed: {id: {min, max, at, axes}}, pulled: {id: {at, way, distance, depth, straight}} }.
     nlohmann::json build(const nlohmann::json& document);
 
     // The bodies at printing quality.

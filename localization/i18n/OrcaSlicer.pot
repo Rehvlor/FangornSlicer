@@ -27871,6 +27871,56 @@ msgstr ""
 msgid "The surface of this object was not closed. The copy in the drawing was repaired."
 msgstr ""
 
+msgid "Pull face"
+msgstr ""
+
+msgid "There is no room to move it that far without changing what is behind it"
+msgstr ""
+
+msgid "The body cannot be lengthened here. Choose something else under What moves."
+msgstr ""
+
+msgid "Cutout"
+msgstr ""
+
+msgid "Attached part"
+msgstr ""
+
+msgid "The holes and parts of this object could not be separated, so it stays one solid."
+msgstr ""
+
+msgid "No holes or attached parts were found. They are found where they start on a flat face."
+msgstr ""
+
+msgid "Click the flat face or wall to move"
+msgstr ""
+
+msgid "Drag the arrow on the face, or type the distance"
+msgstr ""
+
+msgid "Each hole and each part on a flat face becomes a step of its own, to select, move or change"
+msgstr ""
+
+msgid "Separate holes and parts"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "The face and what is up to %s mm behind it"
+msgstr ""
+
+msgid "What moves"
+msgstr ""
+
+msgid "Only the face"
+msgstr ""
+
+#, possible-boost-format
+msgid ""
+"Holes and cutouts in this object: %1%. Attached parts: %2%.\n"
+"\n"
+"Bring each one as a step of its own, to select, move or change it? Otherwise the object comes as one solid."
+msgstr ""
+
 msgctxt "Keyboard Shortcut"
 msgid "Ins"
 msgstr ""

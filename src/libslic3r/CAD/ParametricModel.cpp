@@ -10,13 +10,17 @@
 
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_MakePolygon.hxx>
+#include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRepBuilderAPI_TransitionMode.hxx>
+#include <BRepClass3d_SolidClassifier.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepFilletAPI_MakeChamfer.hxx>
 #include <BRepFilletAPI_MakeFillet.hxx>
 #include <BRepGProp.hxx>
+#include <BRepLib.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRepOffsetAPI_DraftAngle.hxx>
 #include <BRepOffsetAPI_MakeOffsetShape.hxx>
@@ -34,8 +38,11 @@
 #include <BRepTools_WireExplorer.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
+#include <ElCLib.hxx>
+#include <GCE2d_MakeSegment.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
 #include <GProp_GProps.hxx>
+#include <Geom_CylindricalSurface.hxx>
 #include <GeomAbs_SurfaceType.hxx>
 #include <IFSelect_ReturnStatus.hxx>
 #include <NCollection_IndexedDataMap.hxx>
@@ -59,8 +66,11 @@
 #include <gp_Ax1.hxx>
 #include <gp_Ax2.hxx>
 #include <gp_Ax3.hxx>
+#include <gp_Cylinder.hxx>
 #include <gp_Dir.hxx>
+#include <gp_Lin.hxx>
 #include <gp_Pln.hxx>
+#include <gp_Pnt2d.hxx>
 #include <gp_Pnt.hxx>
 #include <gp_Trsf.hxx>
 #include <gp_Vec.hxx>
@@ -447,6 +457,165 @@ Named from_mesh(const json& f, const std::string& id, std::map<std::string, Name
     return known[key] = out;
 }
 
+// The measures of a thread, the same for a screw and for the hole it goes in: diameter, pitch, depth, the
+// thickness of the ridge at its root (`w`) and at its tip (`crest`), which keeps a deep thread from coming
+// to an edge.
+struct ThreadSize
+{
+    double d, pitch, depth, w, crest;
+};
+
+ThreadSize thread_size(const json& f)
+{
+    const ThreadSize t{ positive(f, "d"), positive(f, "pitch"), positive(f, "depth"), positive(f, "w"),
+                        // Without one, as wide as flanks of 60 degrees leave it, but not to an edge.
+                        num(f, "crest", -1.) < 0. ? 0. : positive(f, "crest") };
+    if (t.w > t.pitch - 0.05)
+        throw ParametricError("out_of_range", "w");
+    if (t.crest > t.w)
+        throw ParametricError("out_of_range", "crest");
+    if (t.depth > t.d / 2. - 0.2)
+        throw ParametricError("out_of_range", "depth");
+    return t;
+}
+
+// A threaded rod around z from 0 to `h`: a ridge that climbs `pitch` a turn, from `depth` below the outside
+// up to it, with a core inside. The ridge is ruled between two bands that wind round cylinders, one at its
+// root and one at its crest. `c` widens everything by that much, for the shape cut out of a nut, which is
+// also a little longer so that it opens both ends.
+Named mended(const Named& n);
+
+Named threaded_rod(const ThreadSize& t, double h, double c, const std::string& id)
+{
+    const bool   inner = c > 0.;
+    const double pitch = t.pitch, depth = t.depth;
+    const double outside = t.d / 2. + c, core = t.d / 2. - depth + c;
+    const double root  = std::min(t.w + c, pitch - 0.02);
+    const double crest = t.crest > 0. ? std::min(t.crest + c, root) :
+                                        std::clamp(root - 2. * depth * std::tan(PI_ / 6.), 0.06 * pitch, root);
+    const double low = inner ? -0.01 : 0., high = h + (inner ? 0.01 : 0.);
+    const int    turns = int(std::ceil((high - low) / pitch)) + 2;
+    const double start = low - pitch;
+
+    // Unrolled, a band is a strip that rises `pitch` every turn, with an edge every half turn. The edges
+    // are made into 3D curves closely: the usual tolerance lets a turn cut inside the cylinder.
+    auto band = [&](double radius, double width) {
+        Handle(Geom_CylindricalSurface) surface = new Geom_CylindricalSurface(gp_Ax3(gp_Pnt(), gp_Dir(0, 0, 1)), radius);
+        const double base = start + (root - width) / 2.;
+        constexpr int STEPS = 2;
+        auto U = [](int step) { return 2. * PI_ * step / STEPS + 0.4; }; // the seams of the cylinders are at 0
+        const int last = turns * STEPS;
+        const double rise = pitch / STEPS;
+        auto edge = [&](double u0, double v0, double u1, double v1) {
+            return BRepBuilderAPI_MakeEdge(GCE2d_MakeSegment(gp_Pnt2d(u0, v0), gp_Pnt2d(u1, v1)).Value(), surface).Edge();
+        };
+        BRepBuilderAPI_MakeWire wire;
+        for (int i = 0; i < last; ++i)
+            wire.Add(edge(U(i), base + rise * i, U(i + 1), base + rise * (i + 1)));
+        wire.Add(edge(U(last), base + rise * last, U(last), base + width + rise * last));
+        for (int i = last; i > 0; --i)
+            wire.Add(edge(U(i), base + width + rise * i, U(i - 1), base + width + rise * (i - 1)));
+        wire.Add(edge(U(0), base + width, U(0), base));
+        if (!wire.IsDone())
+            throw ParametricError("kernel", "thread");
+        BRepLib::BuildCurves3d(wire.Wire(), 1e-6, GeomAbs_C1, 14, 64);
+        return wire.Wire();
+    };
+    BRepOffsetAPI_ThruSections ridge(true, true);
+    ridge.AddWire(band(core - 0.25 * depth, root)); // reaches into the core, so that the two overlap
+    ridge.AddWire(band(outside, crest));
+    ridge.CheckCompatibility(false);
+    ridge.Build();
+    if (!ridge.IsDone())
+        throw ParametricError("kernel", "thread");
+
+    Named turned, middle;
+    turned.shape = ridge.Shape();
+    middle.shape = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0., 0., start), gp_Dir(0, 0, 1)), core, pitch * (turns + 1)).Shape();
+    // The ends are cut off by a block below and one above. Where they cut the ridge, its outline may cross
+    // itself by a hair.
+    auto block = [&](double from, double to) {
+        Named b;
+        b.shape = BRepPrimAPI_MakeBox(gp_Pnt(-outside - 1., -outside - 1., from), 2. * outside + 2., 2. * outside + 2., to - from).Shape();
+        name_primitive(b, id);
+        return b;
+    };
+    return mended(boolean("cut", boolean("add", middle, { turned }), { block(start - 2. * pitch, low), block(high, start + pitch * (turns + 3)) }));
+}
+
+// A screw, with a head on top. `kind` internal is the inside of a nut, kept for the documents that have it:
+// the internal thread is now cut into a hole (`tap`).
+Named thread(const json& f, const std::string& id)
+{
+    const bool inner = str(f, "kind", "external") == "internal";
+    const double h = positive(f, "h");
+    Named out = threaded_rod(thread_size(f), h, inner ? std::max(0.001, num(f, "c")) : 0., id);
+
+    const std::string head = inner ? "none" : str(f, "head", "hex");
+    if (head != "none") {
+        const double size = positive(f, "hd") / 2., tall = positive(f, "hh");
+        Named top;
+        if (head == "round")
+            top.shape = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0., 0., h), gp_Dir(0, 0, 1)), size, tall).Shape();
+        else {
+            std::vector<Vec2d> corners; // across the flats
+            for (int i = 0; i < 6; ++i)
+                corners.emplace_back(size / std::cos(PI_ / 6.) * std::cos(PI_ / 3. * i), size / std::cos(PI_ / 6.) * std::sin(PI_ / 3. * i));
+            gp_Trsf up;
+            up.SetTranslation(gp_Vec(0., 0., h));
+            top = transformed(prism(polygon(corners), gp_Vec(0., 0., tall), id + ".head"), up);
+        }
+        name_primitive(top, id + ".head");
+        out = boolean("add", out, { top });
+    }
+    check_solid(out, "kernel");
+    return out;
+}
+
+// An internal thread cut along the whole length of a round hole, for a screw of the same measures. The hole
+// is filled first, so that its diameter does not matter: what is left is the thread, `c` wider all round.
+Named tap(const json& f, const Named& solid, const std::string& id)
+{
+    const std::string ref = str(f, "face");
+    const TopoDS_Face wall = TopoDS::Face(pick(faces_of(solid), ref.empty() ? std::vector<std::string>{} : std::vector<std::string>{ ref }).front());
+    const BRepAdaptor_Surface surface(wall);
+    if (surface.GetType() != GeomAbs_Cylinder)
+        throw ParametricError("face_not_round");
+    const gp_Cylinder cylinder = surface.Cylinder();
+    const gp_Ax1      axis     = cylinder.Axis();
+    const double      radius   = cylinder.Radius();
+    double u0, u1, v0, v1;
+    BRepTools::UVBounds(wall, u0, u1, v0, v1);
+    // Just inside the wall, towards the axis, there is nothing in a hole and material in a boss.
+    const gp_Pnt on   = surface.Value((u0 + u1) / 2., (v0 + v1) / 2.);
+    const gp_Pnt foot = ElCLib::Value(ElCLib::Parameter(gp_Lin(axis), on), gp_Lin(axis));
+    BRepClass3d_SolidClassifier inside(solid.shape, on.Translated(gp_Vec(on, foot).Normalized() * std::min(0.05, radius / 10.)), 1e-6);
+    if (inside.State() != TopAbs_OUT)
+        throw ParametricError("not_a_hole");
+
+    const ThreadSize t = thread_size(f);
+    const double     c = std::max(0.001, num(f, "c")), h = v1 - v0;
+    gp_Trsf          along;
+    along.SetDisplacement(gp_Ax3(), gp_Ax3(axis.Location().Translated(gp_Vec(axis.Direction()) * v0), axis.Direction(), cylinder.Position().XDirection()));
+    Named fill;
+    fill.shape = BRepPrimAPI_MakeCylinder(gp_Ax2(), radius, h).Shape();
+    name_primitive(fill, id + ".fill");
+    const Named filled = boolean("add", solid, { transformed(fill, along) });
+    // Where the ends of the helix meet the flat faces of the body, the cut comes out invalid for some
+    // lengths. The thread can start anywhere round, so it is turned a little and cut again.
+    const Named rod = threaded_rod(t, h, c, id);
+    Named       out;
+    for (int attempt = 0; attempt < 6; ++attempt) {
+        gp_Trsf turn;
+        turn.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 0, 1)), 2. * PI_ * 0.17 * attempt);
+        out = mended(boolean("cut", filled, { transformed(rod, along * turn) }));
+        if (BRepCheck_Analyzer(out.shape).IsValid())
+            break;
+    }
+    check_solid(out, "invalid_result");
+    return out;
+}
+
 // Standing on z = 0, centred on the origin.
 std::optional<Named> primitive(const std::string& type, const json& f, const std::string& id, State& state)
 {
@@ -507,7 +676,9 @@ std::optional<Named> primitive(const std::string& type, const json& f, const std
         stand.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(1, 0, 0)), PI_ / 2.);
         centre.SetTranslation(gp_Vec(0., w / 2., 0.));
         n = transformed(n, centre * stand);
-    } else if (type == "mesh")
+    } else if (type == "thread")
+        n = thread(f, id);
+    else if (type == "mesh")
         n = from_mesh(f, id, *state.meshes);
     else
         return std::nullopt;
@@ -1495,6 +1666,11 @@ void apply(State& state, const json& f)
         return combine(state, f);
     if (type == "pull")
         return pull(state, f, id);
+    if (type == "tap") {
+        Body& b = state.solid_body(str(f, "target"));
+        b.solid = tap(f, b.solid, id);
+        return;
+    }
     if (type == "fillet" || type == "chamfer" || type == "shell") {
         Body& b = state.solid_body(str(f, "target"));
         b.solid = type == "shell" ? shell(f, b.solid, id) : round_edges(f, b.solid, id, type == "chamfer");

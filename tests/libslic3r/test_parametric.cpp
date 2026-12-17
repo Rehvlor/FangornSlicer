@@ -778,3 +778,99 @@ TEST_CASE("What is measured from the solid of a step stays there when others joi
     CHECK_THAT(middle(built, "f3", 0), WithinAbs(5., 1e-6));
     CHECK_THAT(built["placed"]["f3"]["max"][2].get<double>(), WithinAbs(10., 1e-6)); // without what it goes on past its end
 }
+
+TEST_CASE("A thread makes a screw and the inside of a nut", "[Parametric]")
+{
+    ParametricModel model;
+    const std::string screw = R"({"id":"f1","type":"thread","kind":"external","head":"none","p":{"d":8,"h":20,"pitch":1.25,"depth":0.75,"w":1.1}})";
+    const auto        began = std::chrono::steady_clock::now();
+    const json        built = model.build(document("[" + screw + "]"));
+    INFO(built["errors"].dump());
+    REQUIRE(built["errors"].empty());
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
+    CHECK(seconds < 5.);
+    // Between the core and the full cylinder, and about half of the ridges.
+    const double core = PI_ * 3.25 * 3.25 * 20., full = PI_ * 4. * 4. * 20.;
+    CHECK(volume(built) > core + 0.3 * (full - core));
+    CHECK(volume(built) < core + 0.8 * (full - core));
+    CHECK_THAT(extent(body(built), 2), WithinAbs(20., 1e-3));
+    CHECK_THAT(extent(body(built), 0), WithinAbs(8., 0.01));
+    CHECK(its_num_open_edges(model.meshes(document("[" + screw + "]")).front().mesh.its) == 0);
+
+    SECTION("with a head")
+    {
+        json headed = document("[" + screw + "]");
+        headed["features"][0]["head"] = "hex";
+        headed["features"][0]["p"].update(json{ { "hd", 13 }, { "hh", 5 } });
+        const json b = model.build(headed);
+        INFO(b["errors"].dump());
+        CHECK_THAT(extent(body(b), 2), WithinAbs(25., 1e-3));
+        CHECK_THAT(volume(b) - volume(built), WithinAbs(5. * 6. * 6.5 * 6.5 * std::tan(PI_ / 6.) , 1.)); // a hexagon 13 across its flats
+    }
+    SECTION("a wider tip makes more of the ridge")
+    {
+        json blunt = document("[" + screw + "]");
+        blunt["features"][0]["p"]["crest"] = 0.8;
+        const json b = model.build(blunt);
+        INFO(b["errors"].dump());
+        REQUIRE(b["errors"].empty());
+        CHECK(volume(b) > volume(built) + 1.);
+        blunt["features"][0]["p"]["crest"] = 1.2; // wider than the root
+        CHECK(model.build(blunt)["errors"]["f1"]["err"] == "out_of_range");
+    }
+    SECTION("a ridge as thick as the pitch is refused")
+    {
+        json wide = document("[" + screw + "]");
+        wide["features"][0]["p"]["w"] = 1.25;
+        CHECK(model.build(wide)["errors"]["f1"]["err"] == "out_of_range");
+    }
+}
+
+TEST_CASE("An internal thread is cut into any round hole", "[Parametric]")
+{
+    ParametricModel model;
+    // A block with a hole of 6 mm through it, along z and along x.
+    const std::string block = R"({"id":"f1","type":"box","p":{"l":20,"w":20,"h":10}},
+        {"id":"f2","type":"cylinder","op":"cut","target":"f1","p":{"d":6,"h":30,"z":-10}})";
+    const json holed = model.build(document("[" + block + "]"));
+    REQUIRE(holed["errors"].empty());
+    std::string wall;
+    for (const json& face : body(holed)["faces"])
+        if (face.contains("radius"))
+            wall = face["ref"];
+    REQUIRE(!wall.empty());
+
+    const std::string tap = R"({"id":"f3","type":"tap","target":"f1","face":")" + wall +
+                            R"(","p":{"d":8,"pitch":1.25,"depth":0.75,"w":1.1,"crest":0.3,"c":0.2}})";
+    const json tapped = model.build(document("[" + block + "," + tap + "]"));
+    INFO(tapped["errors"].dump());
+    REQUIRE(tapped["errors"].empty());
+    // The hole was filled and the thread cut: between the core of the nut and its outside.
+    const double box = 20. * 20. * 10.;
+    CHECK(volume(tapped) < box - PI_ * 3.45 * 3.45 * 10.);
+    CHECK(volume(tapped) > box - PI_ * 4.2 * 4.2 * 10.);
+    CHECK_THAT(extent(body(tapped), 2), WithinAbs(10., 1e-3));
+
+    SECTION("whatever the length of the hole")
+        for (const char* tall : { "8", "9", "12.5", "15" }) {
+            json other = document("[" + block + "," + tap + "]");
+            other["features"][0]["p"]["h"] = std::stod(tall);
+            const json b = model.build(other);
+            INFO(tall << ": " << b["errors"].dump());
+            CHECK(b["errors"].empty());
+        }
+
+    SECTION("the outside of a cylinder is not a hole")
+    {
+        const std::string rod = R"({"id":"f1","type":"cylinder","p":{"d":10,"h":10}})";
+        const json        built = model.build(document("[" + rod + "]"));
+        std::string       side;
+        for (const json& face : body(built)["faces"])
+            if (face.contains("radius"))
+                side = face["ref"];
+        const json t = model.build(document("[" + rod + R"(,{"id":"f2","type":"tap","target":"f1","face":")" + side +
+                                            R"(","p":{"d":8,"pitch":1.25,"depth":0.75,"w":1.1,"c":0.2}}])"));
+        CHECK(t["errors"]["f2"]["err"] == "not_a_hole");
+    }
+}
+

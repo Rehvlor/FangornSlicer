@@ -31198,6 +31198,94 @@ msgid "Only the face"
 msgstr "Somente a face"
 
 # AI Translated
+msgid "Click the flat face for the hole, then draw its shape"
+msgstr "Clique na face plana do furo e depois desenhe a forma dele"
+
+# AI Translated
+msgid "Draw the shape of the hole first"
+msgstr "Desenhe primeiro a forma do furo"
+
+# AI Translated
+msgid "Make the hole"
+msgstr "Fazer o furo"
+
+# AI Translated
+msgid "Hole for a screw"
+msgstr "Furo para parafuso"
+
+# AI Translated
+msgid "A round hole, also with a counterbore or countersink for the head of a screw"
+msgstr "Um furo redondo, também com rebaixo ou escareado para a cabeça do parafuso"
+
+# AI Translated
+msgid "Thread thickness"
+msgstr "Espessura do filete"
+
+# AI Translated
+msgid "Clearance"
+msgstr "Folga"
+
+# AI Translated
+msgid "Head height"
+msgstr "Altura da cabeça"
+
+# AI Translated
+msgid "Head"
+msgstr "Cabeça"
+
+# AI Translated
+msgid "Hexagonal"
+msgstr "Sextavada"
+
+# AI Translated
+msgid "Round"
+msgstr "Redonda"
+
+# AI Translated
+msgid "No head"
+msgstr "Sem cabeça"
+
+# AI Translated
+msgid "The pitch is the distance from one thread to the next. The thickness is measured at the root of the thread and the tip width at its edge: a wider tip keeps a deep thread from coming to an edge."
+msgstr "O passo é a distância de um filete ao próximo. A espessura é medida na base do filete e a largura da ponta na extremidade dele: uma ponta mais larga evita que uma rosca funda fique afiada."
+
+# AI Translated
+msgid "Nominal diameter"
+msgstr "Diâmetro nominal"
+
+# AI Translated
+msgid "Tip width"
+msgstr "Largura da ponta"
+
+# AI Translated
+msgid "Internal thread"
+msgstr "Rosca interna"
+
+# AI Translated
+msgid "Click the round wall of the hole to thread"
+msgstr "Clique na parede redonda do furo a rosquear"
+
+# AI Translated
+msgid "Cut along the whole hole. Give it the measures of the screw that goes in: the clearance leaves room for it."
+msgstr "Cortada ao longo de todo o furo. Use as medidas do parafuso que entra nele: a folga deixa espaço para ele."
+
+# AI Translated
+msgid "Usual measures"
+msgstr "Medidas usuais"
+
+# AI Translated
+msgid "The coarse ISO pitch for the diameter, and a profile that prints well"
+msgstr "O passo ISO grosso para o diâmetro e um perfil que imprime bem"
+
+# AI Translated
+msgid "Click the round wall of a hole"
+msgstr "Clique na parede redonda de um furo"
+
+# AI Translated
+msgid "This round face is not the wall of a hole"
+msgstr "Esta face redonda não é a parede de um furo"
+
+# AI Translated
 #, possible-boost-format
 msgid ""
 "Holes and cutouts in this object: %1%. Attached parts: %2%.\n"

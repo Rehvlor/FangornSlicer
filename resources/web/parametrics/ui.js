@@ -26,6 +26,7 @@ const ICONS = {
   tube: '<ellipse cx="10" cy="5" rx="6" ry="2.300"/><ellipse cx="10" cy="5" rx="3" ry="1"/><path d="M4 5v10c0 1.300 2.700 2.300 6 2.300s6-1 6-2.300V5"/>',
   prism: '<path d="M6 3h8l3 3-3 3H6L3 6zM3 6v8l3 3h8l3-3V6M6 9v8M14 9v8"/>',
   wedge: '<path d="M3 16V5l14 11zM3 5l3-2 12 11-1 2"/>',
+  thread: '<path d="M6 2h8l1.500 3-1.500 2H6L4.500 5z"/><path d="M8 7v11h4V7"/><path class="a" d="M8 9.500l4 1.500M8 12.500l4 1.500M8 15.500l4 1.500"/>',
   sketch: '<path d="M3 15l8-11 6 11z"/><path class="a" d="M11 16.500l5.500-5.500 1.500 1.500-5.500 5.500H11z"/>',
   extrude: '<path d="M3 13l7-3 7 3-7 4z"/><path class="a" d="M10 12V2M7 5l3-3 3 3"/>',
   revolve: '<path d="M10 2v16" stroke-dasharray="2 2"/><path class="a" d="M14 5a7 3 0 1 1-8 0M6 5v3.500M6 5H2.800"/><path d="M12 9h4v6h-4"/>',
@@ -35,6 +36,7 @@ const ICONS = {
   chamfer: '<path d="M3 17V3h6M17 17v-6M3 17h14"/><path class="a" d="M9 3l8 8"/>',
   shell: '<path d="M3 4v13h14V4"/><path class="a" d="M6 4v10h8V4"/>',
   pull: '<path d="M3 4h7v12H3z"/><path class="a" d="M10 4v12M12 10h6M15 7l3 3-3 3"/>',
+  tap: '<path d="M2 8l8-4 8 4-8 4zM2 8v5l8 4 8-4V8"/><path class="a" d="M7 8.500l6-1.500M7 11l6-1.500M7 13.500l6-1.500"/>',
   hole: '<path d="M2 8l8-4 8 4-8 4zM2 8v5l8 4 8-4V8"/><ellipse class="a" cx="10" cy="8" rx="3" ry="1.500"/>',
   lpattern: '<rect x="2" y="7" width="4.500" height="6"/><rect class="a" x="8" y="7" width="4.500" height="6"/><rect class="a" x="14" y="7" width="4.500" height="6"/>',
   cpattern: '<circle cx="10" cy="4" r="2"/><circle class="a" cx="15.500" cy="8" r="2"/><circle class="a" cx="13.500" cy="14.500" r="2"/><circle class="a" cx="6.500" cy="14.500" r="2"/><circle class="a" cx="4.500" cy="8" r="2"/>',
@@ -94,12 +96,16 @@ App.editSketch = (id) => {
 };
 App.closeSketch = () => {
   if (!App.sketchId) return;
+  const id = App.sketchId, hole = App.holeSketch === id;
+  App.holeSketch = null;
   App.editor.setTool("select");
   App.selected = App.sketchId;
   App.sketchId = null;
   $("sketch").hidden = true;
   $("views").hidden = false;
   App.notify("mode");
+  // A hole left without a shape is not kept; one with a shape stays a sketch.
+  if (hole && App.feature(id) && !App.feature(id).entities.length) App.removeFeature(id);
 };
 
 // The application turns text into outlines with its own font engine. The page keeps them, so that
@@ -147,14 +153,16 @@ function drawToolbar() {
       h("div", { class: "group" }, shape("select", T("t_select", "Select"))),
       h("div", { class: "group" }, ["rect", "ellipse", "polygon", "star", "slot", "gear"].map((t) => shape(t, ENTITIES[t].label)), shape("pen", T("t_pen", "Pen")), shape("text", ENTITIES.text.label), tool("svg", T("t_svg", "Import SVG"), () => $("file").click())),
       h("div", { class: "group" }, fromSketch("extrude"), fromSketch("revolve")),
-      h("div", { class: "group end" }, h("button", { class: "button main", onclick: App.closeSketch }, T("finish_sketch", "Finish sketch"))));
+      h("div", { class: "group end" }, App.holeSketch === App.sketchId ?
+        [h("button", { class: "button", onclick: App.closeSketch }, T("cancel", "Cancel")), h("button", { class: "button main", onclick: Tools.makeHole }, T("make_hole", "Make the hole"))] :
+        h("button", { class: "button main", onclick: App.closeSketch }, T("finish_sketch", "Finish sketch"))));
     return;
   }
   const has = App.built.bodies.length > 0;
   bar.replaceChildren(history,
-    h("div", { class: "group" }, ["box", "cylinder", "cone", "sphere", "torus", "tube", "prism", "wedge"].map(featureTool)),
+    h("div", { class: "group" }, ["box", "cylinder", "cone", "sphere", "torus", "tube", "prism", "wedge", "thread"].map(featureTool)),
     h("div", { class: "group" }, ["sketch", "extrude", "revolve", "sweep", "loft"].map(featureTool)),
-    h("div", { class: "group" }, ["pull", "hole", "fillet", "chamfer", "shell"].map(featureTool)),
+    h("div", { class: "group" }, ["pull", "hole", "tap", "fillet", "chamfer", "shell"].map(featureTool)),
     h("div", { class: "group" }, featureTool("move"), tool("distance", T("t_distance", "Distance"), Position.start, App.armed && App.armed.type === "distance", T("distance_tip", "Sets the distance between two objects, loose or attached to another one")), ["lpattern", "cpattern", "mirror", "combine"].map(featureTool)),
     h("div", { class: "group" }, ["twist", "bend", "taper"].map(featureTool)),
     h("div", { class: "group end" },
@@ -371,7 +379,8 @@ function featureProperties() {
   const bodies = App.bodiesBefore(f.id).map((b) => [b.id, b.name]);
   const hide = (key) =>
     (f.type === "hole" && ((["d2", "depth2"].includes(key) && (f.style || "simple") === "simple") || (key === "depth2" && f.style === "csink") || (key === "depth" && f.through !== false))) ||
-    (f.type === "extrude" && key === "h" && f.through && f.op !== "new");
+    (f.type === "extrude" && key === "h" && f.through && f.op !== "new") ||
+    (f.type === "thread" && ((key === "c" && f.kind !== "internal") || (["hd", "hh"].includes(key) && (f.kind === "internal" || f.head === "none")) || (key === "crest" && f.kind === "internal" && f.p.crest === undefined)));
   const out = [h("div", { class: "title" }, icon(f.type), h("input", { type: "text", value: f.name, "aria-label": T("name", "Name"), "data-key": "name", onchange: (e) => { const v = e.target.value.trim(); if (v) App.change(() => { f.name = v; }); } }))];
   if (error && !report.field) out.push(h("div", { class: "error", role: "alert" }, errorText(error, f)));
 
@@ -400,6 +409,12 @@ function featureProperties() {
     }));
     out.push(check(T("through_all", "Through everything"), f.through !== false, (v) => { f.through = v; }));
   }
+  if (f.type === "thread" && f.kind !== "internal") out.push(choice(T("head", "Head"), [["hex", T("head_hex", "Hexagonal")], ["round", T("head_round", "Round")], ["none", T("head_none", "No head")]], f.head || "hex", (v) => { f.head = v; }));
+  if (f.type === "tap") {
+    out.push(h("p", { class: "hint" }, T("tap_hint", "Cut along the whole hole. Give it the measures of the screw that goes in: the clearance leaves room for it.")));
+    out.push(h("div", { class: "row" }, h("button", { class: "button", title: T("usual_measures_tip", "The coarse ISO pitch for the diameter, and a profile that prints well"), onclick: () => App.change(() => { Object.assign(f.p, threadMeasures(App.value(f, "d"))); }) }, T("usual_measures", "Usual measures"))));
+  }
+  if (f.type === "thread" || f.type === "tap") out.push(h("p", { class: "hint" }, T("thread_hint", "The pitch is the distance from one thread to the next. The thickness is measured at the root of the thread and the tip width at its edge: a wider tip keeps a deep thread from coming to an edge.")));
   if (["lpattern", "cpattern", "mirror"].includes(f.type)) {
     const i = App.doc.features.indexOf(f), options = App.doc.features.slice(0, i).filter((x) => (FEATURES[x.type] || {}).solid || x.type === "hole" || makesBody(x)).map((x) => [x.id, x.name]);
     out.push(choice(T("repeat_what", "Repeat"), options, f.source, (v) => { f.source = v; }));
@@ -468,7 +483,7 @@ function positionPart(f, field) {
   else if (f.type === "hole") out.push(...spec.p.filter(([key]) => AXES.includes(key)).map(field));
   else if (turns) out.push(...PLACE.filter(([key]) => AXES.includes(key)).map(field));
   if (turns) {
-    const still = { sphere: ["rx", "ry", "rz"], cylinder: ["rz"], cone: ["rz"], torus: ["rz"], tube: ["rz"] }[f.type] || [];
+    const still = { sphere: ["rx", "ry", "rz"], cylinder: ["rz"], cone: ["rz"], torus: ["rz"], tube: ["rz"], thread: f.head === "round" || f.kind === "internal" ? ["rz"] : [] }[f.type] || [];
     const upright = !App.value(f, "rx") && !App.value(f, "ry");
     out.push(...PLACE.filter(([key]) => !AXES.includes(key) && (f.p[key] || !still.includes(key) || (key === "rz" && !upright))).map(field));
   }
@@ -551,6 +566,7 @@ function drawBanner() {
   if (!a) return;
   const n = App.picks.length;
   banner.replaceChildren(h("span", {}, a.hint),
+    ...(a.shaped ? [h("button", { class: "button", title: T("screw_hole_tip", "A round hole, also with a counterbore or countersink for the head of a screw"), onclick: Tools.roundHole }, T("screw_hole", "Hole for a screw"))] : []),
     ...(a.pick === "plane" ? PLANES().map(([base, label]) => h("button", { class: "button", onclick: () => Tools.newSketch({ base }) }, label)) : []),
     ...(a.done && !a.single ? [h("button", { class: "button main", disabled: n < (a.min ?? 1), onclick: Tools.confirm }, n ? T("apply_n", "Apply (%s)", n) : T("apply", "Apply"))] : []),
     h("button", { class: "button", onclick: Tools.cancel }, T("cancel", "Cancel")));

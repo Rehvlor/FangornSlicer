@@ -43,14 +43,16 @@ const Tools = {
       return Tools.arm({ type, pick: "face", hint: T("hint_shell", "Click the faces to open"), done: (p) => Tools.dress(type, p) });
     }
     case "hole":
-      return Tools.arm({ type, pick: "face", single: true, flat: true, hint: T("hint_hole", "Click where the hole goes, on a flat face"), done: ([p]) => {
-        const body = Position.box(p.body), [x, y, z] = AXES.map((_, i) => Math.round(p.point[i] - (body.min[i] + body.max[i]) / 2));
-        Tools.add("hole", { target: p.body, face: p.ref, style: "simple", through: true, from: { ref: p.body, x: "c", y: "c", z: "c" }, p: { x, y, z } });
-      } });
+      return Tools.arm({ type, pick: "face", single: true, flat: true, shaped: true, hint: T("hint_hole_shape", "Click the flat face for the hole, then draw its shape"), done: ([p]) => Tools.holeSketch(p) });
     case "pull": {
       const face = picks.length === 1 && picks[0].kind === "face" && Tools.face(picks[0]);
       if (face && face.frame) return Tools.pull(picks[0]);
       return Tools.arm({ type, pick: "face", single: true, flat: true, hint: T("hint_pull", "Click the flat face or wall to move"), done: ([p]) => Tools.pull(p) });
+    }
+    case "tap": {
+      const face = picks.length === 1 && picks[0].kind === "face" && Tools.face(picks[0]);
+      if (face && face.radius) return Tools.tap(picks[0]);
+      return Tools.arm({ type, pick: "face", single: true, round: true, hint: T("hint_tap", "Click the round wall of the hole to thread"), done: ([p]) => Tools.tap(p) });
     }
     case "combine":
       return Tools.arm({ type, pick: "body", min: 2, hint: T("hint_combine", "Click the body to keep, then the ones to combine with it"), done: (p) =>
@@ -106,6 +108,34 @@ const Tools = {
     return f;
   },
 
+  // A hole drawn as a sketch on the face, cut through the body when the sketch is done.
+  holeSketch(pick) {
+    Tools.newSketch({ body: pick.body, face: pick.ref });
+    App.holeSketch = App.sketchId;
+    App.editor.setTool("ellipse");
+  },
+  makeHole() {
+    const s = App.sketch();
+    if (!s.entities.length) return App.toast(T("msg_hole_empty", "Draw the shape of the hole first"));
+    App.holeSketch = null;
+    App.closeSketch();
+    Tools.add("extrude", { name: App.uniqueName(FEATURES.hole.label), sketch: s.id, op: "cut", target: s.plane.body, dir: "down", through: true });
+  },
+  // The round hole with the head of a screw, placed where the face is clicked.
+  roundHole() {
+    Tools.cancel();
+    Tools.arm({ type: "hole", pick: "face", single: true, flat: true, hint: T("hint_hole", "Click where the hole goes, on a flat face"), done: ([p]) => {
+      const body = Position.box(p.body), [x, y, z] = AXES.map((_, i) => Math.round(p.point[i] - (body.min[i] + body.max[i]) / 2));
+      Tools.add("hole", { target: p.body, face: p.ref, style: "simple", through: true, from: { ref: p.body, x: "c", y: "c", z: "c" }, p: { x, y, z } });
+    } });
+  },
+
+  // The measures start from the diameter of the hole, as the nominal one of the screw that goes in it.
+  tap(pick) {
+    const d = round(2 * Tools.face(pick).radius, 1);
+    Tools.add("tap", { target: pick.body, face: pick.ref, p: { ...threadMeasures(d), c: 0.2 } });
+  },
+
   pull(pick) {
     Tools.add("pull", { target: pick.body, face: pick.ref });
     App.toast(T("msg_pull", "Drag the arrow on the face, or type the distance"));
@@ -137,7 +167,8 @@ const Tools = {
     App.rollback = feature.id;
     const refs = FEATURES[feature.type].refs;
     const pick = refs === "edges" ? "edge" : "face";
-    Tools.arm({ type: feature.type, pick, single: refs === "face", flat: refs === "face", min: feature.type === "shell" ? 0 : 1, hint: pick === "edge" ? T("hint_edges", "Click the edges, or a face for all of its edges") : T("hint_faces", "Click the faces"), done: (picks) => {
+    const round = feature.type === "tap";
+    Tools.arm({ type: feature.type, pick, single: refs === "face", flat: refs === "face" && !round, round, min: feature.type === "shell" ? 0 : 1, hint: pick === "edge" ? T("hint_edges", "Click the edges, or a face for all of its edges") : T("hint_faces", "Click the faces"), done: (picks) => {
       const chosen = pick === "edge" ? Tools.edgesOf(picks) : picks;
       App.selected = feature.id;
       App.change(() => {
@@ -233,7 +264,8 @@ const Tools = {
       return { ...defaults, ...height, l: Math.max(1, Math.abs(dx)), w: Math.max(1, Math.abs(dy)), x: at[0] + dx / 2, y: at[1] + dy / 2, z };
     }
     const diameter = Math.max(1, Math.round(2 * Math.hypot(dx, dy)));
-    const own = { cone: { d1: diameter }, tube: { d: diameter, di: round(diameter * 0.7, 1) }, torus: { d: diameter, t: round(diameter / 4, 1) } }[type] || { d: diameter };
+    const own = { cone: { d1: diameter }, tube: { d: diameter, di: round(diameter * 0.7, 1) }, torus: { d: diameter, t: round(diameter / 4, 1) },
+      thread: { ...threadMeasures(diameter), hd: round(diameter * 1.6, 1), hh: round(diameter * 0.65, 1) } }[type] || { d: diameter };
     return { ...defaults, ...height, ...own, x: at[0], y: at[1], z };
   },
   previewDrawn() {
@@ -414,6 +446,7 @@ function bindViewport(canvas, view) {
     }
     if (armed && !hit) return;
     if (armed && armed.flat && !(Tools.face(hit) || {}).frame) return App.toast(ERRORS.face_not_flat);
+    if (armed && armed.round && !(Tools.face(hit) || {}).radius) return App.toast(ERRORS.face_not_round);
     if (armed && armed.pick === "body") hit.kind = "body";
     if (armed && armed.pick === "object") hit = Position.objectAt(hit);
     const same = (p) => p.kind === hit.kind && p.body === hit.body && (p.kind === "body" || p.ref === hit.ref);

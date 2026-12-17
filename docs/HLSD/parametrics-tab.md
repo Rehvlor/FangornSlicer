@@ -86,6 +86,32 @@ front is moved, and the gap is filled with that section, or the overlap removed.
 - Positions measured from the body (`from`) normally read it as it is then. `from.step` reads the solid that
   the feature made instead, so that a hole taken apart from a mesh keeps its place.
 
+### Holes
+
+The hole tool opens a drawing on the flat face that is clicked, and what is drawn there is cut through the body
+by an ordinary extrude when the drawing is closed. Nothing new reaches the kernel. A drawing left empty is
+removed. The round `hole` feature, with a counterbore or countersink for a screw head, is still offered from
+the same tool.
+
+### Threads
+
+A `thread` is a primitive: a screw, with an optional hex or round head on top. An internal thread is a
+`tap`, cut into a body along the whole length of a round hole picked by its wall (`face`); a face whose inside
+is material, the outside of a boss, is refused (`not_a_hole`). Both take the measures of the thread: nominal
+diameter, pitch, depth, the thickness of the ridge at its root (`w`) and at its tip (`crest`), so that a tap
+and a screw with the same measures fit. The tip keeps its width however deep the thread is: the flanks
+lean instead. A tap first fills the hole, so that its diameter does not matter, then cuts the shape of the
+screw widened by the clearance `c` all round. The page starts a tap from the diameter of the hole, with the
+coarse ISO pitch nearest to it. A `thread` with `kind` internal, the inside of a nut cut like any solid, is
+still built for the documents that have it.
+
+The ridge is a loft between two helical strips on the cylinders of the root and of the crest; it is fused
+with the core and its ends are cut off by blocks. Each strip is drawn as straight lines in the unrolled
+surface of its cylinder, with an edge every half turn and 3D curves made to a tight tolerance. With fewer
+edges, or with the usual tolerance, the strip dips inside its cylinder and the solid comes out invalid. The
+ends are cut, not intersected with a cylinder, which leaves faces that OCCT cannot classify. Long fine
+threads take seconds to build.
+
 ### Failures
 
 A feature that cannot be built is skipped and reported by a code (`ParametricError`), which the page

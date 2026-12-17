@@ -27,6 +27,17 @@ const P = {
   l: T("p_length", "Length"), w: T("p_width", "Width"), h: T("p_height", "Height"), d: T("p_diameter", "Diameter"),
 };
 
+// The measures of a thread, shared by the screw and the internal thread it fits.
+const THREAD = [["d", T("p_thread_d", "Nominal diameter"), 8, LEN], ["pitch", T("p_pitch", "Pitch"), 1.25, LEN], ["depth", T("p_thread_depth", "Thread depth"), 0.75, LEN],
+  ["w", T("p_thread_width", "Thread thickness"), 1.1, LEN], ["crest", T("p_thread_crest", "Tip width"), 0.25, LEN], ["c", T("p_clearance", "Clearance"), 0.2, LEN]];
+// The usual measures for a diameter: the coarse ISO pitch nearest to it, and a profile that prints well.
+const ISO_PITCH = [[1, 0.25], [1.2, 0.25], [1.6, 0.35], [2, 0.4], [2.5, 0.45], [3, 0.5], [4, 0.7], [5, 0.8], [6, 1], [8, 1.25], [10, 1.5], [12, 1.75],
+  [14, 2], [16, 2], [20, 2.5], [24, 3], [30, 3.5], [36, 4], [42, 4.5], [48, 5], [56, 5.5], [64, 6]];
+function threadMeasures(d) {
+  const pitch = ISO_PITCH.reduce((best, x) => (Math.abs(x[0] - d) < Math.abs(best[0] - d) ? x : best))[1];
+  return { d, pitch, depth: round(0.6 * pitch, 2), w: round(0.88 * pitch, 2), crest: round(0.2 * pitch, 2) };
+}
+
 // p: [key, label, default, unit]. solid: makes material, so it can also cut or join another body.
 const FEATURES = {
   box:      { label: T("f_box", "Box"), solid: true, place: true, p: [["l", P.l, 40, LEN], ["w", P.w, 30, LEN], ["h", P.h, 20, LEN]] },
@@ -36,6 +47,10 @@ const FEATURES = {
   torus:    { label: T("f_torus", "Torus"), solid: true, place: true, p: [["d", T("p_ring_diameter", "Ring diameter"), 40, LEN], ["t", T("p_tube_diameter", "Tube diameter"), 10, LEN]] },
   tube:     { label: T("f_tube", "Tube"), solid: true, place: true, p: [["d", P.d, 30, LEN], ["di", T("p_inner_diameter", "Inner diameter"), 22, LEN], ["h", P.h, 30, LEN]] },
   prism:    { label: T("f_prism", "Prism"), solid: true, place: true, p: [["n", T("p_sides", "Sides"), 6, QTY], ["d", P.d, 30, LEN], ["h", P.h, 20, LEN]] },
+  // A screw, with a head. The internal thread is cut into a hole by `tap`; `kind` internal is only read
+  // from documents that made the inside of a nut with it, which also uses the clearance `c`.
+  thread:   { label: T("f_thread", "Thread"), solid: true, place: true, p: [["d", P.d, 8, LEN], ["h", P.l, 20, LEN], ...THREAD.slice(1, 5), THREAD[5],
+              ["hd", T("p_head_d", "Head diameter"), 13, LEN], ["hh", T("p_head_h", "Head height"), 5, LEN]] },
   wedge:    { label: T("f_wedge", "Wedge"), solid: true, place: true, p: [["l", P.l, 40, LEN], ["w", P.w, 30, LEN], ["h", P.h, 20, LEN], ["t", T("p_top_length", "Top length"), 0, LEN]] },
 
   mesh:     { label: T("f_mesh", "Object"), solid: true, place: true, p: [["s", T("p_scale", "Scale"), 100, PCT]] }, // taken from the plate
@@ -50,6 +65,7 @@ const FEATURES = {
   chamfer:  { label: T("f_chamfer", "Chamfer"), refs: "edges", p: [["d", T("p_distance", "Distance"), 2, LEN]] },
   shell:    { label: T("f_shell", "Shell"), refs: "faces", p: [["t", T("p_wall", "Wall thickness"), 2, LEN]] },
   pull:     { label: T("f_pull", "Pull face"), refs: "face", p: [["d", T("p_distance", "Distance"), 0, LEN]] },
+  tap:      { label: T("f_tap", "Internal thread"), refs: "face", p: THREAD },
   hole:     { label: T("f_hole", "Hole"), refs: "face", p: [["d", P.d, 5, LEN], ["depth", T("p_depth", "Depth"), 10, LEN], ["d2", T("p_head_diameter", "Head diameter"), 10, LEN], ["depth2", T("p_head_depth", "Head depth"), 4, LEN], ["x", "X", 0, LEN], ["y", "Y", 0, LEN]] },
 
   lpattern: { label: T("f_lpattern", "Linear pattern"), p: [["n", T("p_copies", "Copies"), 3, QTY], ["dx", T("p_step_x", "Step X"), 20, LEN], ["dy", T("p_step_y", "Step Y"), 0, LEN], ["dz", T("p_step_z", "Step Z"), 0, LEN],
@@ -107,6 +123,8 @@ const ERRORS = {
   torus_shape: T("err_torus_shape", "The tube must be thinner than the ring"),
   tube_shape: T("err_tube_shape", "The inner diameter must be smaller than the diameter"),
   face_not_flat: T("err_face_not_flat", "The face is not flat"),
+  face_not_round: T("err_face_not_round", "Click the round wall of a hole"),
+  not_a_hole: T("err_not_a_hole", "This round face is not the wall of a hole"),
   taper_failed: T("err_taper_failed", "The sides cannot be tapered by this angle"),
   revolve_axis: T("err_revolve_axis", "The sketch crosses the axis it turns around"),
   loft_sections: T("err_loft_sections", "Pick at least two sketches"),
@@ -228,7 +246,7 @@ App.load = (doc, undoable, fill = null) => {
   const next = valid ? doc : App.emptyDoc();
   next.uid = next.uid || newUid();
   next.next = Math.max(next.next || 1, 1 + next.features.reduce((m, f) => Math.max(m, parseInt(String(f.id).slice(1), 10) || 0), 0));
-  App.selected = App.sketchId = App.armed = App.rollback = apart = null;
+  App.selected = App.sketchId = App.holeSketch = App.armed = App.rollback = apart = null;
   App.picks = [];
   if (undoable)
     App.change(() => { App.doc = next; if (fill) fill(next); });

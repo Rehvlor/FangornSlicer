@@ -1,0 +1,20 @@
+{
+	"type": "filament",
+	"name": "QIDI PLA Silk @Qidi X-Plus 4 0.6 nozzle",
+	"inherits": "QIDI PLA Silk@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "MX6l2eMF0UlgMHbf",
+	"instantiation": "true",
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"pressure_advance": [
+		"0.021"
+	],
+	"compatible_printers": [
+		"Qidi X-Plus 4 0.6 nozzle"
+	]
+}

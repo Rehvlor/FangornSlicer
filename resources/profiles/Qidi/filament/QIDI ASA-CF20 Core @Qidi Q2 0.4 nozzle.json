@@ -1,0 +1,23 @@
+{
+	"type": "filament",
+	"name": "QIDI ASA-CF20 Core @Qidi Q2 0.4 nozzle",
+	"inherits": "QIDI ASA-CF20 Core@X-Smart 5-Series",
+	"from": "system",
+	"setting_id": "crZJrvAuIat9DwWx",
+	"instantiation": "true",
+	"during_print_exhaust_fan_speed": [
+		"0"
+	],
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"pressure_advance": [
+		"0.03"
+	],
+	"compatible_printers": [
+		"Qidi Q2 0.4 nozzle"
+	]
+}

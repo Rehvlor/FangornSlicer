@@ -1,0 +1,17 @@
+{
+	"type": "filament",
+	"name": "QIDI PA6-CF @Qidi X-Plus 4 0.4 nozzle",
+	"inherits": "QIDI PA6-CF@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "iIwVPEGddsS87x7T",
+	"instantiation": "true",
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"compatible_printers": [
+		"Qidi X-Plus 4 0.4 nozzle"
+	]
+}

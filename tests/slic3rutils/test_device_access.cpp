@@ -41,10 +41,10 @@ public:
 
 } // namespace
 
-TEST_CASE("Moonraker permits an empty access code", "[DeviceAccess]")
+TEST_CASE("Moonraker and Anycubic permit an empty access code", "[DeviceAccess]")
 {
     MachineObject machine(nullptr, nullptr, "test", "test_dev", "127.0.0.1");
-    machine.printer_agent_id = MOONRAKER_PRINTER_AGENT_ID;
+    machine.printer_agent_id = GENERATE(as<std::string>{}, MOONRAKER_PRINTER_AGENT_ID, ANYCUBIC_PRINTER_AGENT_ID);
     machine.set_access_code("", false);
 
     REQUIRE(machine.has_access_right());
@@ -96,7 +96,7 @@ TEST_CASE("A saved print host without a port connects on the port in its dev_id"
     SECTION("Agents that connect like Moonraker repair the record")
     {
         machine.printer_agent_id = GENERATE(as<std::string>{}, MOONRAKER_PRINTER_AGENT_ID, QIDI_PRINTER_AGENT_ID,
-                                            SNAPMAKER_PRINTER_AGENT_ID, CREALITYPRINT_PRINTER_AGENT_ID);
+                                            SNAPMAKER_PRINTER_AGENT_ID, CREALITYPRINT_PRINTER_AGENT_ID, ANYCUBIC_PRINTER_AGENT_ID);
         REQUIRE(machine.connect() == 0);
         REQUIRE(agent->port == "7125");
     }

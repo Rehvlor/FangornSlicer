@@ -41,9 +41,11 @@ const ICONS = {
   lpattern: '<rect x="2" y="7" width="4.500" height="6"/><rect class="a" x="8" y="7" width="4.500" height="6"/><rect class="a" x="14" y="7" width="4.500" height="6"/>',
   cpattern: '<circle cx="10" cy="4" r="2"/><circle class="a" cx="15.500" cy="8" r="2"/><circle class="a" cx="13.500" cy="14.500" r="2"/><circle class="a" cx="6.500" cy="14.500" r="2"/><circle class="a" cx="4.500" cy="8" r="2"/>',
   mirror: '<path d="M10 2v16" stroke-dasharray="2 2"/><path d="M8 5v10H2z"/><path class="a" d="M12 5v10h6z"/>',
+  clone: '<rect x="2" y="7" width="9" height="9" rx="1"/><path class="a" d="M7 4V3a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-1"/>',
   move: '<path d="M10 2v16M2 10h16M8 4l2-2 2 2M8 16l2 2 2-2M4 8l-2 2 2 2M16 8l2 2-2 2"/>',
   distance: '<path d="M2 3v14M18 3v14"/><path class="a" d="M4.500 10h11M7 7.500L4.500 10 7 12.500M13 7.500l2.500 2.500-2.500 2.500"/>',
   combine: '<circle cx="7.500" cy="10" r="5"/><circle class="a" cx="12.500" cy="10" r="5"/>',
+  consolidate: '<path d="M2 6h7v8H2zM11 6h7v8h-7z"/><path class="a" d="M10 4v12" stroke-dasharray="2 2"/>',
   twist: '<path d="M6 2c0 5 8 5 8 8s-8 4-8 8M14 2c0 5-8 5-8 8s8 4 8 8"/>',
   bend: '<path d="M5 18V9c0-4 3-6 7-6h5"/><path class="a" d="M10 18V10c0-1.500 1-2 2-2h5"/>',
   taper: '<path d="M2.500 17h15L13 3H7z"/>',
@@ -163,7 +165,7 @@ function drawToolbar() {
     h("div", { class: "group" }, ["box", "cylinder", "cone", "sphere", "torus", "tube", "prism", "wedge", "thread"].map(featureTool)),
     h("div", { class: "group" }, ["sketch", "extrude", "revolve", "sweep", "loft"].map(featureTool)),
     h("div", { class: "group" }, ["pull", "hole", "tap", "fillet", "chamfer", "shell"].map(featureTool)),
-    h("div", { class: "group" }, featureTool("move"), tool("distance", T("t_distance", "Distance"), Position.start, App.armed && App.armed.type === "distance", T("distance_tip", "Sets the distance between two objects, loose or attached to another one")), ["lpattern", "cpattern", "mirror", "combine"].map(featureTool)),
+    h("div", { class: "group" }, featureTool("move"), tool("clone", T("t_clone", "Clone"), () => Tools.start("clone"), App.armed && App.armed.type === "clone", T("clone_tip", "A copy of the object beside it, a body of its own that follows the changes of the original")), tool("distance", T("t_distance", "Distance"), Position.start, App.armed && App.armed.type === "distance", T("distance_tip", "Sets the distance between two objects, loose or attached to another one")), ["lpattern", "cpattern", "mirror", "combine", "consolidate"].map(featureTool)),
     h("div", { class: "group" }, ["twist", "bend", "taper"].map(featureTool)),
     h("div", { class: "group end" },
       h("button", { class: "button", onclick: (e) => showMenu(e.currentTarget, EXAMPLES.map((x) => [x.label, () => App.example(x)])) }, T("examples", "Examples")),
@@ -171,6 +173,7 @@ function drawToolbar() {
         [T("new_drawing", "New drawing"), () => App.load(null, true)],
         [T("open_drawing", "Open drawing…"), () => App.send({ command: "param_open" })],
         [T("save_drawing", "Save drawing…"), () => App.send({ command: "param_save", doc: App.doc })], null,
+        [T("import_files", "Import objects…"), () => App.send({ command: "param_import" })], null,
         [T("export_step", "Export STEP…"), () => App.send({ command: "param_export", format: "step", doc: App.doc })],
         [T("export_stl", "Export STL…"), () => App.send({ command: "param_export", format: "stl", doc: App.doc })]]) }, T("file", "File")),
       h("button", { class: "button main", disabled: !has, title: T("to_plate_tip", "Puts the solids on the plate. Sending again updates the same objects."), onclick: () => App.send({ command: "param_commit", doc: App.doc }) }, T("to_plate", "Send to plate"))));
@@ -380,6 +383,7 @@ function featureProperties() {
   const hide = (key) =>
     (f.type === "hole" && ((["d2", "depth2"].includes(key) && (f.style || "simple") === "simple") || (key === "depth2" && f.style === "csink") || (key === "depth" && f.through !== false))) ||
     (f.type === "extrude" && key === "h" && f.through && f.op !== "new") ||
+    (f.type === "tap" && key === "d" && f.start === "wall") ||
     (f.type === "thread" && ((key === "c" && f.kind !== "internal") || (["hd", "hh"].includes(key) && (f.kind === "internal" || f.head === "none")) || (key === "crest" && f.kind === "internal" && f.p.crest === undefined)));
   const out = [h("div", { class: "title" }, icon(f.type), h("input", { type: "text", value: f.name, "aria-label": T("name", "Name"), "data-key": "name", onchange: (e) => { const v = e.target.value.trim(); if (v) App.change(() => { f.name = v; }); } }))];
   if (error && !report.field) out.push(h("div", { class: "error", role: "alert" }, errorText(error, f)));
@@ -411,8 +415,12 @@ function featureProperties() {
   }
   if (f.type === "thread" && f.kind !== "internal") out.push(choice(T("head", "Head"), [["hex", T("head_hex", "Hexagonal")], ["round", T("head_round", "Round")], ["none", T("head_none", "No head")]], f.head || "hex", (v) => { f.head = v; }));
   if (f.type === "tap") {
-    out.push(h("p", { class: "hint" }, T("tap_hint", "Cut along the whole hole. Give it the measures of the screw that goes in: the clearance leaves room for it.")));
-    out.push(h("div", { class: "row" }, h("button", { class: "button", title: T("usual_measures_tip", "The coarse ISO pitch for the diameter, and a profile that prints well"), onclick: () => App.change(() => { Object.assign(f.p, threadMeasures(App.value(f, "d"))); }) }, T("usual_measures", "Usual measures"))));
+    const fits = (App.built.threads || {})[f.id];
+    out.push(choice(T("tap_start", "Thread"), [["screw", T("tap_screw", "For a screw of this diameter (round holes)")], ["wall", T("tap_wall", "From the walls of the hole")]], f.start || "screw", (v) => { f.start = v; }));
+    out.push(h("p", { class: "hint" }, T("tap_hint", "Cut along the whole hole, with the clearance to leave room for the screw. From the walls, it starts where they come nearest to the middle, such as the teeth of a gear, and the depth cuts into them.")));
+    if (fits) out.push(h("p", { class: "hint" }, T("tap_fits", "A screw of %s mm fits it", App.format(round(fits, 2)))));
+    out.push(h("div", { class: "row" }, h("button", { class: "button", title: T("usual_measures_tip", "The coarse ISO pitch for the diameter, and a profile that prints well"),
+      onclick: () => App.change(() => { const m = threadMeasures(fits || App.value(f, "d")); if (f.start === "wall") delete m.d; Object.assign(f.p, m); }) }, T("usual_measures", "Usual measures"))));
   }
   if (f.type === "thread" || f.type === "tap") out.push(h("p", { class: "hint" }, T("thread_hint", "The pitch is the distance from one thread to the next. The thickness is measured at the root of the thread and the tip width at its edge: a wider tip keeps a deep thread from coming to an edge.")));
   if (["lpattern", "cpattern", "mirror"].includes(f.type)) {
@@ -421,12 +429,14 @@ function featureProperties() {
   }
   if (f.type === "cpattern") out.push(choice(T("axis", "Axis"), [["x", "X"], ["y", "Y"], ["z", "Z"]], f.axis, (v) => { f.axis = v; }));
   if (f.type === "mirror") out.push(choice(T("plane", "Plane"), PLANES(), f.plane, (v) => { f.plane = v; }));
-  if (f.type === "move" || spec.modifier) out.push(choice(T("body", "Body"), bodies, f.target, (v) => { f.target = v; }));
+  if (f.type === "move" || f.type === "consolidate" || spec.modifier) out.push(choice(T("body", "Body"), bodies, f.target, (v) => { f.target = v; }));
+  if (f.type === "consolidate") out.push(h("p", { class: "hint" }, T("consolidate_hint", "Faces that lie on one plane or surface become one, and so do edges on one line: a joint or weld leaves no seam, and a wall pulled later moves whole.")));
   if (f.type === "combine") {
     out.push(choice(T("keep_body", "Keep"), bodies, f.target, (v) => { f.target = v; f.tools = f.tools.filter((t) => t !== v); }));
     out.push(choice(T("operation", "Operation"), [["add", T("op_join", "Join")], ["cut", T("op_subtract", "Subtract")], ["intersect", T("op_common", "Common part")]], f.op, (v) => { f.op = v; }));
     out.push(h("p", { class: "hint" }, T("combine_with", "With")), bodies.filter(([id]) => id !== f.target).map(([id, name]) => check(name, f.tools.includes(id), (on) => { f.tools = on ? [...f.tools, id] : f.tools.filter((t) => t !== id); })));
     out.push(check(T("keep_tools", "Keep the other bodies too"), f.keep, (v) => { f.keep = v; }));
+    if (f.op === "add") out.push(unifyCheck(f));
   }
   if (spec.refs) {
     const n = spec.refs === "face" ? 1 : (f[spec.refs] || []).length;
@@ -442,19 +452,53 @@ function featureProperties() {
   out.push(...spec.p.filter(([key]) => !hide(key) && !placing.includes(key)).map(field));
   if (["lpattern", "cpattern", "mirror"].includes(f.type)) out.push(check(T("separate", "Copies are separate bodies"), f.separate, (v) => { f.separate = v; }));
   if (f.type === "move") out.push(check(T("make_copy", "Move a copy"), f.copy, (v) => { f.copy = v; }));
+  out.push(sizePart(f));
   if (Position.has(f)) out.push(positionPart(f, field));
   if (spec.solid) {
     const op = choice(T("operation", "Operation"), [["new", T("op_new", "New body")], ["add", T("op_join", "Join")], ["cut", T("op_subtract", "Subtract")], ["intersect", T("op_common", "Common part")]], f.op || "new", (v) => {
       const before = f.target;
       f.op = v;
+      if (v === "add" && f.unify === undefined) f.unify = true;
       if (v === "new") delete f.target;
       else if (!bodies.some(([id]) => id === f.target)) f.target = (bodies[bodies.length - 1] || [])[0];
       if (f.target !== before) Position.attach(f, before);
     });
-    out.push(part(op, (f.op || "new") !== "new" && choice(T("body", "Body"), bodies, f.target, (v) => { const before = f.target; f.target = v; Position.attach(f, before); })));
+    out.push(part(op, (f.op || "new") !== "new" && choice(T("body", "Body"), bodies, f.target, (v) => { const before = f.target; f.target = v; Position.attach(f, before); }), f.op === "add" && unifyCheck(f)));
   }
   if (spec.modifier) out.push(h("p", { class: "hint" }, T("modifier_hint", "Reshapes the finished body. Keep it below the solid features in the history.")));
   return out;
+}
+
+const unifyCheck = (f) => h("div", { title: T("unify_tip", "Merges the faces that end up on one plane, so that the joint leaves no seam") }, check(T("unify", "Consolidate the joint"), f.unify, (v) => { f.unify = v; }));
+
+// The measure along each axis of the bed that makes each side of a primitive, when it is not turned.
+const NATIVE_SIZE = { box: ["l", "w", "h"], wedge: ["l", "w", "h"], cylinder: ["d", "d", "h"], tube: ["d", "d", "h"], sphere: ["d", "d", "d"], cone: [null, null, "h"], prism: [null, null, "h"] };
+
+// The size of what the feature made, along the axes of the bed, and its scale. A size typed in changes the
+// measure that makes that side, or else scales: a mesh along that axis alone, anything else as a whole.
+function sizePart(f) {
+  const spec = FEATURES[f.type], at = Position.placed(f);
+  if (!at || !(spec.solid || f.type === "move") || (f.through && f.op !== "new")) return null;
+  const size = AXES.map((_, i) => round(at.max[i] - at.min[i], 3));
+  const number = (key, usual) => (f.p[key] === undefined ? usual : App.value(f, key));
+  const scale = number("s", 100), turned = ["rx", "ry", "rz"].some((k) => round(App.value(f, k)) % 360 !== 0);
+  const own = { s: scale, sx: number("sx", 100), sy: number("sy", 100), sz: number("sz", 100) }; // as it is drawn now, for a drag
+  const native = !turned && (f.op || "new") !== "intersect" ? NATIVE_SIZE[f.type] || [] : [];
+  const set = (i, v) => {
+    if (!isNumber(v) || v <= 0 || size[i] <= 0) return;
+    const key = native[i];
+    if (key) f.p[key] = round(v * 100 / scale, 3);
+    else if (f.type === "mesh" && !turned) f.p["s" + AXES[i]] = round(own["s" + AXES[i]] * v / size[i], 4);
+    else f.p.s = round(own.s * v / size[i], 4);
+  };
+  const labels = [T("p_size_x", "Width (X)"), T("p_size_y", "Depth (Y)"), T("p_size_z", "Height (Z)")];
+  const out = [h("h2", {}, T("size", "Size")), ...labels.map((label, i) => numberField({ label, unit: LEN, key: "size" + i, get: () => size[i], set: (v) => set(i, v), value: size[i] }))];
+  if (f.type !== "mesh" && f.type !== "move")
+    out.push(numberField({ label: T("p_scale", "Scale"), unit: PCT, key: "s", get: () => f.p.s ?? 100, set: (v) => { f.p.s = v; }, value: scale }));
+  if (f.type === "mesh" && ["sx", "sy", "sz"].some((k) => f.p[k] !== undefined && f.p[k] !== 100))
+    out.push(h("div", { class: "row" }, h("button", { class: "button", onclick: () => App.change(() => { delete f.p.sx; delete f.p.sy; delete f.p.sz; }) }, T("keep_proportions", "Same scale on every axis"))));
+  if (!native.some(Boolean)) out.push(h("p", { class: "hint" }, f.type === "mesh" && !turned ? T("size_mesh_hint", "Each size stretches the object along that axis alone.") : T("size_hint", "A size scales the whole object, keeping its proportions.")));
+  return part(...out);
 }
 
 // What goes along with a pulled face: up to each depth where the body can be made longer.
@@ -478,6 +522,8 @@ function positionPart(f, field) {
   const options = [["", own], ...Position.references(f).map((o) => [o.id, o.name])];
   if (f.from && !options.some(([id]) => id === f.from.ref) && Position.box(f.from.ref)) options.push([f.from.ref, App.bodyName(f.from.ref)]); // a copy of a pattern
   const out = [h("h2", {}, T("placement", "Position")), choice(T("position_from", "Measured from"), options, f.from ? f.from.ref : "", (v) => Position.setReference(f, v))];
+  const at = Position.placed(f);
+  if (f.from && at) out.push(h("p", { class: "hint" }, T("at_on_bed", "On the bed at %s", AXES.map((axis, i) => axis.toUpperCase() + " " + App.format(round(at.at[i], 2))).join("  ·  ") + " mm")));
   if (f.from)
     for (const axis of Position.axes(f)) out.push(h("div", { class: "side" }, choice(axis.toUpperCase(), SIDES[axis], Position.side(f, axis), (v) => Position.setSide(f, axis, v))), field([axis, T("p_distance", "Distance"), 0, LEN]));
   else if (f.type === "hole") out.push(...spec.p.filter(([key]) => AXES.includes(key)).map(field));

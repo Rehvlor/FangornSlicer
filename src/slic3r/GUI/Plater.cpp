@@ -10536,12 +10536,15 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                 loaded_cad_recipe     = !model.cad_recipe.empty();
                 // The same for the drawing of the Object Design tab.
                 q->model().parametric_recipe = model.parametric_recipe;
+                q->model().parametric_sent   = model.parametric_sent;
                 loaded_parametric_recipe     = !model.parametric_recipe.empty();
 #ifdef SLIC3R_CAD
                 if (ParametricPanel* parametric = ParametricPanel::if_built())
                     parametric->sync_project();
 #endif
-            }
+            } else
+                // Objects imported into the open project still open in the drawings they were sent from.
+                q->model().parametric_sent.insert(model.parametric_sent.begin(), model.parametric_sent.end());
 
             BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ":" << __LINE__ << boost::format(", finished load_model_objects");
             wxString msg = wxString::Format(_L("Loading file: %s"), from_path(real_filename));
@@ -11411,6 +11414,7 @@ void Plater::priv::reset(bool apply_presets_change, bool reload_presets)
     // otherwise be written into every project saved for the rest of the session.
     model.cad_recipe.clear();
     model.parametric_recipe.clear();
+    model.parametric_sent.clear();
 #ifdef SLIC3R_CAD
     if (ParametricPanel* parametric = ParametricPanel::if_built())
         parametric->sync_project();

@@ -34,6 +34,7 @@
 
 #include <wx/arrstr.h>
 #include <wx/filedlg.h>
+#include <wx/filename.h>
 #include <wx/font.h>
 #include <wx/fontenum.h>
 #include <wx/settings.h>
@@ -135,16 +136,29 @@ bool ParametricPanel::Show(bool show)
 
 // ---- Messages --------------------------------------------------------------------------------
 
-// The object a body was sent to before: known by id in this session, and by the name written in the
-// drawing after the project was reopened. A name that fits more than one object fits none.
-static ModelObject* object_of(Model& model, const ObjectID& id, const std::string& name)
+// The object a body was sent to before: known by id in this session, by the link to the body it keeps in
+// the project (`link`, "<drawing>/<body>"), and else by the name written in the drawing. A link or a name
+// that fits more than one object fits none.
+static ModelObject* object_of(Model& model, const ObjectID& id, const std::string& link, const std::string& name)
 {
     for (ModelObject* object : model.objects)
         if (id.valid() && object->id() == id)
             return object;
-    if (id.valid() || name.empty())
+    if (id.valid())
         return nullptr;
     ModelObject* found = nullptr;
+    if (!link.empty()) {
+        for (ModelObject* object : model.objects)
+            if (object->parametric_link == link) {
+                if (found != nullptr)
+                    return nullptr;
+                found = object;
+            }
+        if (found != nullptr)
+            return found;
+    }
+    if (name.empty())
+        return nullptr;
     for (ModelObject* object : model.objects)
         if (object->name == name) {
             if (found != nullptr)
@@ -221,7 +235,7 @@ void ParametricPanel::handle(const json& message)
         commit(value_of(message, "doc"));
     else if (command == "param_taken") {
         const std::string key = text_of(message, "drawing") + "/" + text_of(message, "body");
-        ModelObject*      object = object_of(wxGetApp().plater()->model(), ObjectID(message.value("object", size_t(0))), {});
+        ModelObject*      object = object_of(wxGetApp().plater()->model(), ObjectID(message.value("object", size_t(0))), {}, {});
         if (const ModelVolume* part = only_part(object)) {
             m_objects[key] = object->id();
             m_taken[key]   = { part->mesh_ptr(), shape_matrix(*object, *part) };
@@ -230,6 +244,8 @@ void ParametricPanel::handle(const json& message)
         export_solids(value_of(message, "doc"), text_of(message, "format") == "step");
     else if (command == "param_open")
         open_drawing();
+    else if (command == "param_import")
+        import_files();
     else if (command == "param_save")
         save_drawing(value_of(message, "doc"));
     else if (command == "param_separate")
@@ -382,9 +398,7 @@ void ParametricPanel::commit(const json& document)
 {
     run([this, document](ParametricModel& model) -> Reply {
         std::vector<ParametricModel::BodyMesh> bodies = model.meshes(document);
-        return [this, drawing = text_of(document, "uid"), known = value_of(document, "plate"), bodies = std::move(bodies)] {
-            put_on_plate(drawing, known, bodies);
-        };
+        return [this, document, bodies = std::move(bodies)] { put_on_plate(document, bodies); };
     });
 }
 
@@ -496,74 +510,44 @@ void ParametricPanel::separate(const json& message)
     post(answer);
 }
 
-void ParametricPanel::take_from_plate(int object_index, int instance_index)
+// An object on its way to the page: its mesh, turned as on the plate and moved to stand at the origin, and
+// what was found in it.
+struct Prepared
 {
-    Plater* plater = wxGetApp().plater();
-    Model&  model  = plater->model();
-    if (object_index < 0 || object_index >= int(model.objects.size()))
-        return;
-    const ModelObject&   object   = *model.objects[object_index];
-    const ModelInstance& instance = *object.instances[std::clamp(instance_index, 0, int(object.instances.size()) - 1)];
+    std::string            name;
+    TriangleMesh           mesh;
+    std::vector<NamedPart> parts;
+    Vec3d                  origin;  // where the middle of its foot is, on the plate
+    bool                   single;  // one part, so that sending it back changes it in place
+    bool                   open;    // its surface was repaired
+    size_t                 id{ 0 }; // of the object on the plate, if it is one
+};
 
-    auto show = [](json message) {
-        wxGetApp().mainframe->select_tab(wxString(TAB_ID_PARAMETRIC));
-        ParametricPanel* panel = if_built();
-        if (panel == nullptr)
-            return;
-        panel->sync_project();
-        if (panel->m_page_ready)
-            panel->post(message);
-        else
-            panel->m_waiting = std::move(message);
-    };
-
-    // Sent from the drawing or taken before.
-    const json drawing = model.parametric_recipe.empty() ? json() : json::parse(model.parametric_recipe, nullptr, false);
-    if (drawing.is_object()) {
-        const std::map<std::string, ObjectID> none;
-        const auto&                           objects = if_built() != nullptr ? if_built()->m_objects : none;
-        const std::string                     prefix  = text_of(drawing, "uid") + "/";
-        std::map<std::string, std::string>    names; // by body
-        for (const auto& [key, id] : objects)
-            if (key.compare(0, prefix.size(), prefix) == 0)
-                names[key.substr(prefix.size())];
-        if (const json plate = value_of(drawing, "plate"); plate.is_object())
-            for (const auto& [body, name] : plate.items())
-                names[body] = text_of(plate, body.c_str());
-        const json features = value_of(drawing, "features");
-        for (const auto& [body, name] : names) {
-            const auto it = objects.find(prefix + body);
-            if (object_of(model, it != objects.end() ? it->second : ObjectID(), name) != &object)
-                continue;
-            const std::string feature = body.substr(0, body.find('.'));
-            if (std::any_of(features.begin(), features.end(), [&feature](const json& f) { return f.is_object() && text_of(f, "id") == feature; }))
-                return show({ { "command", "select" }, { "feature", feature } });
-        }
-    }
-
-    const ModelVolume* part     = only_part(const_cast<ModelObject*>(&object));
-    const bool         single   = part != nullptr && std::none_of(object.volumes.begin(), object.volumes.end(), [](const ModelVolume* v) { return v->is_negative_volume(); });
-    TriangleMesh       mesh;
-    wxBusyCursor       busy;
-    if (single) {
+// The mesh of an instance of an object and its parts, or nothing if it encloses no volume.
+static std::optional<Prepared> prepare(const ModelObject& object, const ModelInstance& instance)
+{
+    Prepared     out;
+    const ModelVolume* part = only_part(const_cast<ModelObject*>(&object));
+    out.single = part != nullptr && std::none_of(object.volumes.begin(), object.volumes.end(), [](const ModelVolume* v) { return v->is_negative_volume(); });
+    out.name   = object.name;
+    TriangleMesh& mesh = out.mesh;
+    if (out.single) {
         mesh = part->mesh();
         mesh.transform(part->get_matrix(), true);
     } else
         mesh = Plater::combine_mesh_fff(object, -2); // -1 would add every instance, each in its place
     mesh.transform(instance.get_matrix_no_offset(), true);
     // Only the copy is repaired: the object changes when the drawing is sent back.
-    const bool open     = its_num_open_edges(mesh.its) > 0;
-    auto       closed   = [](TriangleMesh& m) { return !m.empty() && (its_num_open_edges(m.its) == 0 || (repair_mesh(m) && its_num_open_edges(m.its) == 0)); };
-    if (!closed(mesh)) {
-        show_error(plater, _L("The surface of this object encloses no volume, so it cannot become a solid."));
-        return;
-    }
+    out.open    = its_num_open_edges(mesh.its) > 0;
+    auto closed = [](TriangleMesh& m) { return !m.empty() && (its_num_open_edges(m.its) == 0 || (repair_mesh(m) && its_num_open_edges(m.its) == 0)); };
+    if (!closed(mesh))
+        return std::nullopt;
 
     // The volumes of the object and what is found in its mesh, each to become a step of the drawing.
-    std::vector<NamedPart> parts;
-    if (single)
-        for (MeshPart& part : separate_parts(mesh.its))
-            parts.push_back({ std::move(part), {} });
+    std::vector<NamedPart>& parts = out.parts;
+    if (out.single)
+        for (MeshPart& p : separate_parts(mesh.its))
+            parts.push_back({ std::move(p), {} });
     else {
         std::vector<NamedPart> cuts;
         for (const ModelVolume* volume : object.volumes) {
@@ -582,33 +566,56 @@ void ParametricPanel::take_from_plate(int object_index, int instance_index)
                 parts.push_back({ MeshPart{ piece.its, false, std::nullopt }, volume->name });
             else
                 // What is joined later fills the holes of the first one, as it does when slicing.
-                for (MeshPart& part : separate_parts(piece.its))
-                    parts.push_back({ std::move(part), {} });
+                for (MeshPart& p : separate_parts(piece.its))
+                    parts.push_back({ std::move(p), {} });
         }
         if (!parts.empty()) // a negative volume cuts all others
             parts.insert(parts.end(), std::make_move_iterator(cuts.begin()), std::make_move_iterator(cuts.end()));
     }
-    if (parts.size() > 1) {
-        const auto    holes = std::count_if(parts.begin(), parts.end(), [](const NamedPart& p) { return p.part.cut; });
+    if (parts.size() < 2)
+        parts.clear();
+    const BoundingBoxf3 box = mesh.bounding_box();
+    out.origin = Vec3d(box.center().x(), box.center().y(), box.min.z()) + instance.get_offset();
+    return out;
+}
+
+// Asks whether to take the objects apart and whether to simplify them, then sends them to the page. Each
+// becomes a body of its own, where it was on the plate. `append` adds them to the drawing on the page
+// instead of starting a new one.
+void ParametricPanel::send_objects(std::vector<Prepared> objects, bool append)
+{
+    if (objects.empty())
+        return;
+    Plater* plater = wxGetApp().plater();
+    int     holes = 0, attached = 0;
+    for (const Prepared& o : objects)
+        if (!o.parts.empty()) {
+            const int cut = int(std::count_if(o.parts.begin(), o.parts.end(), [](const NamedPart& p) { return p.part.cut; }));
+            holes += cut;
+            attached += int(o.parts.size()) - 1 - cut;
+        }
+    if (holes + attached > 0) {
         MessageDialog dialog(plater, format_wxstr(_L("Holes and cutouts in this object: %1%. Attached parts: %2%.\n\n"
                                                      "Bring each one as a step of its own, to select, move or change it? Otherwise the object comes as one solid."),
-                                                  holes, int(parts.size()) - 1 - holes),
+                                                  holes, attached),
                              _L("Object Design"), wxYES_NO | wxCANCEL | wxICON_QUESTION);
         const int answer = dialog.ShowModal();
         if (answer != wxID_YES && answer != wxID_NO)
             return;
         if (answer == wxID_NO)
-            parts.clear();
-    } else
-        parts.clear();
-    const double volume = single ? volume_to_expect(mesh.its) : 0.;
+            for (Prepared& o : objects)
+                o.parts.clear();
+    }
 
     // Every triangle that is not part of a flat area becomes a face, at about a second per thousand.
     constexpr uint32_t MANY  = 10000;
-    size_t             count = parts.empty() ? mesh.its.indices.size() : 0;
-    for (const NamedPart& n : parts)
-        if (!n.part.round)
-            count += n.part.mesh.indices.size();
+    size_t             count = 0;
+    for (const Prepared& o : objects) {
+        count += o.parts.empty() ? o.mesh.its.indices.size() : 0;
+        for (const NamedPart& n : o.parts)
+            if (!n.part.round)
+                count += n.part.mesh.indices.size();
+    }
     if (count > MANY) {
         MessageDialog dialog(plater, format_wxstr(_L("Triangles in this object: %1%. With more than %2%, each step in the drawing may take long.\n\n"
                                                      "Simplify the copy in the drawing? The object on the plate changes only when you send the drawing back."),
@@ -618,40 +625,194 @@ void ParametricPanel::take_from_plate(int object_index, int instance_index)
         if (answer != wxID_YES && answer != wxID_NO)
             return;
         if (answer == wxID_YES) {
-            auto simplify = [&closed](const indexed_triangle_set& from, uint32_t triangles) {
+            auto simplify = [](const indexed_triangle_set& from, uint32_t triangles) {
                 indexed_triangle_set its = from;
                 its_quadric_edge_collapse(its, triangles);
                 TriangleMesh simple(std::move(its));
-                return closed(simple) ? std::move(simple.its) : from;
+                const bool   closed = !simple.empty() && (its_num_open_edges(simple.its) == 0 || (repair_mesh(simple) && its_num_open_edges(simple.its) == 0));
+                return closed ? std::move(simple.its) : from;
             };
-            mesh = TriangleMesh(simplify(mesh.its, MANY));
-            for (NamedPart& n : parts) // each in proportion, but none down to nothing
-                if (const size_t own = n.part.mesh.indices.size(); !n.part.round && own > 200)
-                    n.part.mesh = simplify(n.part.mesh, uint32_t(std::max<size_t>(200, own * MANY / count)));
+            // Each in proportion, but none down to nothing.
+            for (Prepared& o : objects) {
+                if (const size_t own = o.mesh.its.indices.size(); o.parts.empty() && own > 200)
+                    o.mesh = TriangleMesh(simplify(o.mesh.its, uint32_t(std::max<size_t>(200, own * MANY / count))));
+                for (NamedPart& n : o.parts)
+                    if (const size_t own = n.part.mesh.indices.size(); !n.part.round && own > 200)
+                        n.part.mesh = simplify(n.part.mesh, uint32_t(std::max<size_t>(200, own * MANY / count)));
+            }
         }
     }
-    const BoundingBoxf3 box = mesh.bounding_box();
-    const Vec3d         origin(box.center().x(), box.center().y(), box.min.z());
-    mesh.translate(-origin.cast<float>());
-    for (NamedPart& n : parts) {
-        its_translate(n.part.mesh, Vec3f(-origin.cast<float>()));
-        if (n.part.round)
-            n.part.round->start -= origin;
+
+    json list = json::array();
+    for (Prepared& o : objects) {
+        const BoundingBoxf3 box = o.mesh.bounding_box();
+        const Vec3d         foot(box.center().x(), box.center().y(), box.min.z());
+        const double        volume = o.single ? volume_to_expect(o.mesh.its) : 0.;
+        o.mesh.translate(-foot.cast<float>());
+        for (NamedPart& n : o.parts) {
+            its_translate(n.part.mesh, Vec3f(-foot.cast<float>()));
+            if (n.part.round)
+                n.part.round->start -= foot;
+        }
+        json entry = { { "name", o.name }, { "mesh", ParametricModel::mesh_data(o.mesh.its) }, { "at", { o.origin.x(), o.origin.y(), o.origin.z() } },
+                       { "size", { box.size().x(), box.size().y(), box.size().z() } } };
+        if (o.id != 0)
+            entry["object"] = o.id; // sending back changes it in place
+        if (!o.parts.empty()) {
+            entry["parts"]  = describe(o.parts);
+            entry["volume"] = volume;
+        }
+        list.push_back(std::move(entry));
     }
-    json message = { { "command", "take" }, { "name", object.name }, { "mesh", ParametricModel::mesh_data(mesh.its) } };
-    if (single && object.instances.size() == 1)
-        message["object"] = object.id().id; // sending back changes it in place
-    if (!parts.empty()) {
-        message["parts"]  = describe(parts);
-        message["volume"] = volume;
-    }
-    if (open)
+    json message = { { "command", "take" }, { "objects", std::move(list) }, { "append", append } };
+    if (std::any_of(objects.begin(), objects.end(), [](const Prepared& o) { return o.open; }))
         message["notice"] = _u8L("The surface of this object was not closed. The copy in the drawing was repaired.");
-    show(std::move(message));
+
+    show_on_page(std::move(message));
 }
 
-void ParametricPanel::put_on_plate(const std::string& drawing, const json& known, std::vector<ParametricModel::BodyMesh> bodies)
+void ParametricPanel::show_on_page(json message)
 {
+    wxGetApp().mainframe->select_tab(wxString(TAB_ID_PARAMETRIC));
+    ParametricPanel* panel = if_built();
+    if (panel == nullptr)
+        return;
+    panel->sync_project();
+    if (panel->m_page_ready)
+        panel->post(message);
+    else
+        panel->m_waiting = std::move(message);
+}
+
+// The objects that enclose no volume are left out, and named.
+static void report_left_out(const std::vector<std::string>& names)
+{
+    if (names.empty())
+        return;
+    std::string list;
+    for (const std::string& n : names)
+        list += (list.empty() ? "" : ", ") + n;
+    // TRN %1% is a list of object names.
+    show_error(wxGetApp().plater(), format_wxstr(_L("These objects enclose no volume, so they cannot become solids: %1%"), list));
+}
+
+void ParametricPanel::take_from_plate(const std::vector<std::pair<int, int>>& selected)
+{
+    Plater* plater = wxGetApp().plater();
+    Model&  model  = plater->model();
+    std::vector<std::pair<const ModelObject*, const ModelInstance*>> chosen;
+    for (const auto& [object_index, instance_index] : selected)
+        if (object_index >= 0 && object_index < int(model.objects.size())) {
+            const ModelObject& object = *model.objects[object_index];
+            chosen.emplace_back(&object, object.instances[std::clamp(instance_index, 0, int(object.instances.size()) - 1)]);
+        }
+    if (chosen.empty())
+        return;
+
+    // Objects sent from one drawing open in it again, with all its steps; it is already on the page when
+    // it is the drawing of the project.
+    const json        drawing = model.parametric_recipe.empty() ? json() : json::parse(model.parametric_recipe, nullptr, false);
+    const std::string link    = chosen.front().first->parametric_link, uid = link.substr(0, link.find('/'));
+    const bool        one_drawing = !uid.empty() && std::all_of(chosen.begin(), chosen.end(), [&uid](const auto& c) {
+        return c.first->parametric_link.compare(0, uid.size() + 1, uid + "/") == 0;
+    });
+    if (one_drawing) {
+        const std::string body    = link.substr(uid.size() + 1);
+        const std::string feature = body.substr(0, body.find('.')); // a copy of a pattern: "f4.2"
+        if (drawing.is_object() && text_of(drawing, "uid") == uid) {
+            show_on_page({ { "command", "select" }, { "feature", feature } });
+            return;
+        }
+        if (const auto it = model.parametric_sent.find(uid); it != model.parametric_sent.end())
+            if (json sent = json::parse(it->second, nullptr, false); sent.is_object()) {
+                show_on_page({ { "command", "restore" }, { "doc", std::move(sent) }, { "feature", feature } });
+                return;
+            }
+    }
+
+    // One object taken before is selected in the drawing.
+    if (chosen.size() == 1 && drawing.is_object()) {
+        const ModelObject&                    object = *chosen.front().first;
+        const std::map<std::string, ObjectID> none;
+        const auto&                           objects = if_built() != nullptr ? if_built()->m_objects : none;
+        const std::string                     prefix  = text_of(drawing, "uid") + "/";
+        std::map<std::string, std::string>    names; // by body
+        for (const auto& [key, id] : objects)
+            if (key.compare(0, prefix.size(), prefix) == 0)
+                names[key.substr(prefix.size())];
+        if (const json plate = value_of(drawing, "plate"); plate.is_object())
+            for (const auto& [body, name] : plate.items())
+                names[body] = text_of(plate, body.c_str());
+        const json features = value_of(drawing, "features");
+        for (const auto& [body, name] : names) {
+            const auto it = objects.find(prefix + body);
+            if (object_of(model, it != objects.end() ? it->second : ObjectID(), prefix + body, name) != &object)
+                continue;
+            const std::string feature = body.substr(0, body.find('.'));
+            if (std::any_of(features.begin(), features.end(), [&feature](const json& f) { return f.is_object() && text_of(f, "id") == feature; })) {
+                show_on_page({ { "command", "select" }, { "feature", feature } });
+                return;
+            }
+        }
+    }
+
+    wxBusyCursor             busy;
+    std::vector<Prepared>    objects;
+    std::vector<std::string> left_out;
+    for (const auto& [object, instance] : chosen) {
+        std::optional<Prepared> p = prepare(*object, *instance);
+        if (!p) {
+            left_out.push_back(object->name);
+            continue;
+        }
+        if (p->single && object->instances.size() == 1)
+            p->id = object->id().id;
+        objects.push_back(std::move(*p));
+    }
+    report_left_out(left_out);
+    send_objects(std::move(objects), false);
+}
+
+void ParametricPanel::import_files()
+{
+    wxArrayString paths;
+    wxGetApp().import_model(this, paths);
+    if (paths.empty())
+        return;
+    wxBusyCursor             busy;
+    std::vector<Prepared>    objects;
+    std::vector<std::string> left_out;
+    for (const wxString& path : paths) {
+        Model model;
+        try {
+            model = Model::read_from_file(into_u8(path), nullptr, nullptr, LoadStrategy::AddDefaultInstances | LoadStrategy::LoadModel);
+        } catch (const std::exception& e) {
+            // TRN %1% is the name of a file, %2% why it could not be read.
+            show_error(this, format_wxstr(_L("%1% could not be read: %2%"), into_u8(wxFileName(path).GetFullName()), e.what()));
+            continue;
+        }
+        for (ModelObject* object : model.objects) {
+            if (object->instances.empty())
+                continue;
+            if (object->name.empty())
+                object->name = into_u8(wxFileName(path).GetName());
+            object->center_around_origin();
+            object->ensure_on_bed();
+            std::optional<Prepared> p = prepare(*object, *object->instances.front());
+            if (!p)
+                left_out.push_back(object->name);
+            else
+                objects.push_back(std::move(*p));
+        }
+    }
+    report_left_out(left_out);
+    send_objects(std::move(objects), true);
+}
+
+void ParametricPanel::put_on_plate(const json& document, std::vector<ParametricModel::BodyMesh> bodies)
+{
+    const std::string drawing = text_of(document, "uid");
+    const json        known   = value_of(document, "plate");
     if (bodies.empty()) {
         post_text(_L("There is no solid to send."), true);
         return;
@@ -661,7 +822,7 @@ void ParametricPanel::put_on_plate(const std::string& drawing, const json& known
     Plater::TakeSnapshot snapshot(plater, "Send parametric solids to plate");
 
     auto sent_before = [&](const ParametricModel::BodyMesh& body) {
-        ModelObject* object = object_of(model, m_objects[drawing + "/" + body.id], known.is_object() ? text_of(known, body.id.c_str()) : std::string());
+        ModelObject* object = object_of(model, m_objects[drawing + "/" + body.id], drawing + "/" + body.id, known.is_object() ? text_of(known, body.id.c_str()) : std::string());
         return only_part(object) != nullptr ? object : nullptr;
     };
     BoundingBoxf fresh;
@@ -709,8 +870,18 @@ void ParametricPanel::put_on_plate(const std::string& drawing, const json& known
             plater->changed_mesh(index);
             wxGetApp().obj_list()->update_item_error_icon(index, -1);
         }
-        id             = object->id();
-        names[body.id] = object->name;
+        id                      = object->id();
+        names[body.id]          = object->name;
+        object->parametric_link = drawing + "/" + body.id;
+    }
+    // The drawing as it made these objects, to edit them in it again even after another drawing was started.
+    if (!drawing.empty()) {
+        json sent     = document;
+        json& plate   = sent["plate"];
+        if (!plate.is_object())
+            plate = json::object();
+        plate.update(names);
+        model.parametric_sent[drawing] = sent.dump(-1, ' ', false, json::error_handler_t::replace);
     }
     post({ { "command", "committed" }, { "generation", m_generation }, { "plate", std::move(names) } });
     wxGetApp().mainframe->select_tab(wxString(TAB_ID_PREPARE));

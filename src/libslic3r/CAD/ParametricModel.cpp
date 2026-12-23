@@ -16,6 +16,7 @@
 #include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRepBuilderAPI_TransitionMode.hxx>
 #include <BRepClass3d_SolidClassifier.hxx>
+#include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepFilletAPI_MakeChamfer.hxx>
 #include <BRepFilletAPI_MakeFillet.hxx>
@@ -35,6 +36,7 @@
 #include <BRepPrimAPI_MakeSphere.hxx>
 #include <BRepPrimAPI_MakeTorus.hxx>
 #include <BRepTools.hxx>
+#include <BRepTools_History.hxx>
 #include <BRepTools_WireExplorer.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
@@ -52,16 +54,20 @@
 #include <STEPControl_StepModelType.hxx>
 #include <STEPControl_Writer.hxx>
 #include <ShapeBuild_ReShape.hxx>
+#include <ShapeFix_FixSmallFace.hxx>
 #include <ShapeFix_Shape.hxx>
+#include <ShapeUpgrade_UnifySameDomain.hxx>
 #include <TopAbs_Orientation.hxx>
 #include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopLoc_Location.hxx>
 #include <TopTools_ShapeMapHasher.hxx>
+#include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Compound.hxx>
 #include <TopoDS_Edge.hxx>
 #include <TopoDS_Face.hxx>
+#include <TopoDS_Vertex.hxx>
 #include <TopoDS_Wire.hxx>
 #include <gp_Ax1.hxx>
 #include <gp_Ax2.hxx>
@@ -158,6 +164,7 @@ struct State
 {
     std::vector<Body>             bodies;
     std::map<std::string, Pulled> pulled;
+    std::map<std::string, double> threads; // the diameter of the screw an internal thread fits
     std::map<std::string, Place>  places;
     std::map<std::string, Placed> placed;
     std::map<std::string, Tool>   tools;
@@ -393,13 +400,21 @@ indexed_triangle_set stored_mesh(const json& f)
     const json&                 data    = f.contains("mesh") ? f["mesh"] : none;
     const std::vector<float>    points  = from_base64<float>(str(data, "v"));
     const std::vector<uint32_t> corners = from_base64<uint32_t>(str(data, "t"));
+    // The whole scale, and one along each axis, which only a mesh can take without changing its kind of surfaces.
     const double                scale   = positive(f, "s") / 100.;
+    Vec3f                       along;
+    for (int i = 0; i < 3; ++i) {
+        const std::string key = std::string("s") + AXES[i];
+        along[i]              = float(scale * num(f, key.c_str(), 100.) / 100.);
+        if (along[i] < 1e-5f)
+            throw ParametricError("must_be_positive", key);
+    }
     indexed_triangle_set        its;
     for (size_t i = 0; i + 2 < points.size(); i += 3) {
         const Vec3f p(points[i], points[i + 1], points[i + 2]);
         if (!p.allFinite())
             throw ParametricError("mesh_open");
-        its.vertices.emplace_back(p * float(scale));
+        its.vertices.emplace_back(p.cwiseProduct(along));
     }
     for (size_t i = 0; i + 2 < corners.size(); i += 3) {
         if (std::max({ corners[i], corners[i + 1], corners[i + 2] }) >= its.vertices.size())
@@ -413,7 +428,7 @@ indexed_triangle_set stored_mesh(const json& f)
 // own; their numbers are stable, as the mesh never changes.
 Named from_mesh(const json& f, const std::string& id, std::map<std::string, Named>& known)
 {
-    const std::string key = json{ id, f.value("mesh", json()), num(f, "s") }.dump();
+    const std::string key = json{ id, f.value("mesh", json()), num(f, "s"), num(f, "sx", 100.), num(f, "sy", 100.), num(f, "sz", 100.) }.dump();
     if (const auto it = known.find(key); it != known.end())
         return it->second;
     indexed_triangle_set its = stored_mesh(f);
@@ -465,9 +480,10 @@ struct ThreadSize
     double d, pitch, depth, w, crest;
 };
 
-ThreadSize thread_size(const json& f)
+// `d` replaces the diameter of the feature, when that follows from the hole.
+ThreadSize thread_size(const json& f, std::optional<double> d = {})
 {
-    const ThreadSize t{ positive(f, "d"), positive(f, "pitch"), positive(f, "depth"), positive(f, "w"),
+    const ThreadSize t{ d ? *d : positive(f, "d"), positive(f, "pitch"), positive(f, "depth"), positive(f, "w"),
                         // Without one, as wide as flanks of 60 degrees leave it, but not to an edge.
                         num(f, "crest", -1.) < 0. ? 0. : positive(f, "crest") };
     if (t.w > t.pitch - 0.05)
@@ -484,8 +500,12 @@ ThreadSize thread_size(const json& f)
 // root and one at its crest. `c` widens everything by that much, for the shape cut out of a nut, which is
 // also a little longer so that it opens both ends.
 Named mended(const Named& n);
+Named consolidated(const Named& n);
+Named welded(const std::string& mode, const Named& target, const std::vector<Named>& tools);
 
-Named threaded_rod(const ThreadSize& t, double h, double c, const std::string& id)
+// `faceted`: the ridge is made of flat triangles, 32 a turn on each side. OCCT finds where the exact ridge
+// crosses a curved wall, but not always where it crosses flat ones.
+Named threaded_rod(const ThreadSize& t, double h, double c, const std::string& id, bool faceted = false)
 {
     const bool   inner = c > 0.;
     const double pitch = t.pitch, depth = t.depth;
@@ -521,16 +541,44 @@ Named threaded_rod(const ThreadSize& t, double h, double c, const std::string& i
         BRepLib::BuildCurves3d(wire.Wire(), 1e-6, GeomAbs_C1, 14, 64);
         return wire.Wire();
     };
-    BRepOffsetAPI_ThruSections ridge(true, true);
-    ridge.AddWire(band(core - 0.25 * depth, root)); // reaches into the core, so that the two overlap
-    ridge.AddWire(band(outside, crest));
-    ridge.CheckCompatibility(false);
-    ridge.Build();
-    if (!ridge.IsDone())
-        throw ParametricError("kernel", "thread");
-
-    Named turned, middle;
-    turned.shape = ridge.Shape();
+    Named        turned, middle;
+    const double inside = core - 0.25 * depth; // the ridge reaches into the core, so that the two overlap
+    if (faceted) {
+        // A section is a trapezoid, the root on the inside; it turns and rises `pitch` a turn.
+        constexpr int        STEPS    = 32;
+        const int            last     = turns * STEPS;
+        const double         rz[4][2] = { { inside, 0. }, { outside, (root - crest) / 2. }, { outside, (root + crest) / 2. }, { inside, root } };
+        indexed_triangle_set its;
+        for (int i = 0; i <= last; ++i) {
+            const double a = 2. * PI_ * i / STEPS, z = start + pitch * i / STEPS;
+            for (const auto& [r, dz] : rz)
+                its.vertices.emplace_back(float(r * std::cos(a)), float(r * std::sin(a)), float(z + dz));
+        }
+        for (int i = 0; i < last; ++i)
+            for (int k = 0; k < 4; ++k) {
+                const int a = 4 * i + k, b = 4 * i + (k + 1) % 4;
+                its.indices.emplace_back(a, b, b + 4);
+                its.indices.emplace_back(a, b + 4, a + 4);
+            }
+        const int end = 4 * last;
+        its.indices.emplace_back(0, 2, 1);
+        its.indices.emplace_back(0, 3, 2);
+        its.indices.emplace_back(end, end + 1, end + 2);
+        its.indices.emplace_back(end, end + 2, end + 3);
+        if (its_volume(its) < 0.)
+            for (auto& tri : its.indices)
+                std::swap(tri[1], tri[2]);
+        turned.shape = solid_of(its);
+    } else {
+        BRepOffsetAPI_ThruSections ridge(true, true);
+        ridge.AddWire(band(inside, root));
+        ridge.AddWire(band(outside, crest));
+        ridge.CheckCompatibility(false);
+        ridge.Build();
+        if (!ridge.IsDone())
+            throw ParametricError("kernel", "thread");
+        turned.shape = ridge.Shape();
+    }
     middle.shape = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0., 0., start), gp_Dir(0, 0, 1)), core, pitch * (turns + 1)).Shape();
     // The ends are cut off by a block below and one above. Where they cut the ridge, its outline may cross
     // itself by a hair.
@@ -572,44 +620,135 @@ Named thread(const json& f, const std::string& id)
     return out;
 }
 
-// An internal thread cut along the whole length of a round hole, for a screw of the same measures. The hole
-// is filled first, so that its diameter does not matter: what is left is the thread, `c` wider all round.
-Named tap(const json& f, const Named& solid, const std::string& id)
+// A hole as a thread is cut into it: its axis, from where it opens, its length, how near to the axis its
+// walls come and, if it is round, its radius.
+struct HoleShape
 {
-    const std::string ref = str(f, "face");
-    const TopoDS_Face wall = TopoDS::Face(pick(faces_of(solid), ref.empty() ? std::vector<std::string>{} : std::vector<std::string>{ ref }).front());
-    const BRepAdaptor_Surface surface(wall);
-    if (surface.GetType() != GeomAbs_Cylinder)
-        throw ParametricError("face_not_round");
-    const gp_Cylinder cylinder = surface.Cylinder();
-    const gp_Ax1      axis     = cylinder.Axis();
-    const double      radius   = cylinder.Radius();
-    double u0, u1, v0, v1;
-    BRepTools::UVBounds(wall, u0, u1, v0, v1);
-    // Just inside the wall, towards the axis, there is nothing in a hole and material in a boss.
-    const gp_Pnt on   = surface.Value((u0 + u1) / 2., (v0 + v1) / 2.);
-    const gp_Pnt foot = ElCLib::Value(ElCLib::Parameter(gp_Lin(axis), on), gp_Lin(axis));
-    BRepClass3d_SolidClassifier inside(solid.shape, on.Translated(gp_Vec(on, foot).Normalized() * std::min(0.05, radius / 10.)), 1e-6);
-    if (inside.State() != TopAbs_OUT)
-        throw ParametricError("not_a_hole");
+    gp_Ax1 axis;
+    double length;
+    double reach;
+    double radius;
+};
 
-    const ThreadSize t = thread_size(f);
-    const double     c = std::max(0.001, num(f, "c")), h = v1 - v0;
-    gp_Trsf          along;
-    along.SetDisplacement(gp_Ax3(), gp_Ax3(axis.Location().Translated(gp_Vec(axis.Direction()) * v0), axis.Direction(), cylinder.Position().XDirection()));
-    Named fill;
-    fill.shape = BRepPrimAPI_MakeCylinder(gp_Ax2(), radius, h).Shape();
-    name_primitive(fill, id + ".fill");
-    const Named filled = boolean("add", solid, { transformed(fill, along) });
+// A hole is found where it opens on a flat face: its edge there is an inner outline of that face, and its
+// axis goes through the middle of that outline.
+HoleShape hole_of(const TopoDS_Shape& solid, const TopoDS_Face& wall)
+{
+    auto is_hole = [&solid](const gp_Pnt& inside) {
+        BRepClass3d_SolidClassifier classify(solid, inside, 1e-6);
+        if (classify.State() != TopAbs_OUT)
+            throw ParametricError("not_a_hole");
+    };
+    TopTools_IndexedDataMapOfShapeListOfShape faces_of_edge;
+    TopExp::MapShapesAndAncestors(solid, TopAbs_EDGE, TopAbs_FACE, faces_of_edge);
+    for (TopExp_Explorer e(wall, TopAbs_EDGE); e.More(); e.Next()) {
+        if (!faces_of_edge.Contains(e.Current()))
+            continue;
+        for (const TopoDS_Shape& other : faces_of_edge.FindFromKey(e.Current())) {
+            const TopoDS_Face face = TopoDS::Face(other);
+            if (face.IsSame(wall) || BRepAdaptor_Surface(face).GetType() != GeomAbs_Plane)
+                continue;
+            const TopoDS_Wire outer = BRepTools::OuterWire(face);
+            for (TopExp_Explorer w(face, TopAbs_WIRE); w.More(); w.Next()) {
+                const TopoDS_Wire outline = TopoDS::Wire(w.Current());
+                bool              on      = false;
+                for (TopExp_Explorer x(outline, TopAbs_EDGE); x.More() && !on; x.Next())
+                    on = x.Current().IsSame(e.Current());
+                if (!on || outline.IsSame(outer))
+                    continue;
+                // Into the body, from the middle of the outline.
+                gp_Dir into = BRepAdaptor_Surface(face).Plane().Axis().Direction();
+                if (face.Orientation() != TopAbs_REVERSED)
+                    into.Reverse();
+                GProp_GProps line;
+                BRepGProp::LinearProperties(outline, line);
+                const gp_Pnt middle = line.CentreOfMass();
+                is_hole(middle.Translated(gp_Vec(into) * 0.05));
+                // The walls are the faces along the outline; the hole is as long as they reach.
+                TopoDS_Compound walls;
+                BRep_Builder    builder;
+                builder.MakeCompound(walls);
+                double length = 0.;
+                for (TopExp_Explorer x(outline, TopAbs_EDGE); x.More(); x.Next())
+                    for (const TopoDS_Shape& side : faces_of_edge.FindFromKey(x.Current()))
+                        if (!side.IsSame(face)) {
+                            builder.Add(walls, side);
+                            for (TopExp_Explorer v(side, TopAbs_VERTEX); v.More(); v.Next())
+                                length = std::max(length, gp_Vec(middle, BRep_Tool::Pnt(TopoDS::Vertex(v.Current()))).Dot(gp_Vec(into)));
+                        }
+                if (length < 1e-3)
+                    throw ParametricError("not_a_hole");
+                BRepExtrema_DistShapeShape nearest(BRepBuilderAPI_MakeEdge(middle, middle.Translated(gp_Vec(into) * length)).Edge(), walls);
+                if (!nearest.IsDone() || nearest.Value() < 0.1)
+                    throw ParametricError("not_a_hole");
+                // A round hole is one whose walls are all one cylinder about its axis.
+                double radius = -1.;
+                for (TopExp_Explorer x(walls, TopAbs_FACE); x.More() && radius != 0.; x.Next()) {
+                    const BRepAdaptor_Surface side(TopoDS::Face(x.Current()));
+                    const bool round = side.GetType() == GeomAbs_Cylinder && gp_Lin(side.Cylinder().Axis()).Distance(middle) < 1e-3 &&
+                                       side.Cylinder().Axis().Direction().IsParallel(into, 1e-6) &&
+                                       (radius < 0. || std::abs(side.Cylinder().Radius() - radius) < 1e-6);
+                    radius = round ? side.Cylinder().Radius() : 0.;
+                }
+                radius = std::max(radius, 0.);
+                return { gp_Ax1(middle, into), length, radius > 0. ? radius : nearest.Value(), radius };
+            }
+        }
+    }
+    const BRepAdaptor_Surface surface(wall);
+    // One that does not open on a flat face is known by its wall, if that is round.
+    if (surface.GetType() == GeomAbs_Cylinder) {
+        const gp_Cylinder cylinder = surface.Cylinder();
+        const gp_Ax1      axis     = cylinder.Axis();
+        double            u0, u1, v0, v1;
+        BRepTools::UVBounds(wall, u0, u1, v0, v1);
+        // Just inside the wall, towards the axis, there is nothing in a hole and material in a boss.
+        const gp_Pnt on   = surface.Value((u0 + u1) / 2., (v0 + v1) / 2.);
+        const gp_Pnt foot = ElCLib::Value(ElCLib::Parameter(gp_Lin(axis), on), gp_Lin(axis));
+        is_hole(on.Translated(gp_Vec(on, foot).Normalized() * std::min(0.05, cylinder.Radius() / 10.)));
+        return { gp_Ax1(axis.Location().Translated(gp_Vec(axis.Direction()) * v0), axis.Direction()), v1 - v0, cylinder.Radius(), cylinder.Radius() };
+    }
+
+    throw ParametricError("hole_not_flat");
+}
+
+// An internal thread cut along the whole length of a hole. `start` screw, for a round hole: the hole is
+// filled first, so that its diameter does not matter, and the thread of a screw of diameter `d` is cut,
+// `c` wider all round. `start` wall, and any hole that is not round: the thread starts where the walls
+// come nearest to the axis, such as the teeth of a gear, and is cut `depth` into them.
+Named tap(const json& f, const Named& solid, const std::string& id, double& fits)
+{
+    const std::string ref  = str(f, "face");
+    const TopoDS_Face wall = TopoDS::Face(pick(faces_of(solid), ref.empty() ? std::vector<std::string>{} : std::vector<std::string>{ ref }).front());
+    const HoleShape   hole = hole_of(solid.shape, wall);
+    const bool        fill = hole.radius > 0. && str(f, "start", "screw") == "screw";
+    const ThreadSize  t    = fill ? thread_size(f) : thread_size(f, 2. * (hole.reach + positive(f, "depth")));
+    const double      c    = std::max(0.001, num(f, "c"));
+    fits                   = t.d;
+    gp_Trsf along;
+    along.SetDisplacement(gp_Ax3(), gp_Ax3(hole.axis.Location(), hole.axis.Direction()));
+    Named filled = solid;
+    if (fill) {
+        Named plug;
+        plug.shape = BRepPrimAPI_MakeCylinder(gp_Ax2(), hole.radius, hole.length).Shape();
+        name_primitive(plug, id + ".fill");
+        filled = boolean("add", solid, { transformed(plug, along) });
+    }
     // Where the ends of the helix meet the flat faces of the body, the cut comes out invalid for some
-    // lengths. The thread can start anywhere round, so it is turned a little and cut again.
-    const Named rod = threaded_rod(t, h, c, id);
-    Named       out;
-    for (int attempt = 0; attempt < 6; ++attempt) {
-        gp_Trsf turn;
-        turn.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 0, 1)), 2. * PI_ * 0.17 * attempt);
-        out = mended(boolean("cut", filled, { transformed(rod, along * turn) }));
-        if (BRepCheck_Analyzer(out.shape).IsValid())
+    // lengths. The thread can start anywhere round, so it is turned a little and cut again. Where the
+    // exact one is not cut at all, as by flat walls, the faceted one is.
+    const double before = volume_of(filled.shape);
+    Named        out;
+    for (const bool faceted : { false, true }) {
+        const Named rod = threaded_rod(t, hole.length, c, id, faceted);
+        for (int attempt = 0; attempt < 6; ++attempt) {
+            gp_Trsf turn;
+            turn.SetRotation(gp_Ax1(gp_Pnt(), gp_Dir(0, 0, 1)), 2. * PI_ * 0.17 * attempt);
+            out = mended(boolean("cut", filled, { transformed(rod, along * turn) }));
+            if (BRepCheck_Analyzer(out.shape).IsValid())
+                break;
+        }
+        if (BRepCheck_Analyzer(out.shape).IsValid() && volume_of(out.shape) < before - 1e-3)
             break;
     }
     check_solid(out, "invalid_result");
@@ -1149,6 +1288,17 @@ void place(State& state, const json& f, const std::string& id, Named solid, cons
         placed.at   = Vec3d(drilled->at.X(), drilled->at.Y(), drilled->at.Z());
         placed.axes = drilled->axes;
     } else {
+        // Scaled about the middle of its foot, so that it stays where it stands. A mesh is scaled as it is read.
+        const double scale = str(f, "type") == "mesh" ? 1. : num(f, "s", 100.) / 100.;
+        if (scale < 1e-3)
+            throw ParametricError("must_be_positive", "s");
+        if (std::abs(scale - 1.) > 1e-9) {
+            const Extents e = extents(nominal);
+            gp_Trsf       size;
+            size.SetScale(gp_Pnt(0.5 * (e.min.x() + e.max.x()), 0.5 * (e.min.y() + e.max.y()), e.min.z()), scale);
+            solid   = transformed(solid, size);
+            nominal = transformed({ nominal, {} }, size).shape;
+        }
         for (int i = 0; i < 3; ++i)
             if (!through || std::abs(through->XYZ().Coord(i + 1)) < 0.01)
                 placed.axes.push_back(i);
@@ -1172,7 +1322,7 @@ void place(State& state, const json& f, const std::string& id, Named solid, cons
         return;
     }
     Body& target = state.solid_body(str(f, "target"));
-    Named result = boolean(op, target.solid, { solid });
+    Named result = op == "add" && flag(f, "unify") ? welded(op, target.solid, { solid }) : boolean(op, target.solid, { solid });
     check_solid(result, "invalid_result");
     target.solid    = std::move(result);
     state.tools[id] = { std::move(solid), op, target.id };
@@ -1434,6 +1584,122 @@ Named mended(const Named& n)
     return out;
 }
 
+// How far apart the sides of two solids may be for them to be welded into one face.
+constexpr double WELD = 1e-2;
+
+// Faces on one surface become one face, and edges on one curve one edge, so that what was joined or welded
+// leaves no seam to split a wall. Strips narrower than WELD between faces that nearly meet, as a seam of a
+// mesh leaves them, go first. Each merged face keeps the name of one of the faces it was made of. A body
+// that would not come out sound is kept as it was: this only tidies it.
+Named unified(const Named& n)
+{
+    ShapeUpgrade_UnifySameDomain op(n.shape, true, true, true);
+    op.SetLinearTolerance(WELD);
+    op.SetAngularTolerance(0.25 * PI_ / 180.);
+    op.AllowInternalEdges(false);
+    try {
+        op.Build();
+    } catch (const std::exception&) {
+        return n;
+    }
+    // The operation keeps its history apart, with another word for deleted.
+    struct History
+    {
+        occ::handle<BRepTools_History> h;
+        ShapeList Modified(const TopoDS_Shape& s) const { return h->Modified(s); }
+        bool      IsDeleted(const TopoDS_Shape& s) const { return h->IsRemoved(s); }
+    } history{ op.History() };
+    Named out;
+    out.shape = op.Shape();
+    if (history.h.IsNull() || out.shape.IsNull())
+        return n;
+    carry_names(n.names, history, out.names);
+    try {
+        out = mended(out);
+        check_solid(out, "invalid_result");
+    } catch (const std::exception&) {
+        return n;
+    }
+    const double before = volume_of(n.shape);
+    if (std::abs(volume_of(out.shape) - before) > 1e-3 * std::abs(before) || its_num_open_edges(triangles_of(out)) > 0)
+        return n;
+    return out;
+}
+
+Named consolidated(const Named& n)
+{
+    Named stripped;
+    try {
+        ShapeFix_FixSmallFace fix;
+        fix.Init(n.shape);
+        fix.SetPrecision(WELD);
+        fix.SetMaxTolerance(WELD);
+        fix.Perform();
+        stripped.shape = fix.FixShape();
+        for (Names::Iterator it(n.names); it.More(); it.Next())
+            if (const TopoDS_Shape now = fix.Context()->Apply(it.Key()); !now.IsNull())
+                for (TopExp_Explorer f(now, TopAbs_FACE); f.More(); f.Next())
+                    if (!stripped.names.IsBound(f.Current()))
+                        stripped.names.Bind(f.Current(), it.Value());
+        check_solid(stripped, "invalid_result");
+    } catch (const std::exception&) {
+        return unified(n);
+    }
+    const double before = volume_of(n.shape);
+    if (std::abs(volume_of(stripped.shape) - before) > 1e-3 * std::abs(before))
+        return unified(n);
+    Named out = unified(stripped);
+    return out.shape.IsSame(stripped.shape) ? unified(n) : out;
+}
+
+// Joins solids into one with no seam: sides closer than WELD are taken as one, then merged.
+Named welded(const std::string& mode, const Named& target, const std::vector<Named>& tools)
+{
+    try {
+        Named out = boolean(mode, target, tools, WELD);
+        check_solid(out, "invalid_result");
+        return consolidated(out);
+    } catch (const ParametricError&) {
+        return consolidated(boolean(mode, target, tools));
+    }
+}
+
+// The picked face and the flat faces joined to it on its plane, as a seam leaves them: the face up to its
+// edges. A face on the same plane that is not joined to it, the top of a separate wall, is left alone.
+std::vector<TopoDS_Face> coplanar_region(const TopoDS_Shape& solid, const TopoDS_Face& picked, const gp_Ax3& frame)
+{
+    NCollection_IndexedDataMap<TopoDS_Shape, ShapeList, TopTools_ShapeMapHasher> edges;
+    TopExp::MapShapesAndUniqueAncestors(solid, TopAbs_EDGE, TopAbs_FACE, edges);
+    gp_Trsf local; // the plane on z = 0
+    local.SetTransformation(frame);
+    const TopLoc_Location there(local);
+    // On the plane, or a strip across it too low to be a wall, which a seam leaves between two faces.
+    auto on_plane = [&](const TopoDS_Face& face, bool& strip) {
+        const Bnd_Box box = bounds(face.Moved(there));
+        strip             = box.CornerMax().Z() - box.CornerMin().Z() < WELD && box.CornerMax().Z() < WELD && box.CornerMin().Z() > -WELD;
+        const std::optional<gp_Ax3> other = face_frame(face);
+        return strip && other && other->Direction().Dot(frame.Direction()) > std::cos(0.5 * PI_ / 180.);
+    };
+    std::vector<TopoDS_Face> seen{ picked }, out{ picked };
+    for (size_t at = 0; at < seen.size(); ++at)
+        for (TopExp_Explorer e(seen[at], TopAbs_EDGE); e.More(); e.Next()) {
+            const ShapeList* faces = edges.Seek(e.Current());
+            if (faces == nullptr)
+                continue;
+            for (ShapeList::Iterator it(*faces); it.More(); it.Next()) {
+                const TopoDS_Face face = TopoDS::Face(it.Value());
+                bool              strip = false;
+                if (std::any_of(seen.begin(), seen.end(), [&face](const TopoDS_Face& f) { return f.IsSame(face); }))
+                    continue;
+                if (on_plane(face, strip))
+                    out.push_back(face);
+                if (strip)
+                    seen.push_back(face);
+            }
+        }
+    return out;
+}
+
 // Moves a flat face. The body is cut behind it where its sides are straight, and what was cut off is moved
 // and joined again by its own section, so holes, walls and roundings on both sides keep their shape.
 void pull(State& state, const json& f, const std::string& id)
@@ -1486,13 +1752,19 @@ void pull(State& state, const json& f, const std::string& id)
     const gp_Vec by = gp_Vec(way) * distance;
     Named        result;
     if (cut < 0) {
-        BRepPrimAPI_MakePrism op(picked, by);
-        Named                 block;
-        block.shape = op.Shape();
-        block.names.Bind(op.LastShape(), name); // it is the same face to those that use it
-        name_rest(block, id + ".side");
-        orient_outwards(block.shape);
-        result = boolean(distance > 0. ? "add" : "cut", solid, { block });
+        // The whole face, also where a seam divides it.
+        std::vector<Named> blocks;
+        for (const TopoDS_Face& face : coplanar_region(solid.shape, picked, *frame)) {
+            BRepPrimAPI_MakePrism op(face, by);
+            Named                 block;
+            block.shape = op.Shape();
+            const std::string* own = solid.names.Seek(face);
+            block.names.Bind(op.LastShape(), own != nullptr ? *own : name); // it is the same face to those that use it
+            name_rest(block, id + ".side");
+            orient_outwards(block.shape);
+            blocks.push_back(std::move(block));
+        }
+        result = mended(boolean(distance > 0. ? "add" : "cut", solid, blocks));
     } else {
         const auto [lo, hi] = cuts[cut];
         if (distance < 0. && length > hi - lo - 0.02)
@@ -1601,7 +1873,8 @@ void combine(State& state, const json& f)
     if (solids.empty())
         throw ParametricError("nothing_selected");
     Body& body   = state.solid_body(target);
-    Named result = boolean(str(f, "op", "add"), body.solid, solids);
+    const std::string op     = str(f, "op", "add");
+    Named             result = op == "add" && flag(f, "unify") ? welded(op, body.solid, solids) : boolean(op, body.solid, solids);
     check_solid(result, "invalid_result");
     body.solid = std::move(result);
     if (!flag(f, "keep"))
@@ -1666,9 +1939,14 @@ void apply(State& state, const json& f)
         return combine(state, f);
     if (type == "pull")
         return pull(state, f, id);
+    if (type == "consolidate") {
+        Body& b = state.solid_body(str(f, "target"));
+        b.solid = consolidated(b.solid);
+        return;
+    }
     if (type == "tap") {
         Body& b = state.solid_body(str(f, "target"));
-        b.solid = tap(f, b.solid, id);
+        b.solid = tap(f, b.solid, id, state.threads[id]);
         return;
     }
     if (type == "fillet" || type == "chamfer" || type == "shell") {
@@ -2119,7 +2397,7 @@ json ParametricModel::build(const json& document)
     const Resolved resolved = resolve_document(document);
     const State&   state    = m_impl->replay(resolved.features);
 
-    json out = { { "bodies", json::array() }, { "sketches", json::object() }, { "errors", json::object() }, { "placed", json::object() }, { "pulled", json::object() } };
+    json out = { { "bodies", json::array() }, { "sketches", json::object() }, { "errors", json::object() }, { "placed", json::object() }, { "pulled", json::object() }, { "threads", state.threads } };
     const Report report = [&out](const std::string& id, const ParametricError& e) { out["errors"][id] = { { "err", e.code }, { "detail", e.detail } }; };
     for (size_t i = 0; i < resolved.features.size(); ++i)
         if (const std::optional<ParametricError>& e = m_impl->steps[i].error)

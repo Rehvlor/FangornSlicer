@@ -6,7 +6,7 @@
 const App = {
   doc: null,
   resolved: { vars: {}, features: {} },
-  built: { bodies: [], sketches: {}, errors: {}, placed: {}, pulled: {} },
+  built: { bodies: [], sketches: {}, errors: {}, placed: {}, pulled: {}, threads: {} },
   selected: null,        // id of the feature shown in the properties
   picks: [],             // faces and edges picked in the viewport: {kind, body, ref}
   armed: null,           // a tool waiting for picks or for a drawing gesture
@@ -74,6 +74,8 @@ const FEATURES = {
   mirror:   { label: T("f_mirror", "Mirror"), p: [["offset", T("p_plane_offset", "Plane offset"), 0, LEN]] },
   move:     { label: T("f_move", "Move"), p: [...PLACE, ["s", T("p_scale", "Scale"), 100, PCT]] },
   combine:  { label: T("f_combine", "Combine"), p: [] },
+  // Merges the faces of a body that lie on one surface, so that a joint or weld leaves no seam.
+  consolidate: { label: T("f_consolidate", "Consolidate"), p: [] },
 
   twist:    { label: T("f_twist", "Twist"), modifier: true, p: [["angle", T("p_angle", "Angle"), 90, DEG]] },
   bend:     { label: T("f_bend", "Bend"), modifier: true, p: [["angle", T("p_angle", "Angle"), 45, DEG], ["dir", T("p_direction", "Direction"), 0, DEG]] },
@@ -123,8 +125,8 @@ const ERRORS = {
   torus_shape: T("err_torus_shape", "The tube must be thinner than the ring"),
   tube_shape: T("err_tube_shape", "The inner diameter must be smaller than the diameter"),
   face_not_flat: T("err_face_not_flat", "The face is not flat"),
-  face_not_round: T("err_face_not_round", "Click the round wall of a hole"),
-  not_a_hole: T("err_not_a_hole", "This round face is not the wall of a hole"),
+  not_a_hole: T("err_not_a_hole", "This face is not the wall of a hole"),
+  hole_not_flat: T("err_hole_not_flat", "This hole does not open on a flat face, and it is not round"),
   taper_failed: T("err_taper_failed", "The sides cannot be tapered by this angle"),
   revolve_axis: T("err_revolve_axis", "The sketch crosses the axis it turns around"),
   loft_sections: T("err_loft_sections", "Pick at least two sketches"),
@@ -329,16 +331,22 @@ App.addParts = (doc, base, parts) => {
   });
 };
 // What came apart has to make the same object again. If not, it stays one solid.
-let apart = null;
+let apart = null; // [{base, was, volume, ids}]
 function checkParts() {
-  const a = apart, base = a && App.feature(a.base), body = base && App.built.bodies.find((b) => b.id === a.base);
+  const all = apart;
   apart = null;
-  if (!base) return;
-  const same = body && (!a.volume || Math.abs(body.volume - a.volume) <= 0.02 * a.volume);
-  if (same && ![a.base, ...a.ids].some((id) => App.built.errors[id])) return;
+  const failed = all.filter((a) => {
+    const base = App.feature(a.base), body = base && App.built.bodies.find((b) => b.id === a.base);
+    if (!base) return false;
+    const same = body && (!a.volume || Math.abs(body.volume - a.volume) <= 0.02 * a.volume);
+    return !(same && ![a.base, ...a.ids].some((id) => App.built.errors[id]));
+  });
+  if (!failed.length) return;
   App.amend((doc) => {
-    doc.features = doc.features.filter((f) => !a.ids.includes(f.id));
-    Object.assign(base, a.was);
+    for (const a of failed) {
+      doc.features = doc.features.filter((f) => !a.ids.includes(f.id));
+      Object.assign(App.feature(a.base), a.was);
+    }
   });
   App.toast(T("msg_not_apart", "The holes and parts of this object could not be separated, so it stays one solid."));
 }
@@ -350,23 +358,42 @@ App.separated = (message) => {
   const was = clone({ mesh: f.mesh, p: f.p, from: f.from });
   App.change((doc) => {
     delete f.from;
-    apart = { base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts) };
+    apart = [{ base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts) }];
   });
 };
 
-// An object from the plate starts a drawing of its own. Undo brings the one before back.
+// Objects from the plate start a drawing of their own; imported ones are added to the drawing. Each is a
+// body of its own, kept where it was from the others. Undo brings the drawing before back.
 App.take = (message) => {
   Tools.cancel();
   App.closeSketch();
-  App.load(null, true, (doc) => {
-    const f = App.makeFeature("mesh", { mesh: message.mesh, op: "new" });
-    f.name = message.name || f.name;
-    App.selected = f.id;
-    if (!message.parts) return doc.features.push(f);
-    const was = clone({ mesh: f.mesh, p: f.p });
-    apart = { base: f.id, was, volume: message.volume, ids: App.addParts(doc, f, message.parts) };
-  });
-  if (message.object) App.send({ command: "param_taken", drawing: App.doc.uid, body: App.selected, object: message.object });
+  const objects = message.objects || [];
+  if (!objects.length) return;
+  // Kept as they were from each other, around the middle, or for imported ones to the right of what is in the drawing.
+  const lo = [0, 1].map((i) => Math.min(...objects.map((o) => o.at[i] - o.size[i] / 2))), hi = [0, 1].map((i) => Math.max(...objects.map((o) => o.at[i] + o.size[i] / 2)));
+  const shift = [-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2], bodies = App.built.bodies;
+  if (message.append && bodies.length) shift[0] = Math.max(...bodies.map((b) => b.max[0])) + 10 - lo[0];
+  const made = [];
+  const fill = (doc) => {
+    for (const o of objects) {
+      const f = App.makeFeature("mesh", { mesh: o.mesh, op: "new" });
+      f.name = o.name || f.name;
+      const at = { x: round(o.at[0] + shift[0], 3), y: round(o.at[1] + shift[1], 3), z: round(o.at[2], 3) };
+      if (o.parts) {
+        const was = clone({ mesh: f.mesh, p: { ...f.p, ...at } }), ids = App.addParts(doc, f, o.parts);
+        f.p.x += at.x; f.p.y += at.y; f.p.z += at.z;
+        (apart = apart || []).push({ base: f.id, was, volume: o.volume, ids });
+      } else {
+        Object.assign(f.p, at);
+        doc.features.push(f);
+      }
+      made.push([f.id, o.object]);
+    }
+    App.selected = made[0][0];
+  };
+  if (message.append) App.change(fill);
+  else App.load(null, true, fill);
+  for (const [body, object] of made) if (object) App.send({ command: "param_taken", drawing: App.doc.uid, body, object });
   if (message.notice) App.toast(message.notice);
 };
 
@@ -412,6 +439,14 @@ window.ParametricsHost = (message) => {
     break;
   case "take":
     App.take(message);
+    break;
+  case "restore": // objects of the plate sent from this drawing, to edit again
+    Tools.cancel();
+    App.closeSketch();
+    App.load(message.doc, true);
+    App.selected = App.feature(message.feature) ? message.feature : null;
+    App.notify("selection");
+    App.toast(T("msg_restored", "The drawing this object was made in is open again, with all its steps. Ctrl+Z brings back the one before."));
     break;
   case "separated":
     if (message.generation === App.generation) App.separated(message);

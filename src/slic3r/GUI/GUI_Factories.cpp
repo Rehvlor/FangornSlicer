@@ -1114,14 +1114,19 @@ wxMenuItem* MenuFactory::append_menu_item_fix_through_cgal(wxMenu* menu)
 void MenuFactory::append_menu_item_object_design(wxMenu* menu)
 {
 #ifdef SLIC3R_CAD
-    append_menu_item(menu, wxID_ANY, _L("Open in Object Design"), _L("Takes the object to the Object Design tab, as a solid to drill, cut and combine"),
+    append_menu_item(menu, wxID_ANY, _L("Open in Object Design"), _L("Takes the selected objects to the Object Design tab, each as a solid to drill, cut and combine"),
         [](wxCommandEvent&) {
-            const Selection& selection = plater()->canvas3D()->get_selection();
-            ParametricPanel::take_from_plate(selection.get_object_idx(), selection.get_instance_idx());
+            // Each instance selected, in the order of the objects.
+            std::vector<std::pair<int, int>> chosen;
+            for (const auto& [object, instances] : plater()->canvas3D()->get_selection().get_content())
+                for (int instance : instances)
+                    chosen.emplace_back(object, instance);
+            ParametricPanel::take_from_plate(chosen);
         }, "", menu,
         []() {
             const Selection& selection = plater()->canvas3D()->get_selection();
-            return selection.is_single_full_instance() || selection.is_single_full_object();
+            return selection.is_single_full_instance() || selection.is_single_full_object() || selection.is_multiple_full_instance() ||
+                   selection.is_multiple_full_object();
         }, m_parent);
 #endif
 }
@@ -2337,6 +2342,7 @@ wxMenu* MenuFactory::multi_selection_menu()
         auto transform_menu = append_menu_item_transform(menu, true /*multi_selection*/, false /*mirror*/, true /*is_scalable*/);
         append_menu_items_convert_unit(transform_menu);
         append_menu_item_align_distribute(menu);
+        append_menu_item_object_design(menu);
         //ORCA switch to sub menus if new items added
         //append_menu_item_modify(menu, true /*multi_selection*/, false /*splittable*/, true /*is_mesh*/, false /*mesh_boolean*/);
         append_menu_item_fix_through_cgal(menu);

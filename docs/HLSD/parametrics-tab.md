@@ -70,6 +70,26 @@ each other. The six sides of the reference are thus the `min` and `max` of the t
 - *Distance* sets `from` on the first of two picked objects. A body that others were cut from or joined to gets
   a `move` feature instead, which carries them along.
 
+### Size
+
+A solid has a uniform scale `p.s` (percent), applied about the middle of its foot so that it stays where it
+stands. A `mesh` reads it as it reads its triangles, and takes also a scale along each of its own axes,
+`p.sx`, `p.sy` and `p.sz`: only a mesh can be stretched without its planes and cylinders becoming other
+surfaces, which faces, holes and pulls are found by. The page shows the size of what each solid made along
+the axes of the bed, and a size typed in sets the measure that makes that side of a primitive that is not
+turned (the length of a box, the diameter of a cylinder, ...), else the scale along that axis of a mesh,
+else the scale of the whole.
+
+### Consolidating
+
+Booleans leave a seam where two solids meet on a plane that is only nearly the same, as those of a mesh are:
+a strip of face a hair wide and two faces where one is meant. `consolidate` removes strips narrower than
+`WELD` and merges the faces that lie on one surface, and the edges on one curve
+(`ShapeUpgrade_UnifySameDomain`). A join, a solid with `op` add or a `combine`, does the same when it has
+`unify`, which the page sets on new joins; its boolean then also takes sides closer than `WELD` as touching.
+A merged face keeps the name of one of the faces it was made of, so a reference to another of them is lost.
+A result that is not sound is dropped and the body kept as it was.
+
 ### Pulling a face
 
 `pull` moves a flat face of a body by `p.d` so that the body gets longer or shorter while everything else keeps
@@ -81,6 +101,9 @@ front is moved, and the gap is filled with that section, or the overlap removed.
   reports them in `pulled` and the page offers them as *What moves*.
 - Without a choice in `moves`, a thin wall in front of a hollow is moved whole, with the holes in it; any other
   face moves alone (`usual_cut`).
+- A face that moves alone moves up to its edges: with it go the flat faces joined to it on its plane, also
+  across a strip narrower than `WELD` that a seam left (`coplanar_region`). A face on the same plane that is not
+  joined to it, the end of another wall, stays.
 - Faces of a mesh are not exactly flat or square, so differences up to `UNEVEN` are taken as none. The result has
   to be a valid, closed solid, or the step reports `pull_failed`.
 - Positions measured from the body (`from`) normally read it as it is then. `from.step` reads the solid that
@@ -96,14 +119,24 @@ the same tool.
 ### Threads
 
 A `thread` is a primitive: a screw, with an optional hex or round head on top. An internal thread is a
-`tap`, cut into a body along the whole length of a round hole picked by its wall (`face`); a face whose inside
-is material, the outside of a boss, is refused (`not_a_hole`). Both take the measures of the thread: nominal
-diameter, pitch, depth, the thickness of the ridge at its root (`w`) and at its tip (`crest`), so that a tap
-and a screw with the same measures fit. The tip keeps its width however deep the thread is: the flanks
-lean instead. A tap first fills the hole, so that its diameter does not matter, then cuts the shape of the
-screw widened by the clearance `c` all round. The page starts a tap from the diameter of the hole, with the
-coarse ISO pitch nearest to it. A `thread` with `kind` internal, the inside of a nut cut like any solid, is
-still built for the documents that have it.
+`tap`, cut into a body along the whole length of a hole of any shape, picked by one of its walls (`face`).
+Both take the measures of the thread: pitch, depth, the thickness of the ridge at its root (`w`) and at its
+tip (`crest`), and for a screw the nominal diameter. The tip keeps its width however deep the thread is: the
+flanks lean instead. A tap cuts the shape of a screw widened by the clearance `c` all round.
+
+- The hole is found where it opens on a flat face: the edge of the picked wall is on an inner outline of
+  that face. Its axis goes through the middle of the outline, into the body, and it is as long as the walls
+  along the outline reach. A wall whose inside is material, the outside of a boss, is refused
+  (`not_a_hole`). A round hole that opens on no flat face is known by its cylinder.
+- `start` screw, in a hole whose walls are all one cylinder about that axis: the hole is filled first, so
+  that its diameter does not matter, and the thread of a screw of diameter `d` is cut.
+- `start` wall, and in any hole that is not round: the thread starts where the walls come nearest to the
+  axis, such as the teeth of a gear, and `depth` cuts into them. The diameter of the screw that fits it is
+  reported to the page in `threads`.
+
+The page starts a tap in a round hole from its diameter, with the coarse ISO pitch nearest to it. A
+`thread` with `kind` internal, the inside of a nut cut like any solid, is still built for the documents that
+have it.
 
 The ridge is a loft between two helical strips on the cylinders of the root and of the crest; it is fused
 with the core and its ends are cut off by blocks. Each strip is drawn as straight lines in the unrolled
@@ -111,6 +144,11 @@ surface of its cylinder, with an edge every half turn and 3D curves made to a ti
 edges, or with the usual tolerance, the strip dips inside its cylinder and the solid comes out invalid. The
 ends are cut, not intersected with a cylinder, which leaves faces that OCCT cannot classify. Long fine
 threads take seconds to build.
+
+OCCT does not always find where this ridge crosses flat walls, and then cuts nothing, and where the ends of
+the helix meet flat faces the cut can come out invalid for some lengths. A tap is turned a little and cut
+again when the result is invalid, since a thread can start anywhere round. When the exact ridge removes
+nothing, a faceted one is cut instead, its sides made of flat triangles, 32 a turn.
 
 ### Failures
 
@@ -132,15 +170,24 @@ a drawing do not have it. Changes mark the project dirty by hand, through
 carries a generation number that the page returns, so that a late message about the previous project is
 not stored in the next one.
 
-*Send to plate* creates one object per body. Sending again replaces the mesh of the same object, which
-keeps its position, settings and modifiers. The object is found by its `ObjectID` in the session and by
-the recorded name after the project was reopened. If it was deleted, cut or cannot be told apart by
+*Send to plate* creates one object per body. Each object keeps `ModelObject::parametric_link`,
+`<drawing uid>/<body>`, written among its metadata in the 3MF as `parametric`, and the drawing as it was sent
+is kept by its uid in `Model::parametric_sent`, written as `Metadata/orca_parametric_sent.json` with only the
+drawings some object still links to. *Open in Object Design* on objects linked to one drawing opens that
+drawing again, with all its steps, and selects the body; it is already on the page when it is the drawing of
+the project. Sending again replaces the mesh of the same object, which
+keeps its position, settings and modifiers. The object is found by its `ObjectID` in the session, by its
+link, and by the recorded name after the project was reopened. If it was deleted, cut or cannot be told apart by
 name, a new object is made and nothing of the user's is overwritten.
 
 ### Objects from the plate
 
-*Open in Object Design*, in the menu of an object, starts a new drawing with it as a `mesh` feature, or just
-selects the body if the object is already one of the drawing. Undo brings the previous drawing back. The feature holds the triangles of the
+*Open in Object Design*, in the menu of one or several objects, starts a new drawing with each as a `mesh`
+feature, a body of its own, placed as they were on the plate from each other. A single object that is
+already one of the drawing is just selected. Undo brings the previous drawing back. *Import objects* in the
+File menu of the page reads files as the plater does (`Model::read_from_file`), and adds each object of them
+to the drawing the same way, to the right of what is there. *Clone* is a `move` with `copy`: a body of its own
+beside the original, which follows the changes made to the original before it. The feature holds the triangles of the
 whole object, float and 32-bit index arrays in base64, as it stood on the plate: centred, resting on the
 bed, with its rotation and scale applied. `mesh_to_brep` turns them into a solid with one face per flat
 area, and each separate shell becomes a piece or, when inside out, a void.

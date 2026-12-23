@@ -1030,6 +1030,10 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
         model.cad_recipe = recipe;
         const std::string drawing = R"({"version":1,"vars":[{"name":"espa\u00e7o","expr":"2"}],"features":[]})";
         model.parametric_recipe = drawing;
+        // The drawing the object was sent from, and one no object links to any more.
+        const std::string sent = R"({"version":1,"uid":"a1","vars":[],"features":[],"plate":{"f1":"Prusa"}})";
+        model.objects.front()->parametric_link = "a1/f1";
+        model.parametric_sent                  = { { "a1", sent }, { "b2", R"({"version":1,"uid":"b2","vars":[],"features":[]})" } };
 
         WHEN("saved through the BBS backend (the format the GUI uses)") {
             ScopedTemporaryFile temp(".3mf");
@@ -1067,6 +1071,10 @@ SCENARIO("CAD recipe is embedded in the BBS 3mf archive", "[3mf][CAD]") {
                 REQUIRE(dst_model.cad_recipe.size() == recipe.size());
                 REQUIRE(dst_model.cad_recipe == recipe);
                 REQUIRE(dst_model.parametric_recipe == drawing);
+                REQUIRE(dst_model.objects.size() == 1);
+                CHECK(dst_model.objects.front()->parametric_link == "a1/f1");
+                REQUIRE(dst_model.parametric_sent.size() == 1);
+                CHECK(nlohmann::json::parse(dst_model.parametric_sent.at("a1")) == nlohmann::json::parse(sent));
 
                 release_PlateData_list(dst_plates);
             }

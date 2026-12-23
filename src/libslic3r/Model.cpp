@@ -161,6 +161,7 @@ Model& Model::assign_copy(const Model &rhs)
 
     this->cad_recipe = rhs.cad_recipe;
     this->parametric_recipe = rhs.parametric_recipe;
+    this->parametric_sent   = rhs.parametric_sent;
 
     return *this;
 }
@@ -208,6 +209,7 @@ Model& Model::assign_copy(Model &&rhs)
     rhs.profile_info.reset();
     this->cad_recipe = std::move(rhs.cad_recipe);
     this->parametric_recipe = std::move(rhs.parametric_recipe);
+    this->parametric_sent   = std::move(rhs.parametric_sent);
     return *this;
 }
 
@@ -1386,6 +1388,7 @@ ModelObject& ModelObject::assign_copy(const ModelObject &rhs)
     this->name                        = rhs.name;
     //BBS: add module name
     this->module_name                 = rhs.module_name;
+    this->parametric_link             = rhs.parametric_link;
     this->input_file                  = rhs.input_file;
     // Copies the config's ID
     this->config                      = rhs.config;
@@ -1428,6 +1431,7 @@ ModelObject& ModelObject::assign_copy(ModelObject &&rhs)
     this->name                        = std::move(rhs.name);
     //BBS: add module name
     this->module_name                 = std::move(rhs.module_name);
+    this->parametric_link             = std::move(rhs.parametric_link);
     this->input_file                  = std::move(rhs.input_file);
     // Moves the config's ID
     this->config                      = std::move(rhs.config);

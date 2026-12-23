@@ -11,7 +11,7 @@ const Tools = {
   start(type) {
     Tools.cancel();
     App.closeSketch();
-    const spec = FEATURES[type], selected = App.feature(App.selected), picks = App.picks;
+    const spec = FEATURES[type] || {}, selected = App.feature(App.selected), picks = App.picks;
     if (spec.place) return Tools.arm({ type, pick: "draw", hint: ["sphere", "torus"].includes(type) ? T("hint_draw_round", "Press on the bed or on a flat top and drag the size. A single click uses the usual size.") : T("hint_draw", "Press on the bed or on a flat top, drag the base, release, then click the height. A single click uses the usual size.") });
 
     switch (type) {
@@ -51,17 +51,22 @@ const Tools = {
     }
     case "tap": {
       const face = picks.length === 1 && picks[0].kind === "face" && Tools.face(picks[0]);
-      if (face && face.radius) return Tools.tap(picks[0]);
-      return Tools.arm({ type, pick: "face", single: true, round: true, hint: T("hint_tap", "Click the round wall of the hole to thread"), done: ([p]) => Tools.tap(p) });
+      if (face && !face.frame) return Tools.tap(picks[0]);
+      return Tools.arm({ type, pick: "face", single: true, hint: T("hint_tap", "Click a wall of the hole to thread"), done: ([p]) => Tools.tap(p) });
     }
     case "combine":
       return Tools.arm({ type, pick: "body", min: 2, hint: T("hint_combine", "Click the body to keep, then the ones to combine with it"), done: (p) =>
-        Tools.add("combine", { target: p[0].body, tools: p.slice(1).map((x) => x.body), op: "add", keep: false }) });
+        Tools.add("combine", { target: p[0].body, tools: p.slice(1).map((x) => x.body), op: "add", keep: false, unify: true }) });
     }
 
     // The rest works on a body, or for the repeating tools on a feature that cut or joined one.
     const repeats = ["lpattern", "cpattern", "mirror"].includes(type);
     const make = (body) => {
+      // A clone is a copy that moves, beside the original.
+      if (type === "clone") {
+        const b = App.built.bodies.find((x) => x.id === body), width = b ? b.max[0] - b.min[0] : 0;
+        return Tools.add("move", { target: body, copy: true, name: App.uniqueName(T("n_clone", "Clone")), p: { x: round(width + 5, 1) } });
+      }
       const extra = repeats ? { source: body } : { target: body };
       if (type === "cpattern") extra.axis = "z";
       if (type === "mirror") extra.plane = "YZ";
@@ -130,10 +135,11 @@ const Tools = {
     } });
   },
 
-  // The measures start from the diameter of the hole, as the nominal one of the screw that goes in it.
+  // In a round hole the measures start from its diameter, as the nominal one of the screw that goes in it.
+  // In any other the thread starts at its walls.
   tap(pick) {
-    const d = round(2 * Tools.face(pick).radius, 1);
-    Tools.add("tap", { target: pick.body, face: pick.ref, p: { ...threadMeasures(d), c: 0.2 } });
+    const radius = Tools.face(pick).radius;
+    Tools.add("tap", { target: pick.body, face: pick.ref, start: radius ? "screw" : "wall", p: { ...threadMeasures(radius ? round(2 * radius, 1) : 8), c: 0.2 } });
   },
 
   pull(pick) {
@@ -167,8 +173,8 @@ const Tools = {
     App.rollback = feature.id;
     const refs = FEATURES[feature.type].refs;
     const pick = refs === "edges" ? "edge" : "face";
-    const round = feature.type === "tap";
-    Tools.arm({ type: feature.type, pick, single: refs === "face", flat: refs === "face" && !round, round, min: feature.type === "shell" ? 0 : 1, hint: pick === "edge" ? T("hint_edges", "Click the edges, or a face for all of its edges") : T("hint_faces", "Click the faces"), done: (picks) => {
+    const any = feature.type === "tap";
+    Tools.arm({ type: feature.type, pick, single: refs === "face", flat: refs === "face" && !any, min: feature.type === "shell" ? 0 : 1, hint: pick === "edge" ? T("hint_edges", "Click the edges, or a face for all of its edges") : T("hint_faces", "Click the faces"), done: (picks) => {
       const chosen = pick === "edge" ? Tools.edgesOf(picks) : picks;
       App.selected = feature.id;
       App.change(() => {
@@ -446,7 +452,6 @@ function bindViewport(canvas, view) {
     }
     if (armed && !hit) return;
     if (armed && armed.flat && !(Tools.face(hit) || {}).frame) return App.toast(ERRORS.face_not_flat);
-    if (armed && armed.round && !(Tools.face(hit) || {}).radius) return App.toast(ERRORS.face_not_round);
     if (armed && armed.pick === "body") hit.kind = "body";
     if (armed && armed.pick === "object") hit = Position.objectAt(hit);
     const same = (p) => p.kind === hit.kind && p.body === hit.body && (p.kind === "body" || p.ref === hit.ref);

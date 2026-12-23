@@ -366,12 +366,38 @@ nlohmann::json parametric_page_strings()
         { "p_thread_d", _u8L("Nominal diameter") },
         { "p_thread_crest", _u8L("Tip width") },
         { "f_tap", _u8L("Internal thread") },
-        { "hint_tap", _u8L("Click the round wall of the hole to thread") },
-        { "tap_hint", _u8L("Cut along the whole hole. Give it the measures of the screw that goes in: the clearance leaves room for it.") },
+        { "hint_tap", _u8L("Click a wall of the hole to thread") },
+        { "tap_hint", _u8L("Cut along the whole hole, with the clearance to leave room for the screw. From the walls, it starts where they come nearest to the middle, such as the teeth of a gear, and the depth cuts into them.") },
+        // TRN The choice of where an internal thread starts, then its two options.
+        { "tap_start", _u8L("Thread") },
+        { "tap_screw", _u8L("For a screw of this diameter (round holes)") },
+        { "tap_wall", _u8L("From the walls of the hole") },
+        // TRN %s is a diameter in millimetres.
+        { "tap_fits", _u8L("A screw of %s mm fits it") },
+        { "t_clone", _u8L("Clone") },
+        // TRN The name of a copy made by the Clone tool, followed by a number.
+        { "n_clone", _u8L_CONTEXT("Clone", "Parametrics name") },
+        { "clone_tip", _u8L("A copy of the object beside it, a body of its own that follows the changes of the original") },
+        { "import_files", _u8L("Import objects…") },
         { "usual_measures", _u8L("Usual measures") },
         { "usual_measures_tip", _u8L("The coarse ISO pitch for the diameter, and a profile that prints well") },
-        { "err_face_not_round", _u8L("Click the round wall of a hole") },
-        { "err_not_a_hole", _u8L("This round face is not the wall of a hole") },
+        { "err_not_a_hole", _u8L("This face is not the wall of a hole") },
+        { "err_hole_not_flat", _u8L("This hole does not open on a flat face, and it is not round") },
+        // TRN A feature that merges the faces of a body lying on one plane, so that a joint leaves no seam.
+        { "f_consolidate", _u8L_CONTEXT("Consolidate", "Parametrics") },
+        { "consolidate_hint", _u8L("Faces that lie on one plane or surface become one, and so do edges on one line: a joint or weld leaves no seam, and a wall pulled later moves whole.") },
+        { "unify", _u8L("Consolidate the joint") },
+        { "unify_tip", _u8L("Merges the faces that end up on one plane, so that the joint leaves no seam") },
+        { "size", _u8L("Size") },
+        { "p_size_x", _u8L("Width (X)") },
+        { "p_size_y", _u8L("Depth (Y)") },
+        { "p_size_z", _u8L("Height (Z)") },
+        { "keep_proportions", _u8L("Same scale on every axis") },
+        { "size_mesh_hint", _u8L("Each size stretches the object along that axis alone.") },
+        { "size_hint", _u8L("A size scales the whole object, keeping its proportions.") },
+        { "msg_restored", _u8L("The drawing this object was made in is open again, with all its steps. Ctrl+Z brings back the one before.") },
+        // TRN %s is a position such as "X 10 · Y 5 · Z 0 mm".
+        { "at_on_bed", _u8L("On the bed at %s") },
     };
 }
 

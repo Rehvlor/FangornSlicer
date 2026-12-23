@@ -874,3 +874,117 @@ TEST_CASE("An internal thread is cut into any round hole", "[Parametric]")
     }
 }
 
+
+TEST_CASE("An internal thread starts at the walls of a hole of any shape", "[Parametric]")
+{
+    ParametricModel   model;
+    const std::string shape = GENERATE(R"({"id":"g","type":"gear","p":{"m":2,"n":12}})", R"({"id":"r","type":"rect","p":{"w":10,"h":10}})");
+    INFO(shape);
+    const std::string holed = R"({"id":"f1","type":"box","p":{"l":40,"w":40,"h":10}},
+        {"id":"s","type":"sketch","plane":{"body":"f1","face":"f1.top"},"entities":[)" + shape + R"(]},
+        {"id":"f3","type":"extrude","sketch":"s","op":"cut","target":"f1","dir":"down","through":true,"p":{"h":10}})";
+    const json before = model.build(document("[" + holed + "]"));
+    REQUIRE(before["errors"].empty());
+    // A wall: halfway down, near the middle.
+    std::string wall;
+    for (const json& face : body(before)["faces"]) {
+        const json& c = face["center"];
+        if (std::abs(c[2].get<double>() - 5.) < 1. && std::hypot(c[0].get<double>(), c[1].get<double>()) < 15.)
+            wall = face["ref"];
+    }
+    REQUIRE(!wall.empty());
+    const json tapped = model.build(document("[" + holed + R"(,{"id":"f4","type":"tap","target":"f1","face":")" + wall +
+                                             R"(","p":{"d":8,"pitch":1.5,"depth":0.9,"w":1.3,"crest":0.3,"c":0.2}}])"));
+    INFO(tapped["errors"].dump());
+    REQUIRE(tapped["errors"].empty());
+    CHECK(volume(tapped) < volume(before) - 10.);
+    // From where the walls come nearest: the root of the teeth, or the middle of the sides of the square.
+    const double nearest = shape.find("gear") != std::string::npos ? 2. * (12. / 2. - 1.25) : 5.;
+    CHECK_THAT(tapped["threads"]["f4"].get<double>(), WithinAbs(2. * (nearest + 0.9), 0.3));
+}
+
+TEST_CASE("A body is cut by several bodies that overlap each other", "[Parametric]")
+{
+    ParametricModel model;
+    const json      built = model.build(document(R"([{"id":"f1","type":"box","p":{"l":40,"w":40,"h":10}},
+        {"id":"f2","type":"cylinder","p":{"d":10,"h":30,"z":-10}},
+        {"id":"f3","type":"cylinder","p":{"d":10,"h":30,"x":4,"z":-10}},
+        {"id":"f4","type":"box","p":{"l":6,"w":6,"h":6,"x":2,"z":4}},
+        {"id":"f5","type":"combine","target":"f1","tools":["f2","f3","f4"],"op":"cut"}])"));
+    INFO(built["errors"].dump());
+    REQUIRE(built["errors"].empty());
+    REQUIRE(built["bodies"].size() == 1);
+    // Two circles of 5 apart 4 overlap: the union is less than both and more than one.
+    CHECK(volume(built) < 16000. - PI_ * 25. * 10.);
+    CHECK(volume(built) > 16000. - 2. * PI_ * 25. * 10.);
+}
+
+// ---- Size and consolidation ------------------------------------------------------------------
+
+TEST_CASE("A solid is scaled about its foot and stays where it stands", "[Parametric]")
+{
+    ParametricModel model;
+    const json      built = model.build(document(R"([{"id":"f1","type":"box","p":{"l":40,"w":30,"h":10,"x":5,"s":200}}])"));
+    CHECK_THAT(volume(built), WithinAbs(12000. * 8., 1e-2));
+    CHECK_THAT(body(built)["min"][2].get<double>(), WithinAbs(0., 1e-6));
+    CHECK_THAT(0.5 * (body(built)["min"][0].get<double>() + body(built)["max"][0].get<double>()), WithinAbs(5., 1e-6));
+}
+
+TEST_CASE("A mesh takes a scale along each axis", "[Parametric]")
+{
+    ParametricModel model;
+    json            f = mesh_feature(model.meshes(document(R"([{"id":"f1","type":"box","p":{"l":40,"w":30,"h":10}}])")).front().mesh.its);
+    f["id"]           = "f1";
+    f["p"]["sx"]      = 50;
+    f["p"]["sz"]      = 300;
+    json doc          = document("[]");
+    doc["features"].push_back(f);
+    const json built = model.build(doc);
+    CHECK_THAT(extent(body(built), 0), WithinAbs(20., 1e-2));
+    CHECK_THAT(extent(body(built), 1), WithinAbs(30., 1e-2));
+    CHECK_THAT(extent(body(built), 2), WithinAbs(30., 1e-2));
+}
+
+// Two blocks side by side, the second a hair higher, so that their tops are two faces with a seam between.
+static const std::string WELDED = R"({"id":"f1","type":"box","p":{"l":20,"w":20,"h":10,"x":-10}},
+    {"id":"f2","type":"box","op":"add","target":"f1","p":{"l":20,"w":20,"h":10.004,"x":10}})";
+
+TEST_CASE("Consolidating a welded body leaves one face where the seam was", "[Parametric]")
+{
+    ParametricModel model;
+    const json      seamed = model.build(document("[" + WELDED + "]"));
+    REQUIRE(body(seamed)["faces"].size() > 6);
+    const json joined = model.build(document("[" + WELDED + R"(,{"id":"f3","type":"consolidate","target":"f1","p":{}}])"));
+    INFO(joined["errors"].dump());
+    CHECK(joined["errors"].empty());
+    CHECK(body(joined)["faces"].size() == 6);
+    CHECK_THAT(volume(joined), WithinRel(volume(seamed), 1e-3));
+    SECTION("also when the join asks for it")
+    {
+        std::string unified = WELDED;
+        unified.replace(unified.find(R"("op":"add")"), 10, R"("op":"add","unify":true)");
+        CHECK(body(model.build(document("[" + unified + "]")))["faces"].size() == 6);
+    }
+}
+
+TEST_CASE("A pulled face moves up to its edges, across a seam", "[Parametric]")
+{
+    ParametricModel model;
+    const double    before = volume(model.build(document("[" + WELDED + "]")));
+    const json      built  = model.build(pulled(WELDED, "f1.top", 5., { { "moves", "face" } }));
+    INFO(built["errors"].dump());
+    CHECK(built["errors"].empty());
+    CHECK_THAT(volume(built), WithinAbs(before + 40. * 20. * 5., 1.));
+}
+
+TEST_CASE("Of two separate walls on one plane only the pulled one moves", "[Parametric]")
+{
+    ParametricModel   model;
+    const std::string fork = R"({"id":"f1","type":"box","p":{"l":10,"w":50,"h":10}},
+        {"id":"f2","type":"box","op":"add","target":"f1","p":{"l":40,"w":10,"h":10,"x":25,"y":-20}},
+        {"id":"f3","type":"box","op":"add","target":"f1","p":{"l":40,"w":10,"h":10,"x":25,"y":20}})";
+    const double before = volume(model.build(document("[" + fork + "]")));
+    const json   built  = model.build(pulled(fork, "f2.right", 5., { { "moves", "face" } }));
+    CHECK(built["errors"].empty());
+    CHECK_THAT(volume(built), WithinAbs(before + 5. * 10. * 10., 1.));
+}

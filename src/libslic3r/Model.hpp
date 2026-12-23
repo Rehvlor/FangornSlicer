@@ -391,6 +391,9 @@ public:
     //BBS: add module name for assemble
     std::string             module_name;
     std::string             input_file;    // XXX: consider fs::path
+    // The body of an Object Design drawing this object was sent from, as "<drawing uid>/<body id>". The
+    // drawing is kept in Model::parametric_sent, so that the object can be edited there again. Empty otherwise.
+    std::string             parametric_link;
     // Instances of this ModelObject. Each instance defines a shift on the print bed, rotation around the Z axis and a uniform scaling.
     // Instances are owned by this ModelObject.
     ModelInstancePtrs       instances;
@@ -740,7 +743,7 @@ private:
             m_bounding_box_approx, m_bounding_box_approx_valid, 
             m_bounding_box_exact, m_bounding_box_exact_valid, m_min_max_z_valid,
             m_raw_bounding_box, m_raw_bounding_box_valid, m_raw_mesh_bounding_box, m_raw_mesh_bounding_box_valid,
-            cut_connectors, cut_id);
+            cut_connectors, cut_id, parametric_link);
     }
     template<class Archive> void load(Archive& ar) {
         ar(cereal::base_class<ObjectBase>(this));
@@ -753,7 +756,7 @@ private:
             m_bounding_box_approx, m_bounding_box_approx_valid, 
             m_bounding_box_exact, m_bounding_box_exact_valid, m_min_max_z_valid,
             m_raw_bounding_box, m_raw_bounding_box_valid, m_raw_mesh_bounding_box, m_raw_mesh_bounding_box_valid,
-            cut_connectors, cut_id);
+            cut_connectors, cut_id, parametric_link);
         std::vector<ObjectID> volume_ids2;
         std::transform(volumes.begin(), volumes.end(), std::back_inserter(volume_ids2), std::mem_fn(&ObjectBase::id));
         if (volume_ids != volume_ids2)
@@ -1786,6 +1789,9 @@ public:
     // The drawing of the Parametrics tab (a JSON document, see docs/HLSD/parametrics-tab.md), stored
     // in the 3MF as Metadata/orca_parametric.json. Empty in projects without one.
     std::string parametric_recipe;
+    // The drawings bodies were sent to the plate from, by their uid, so that an object linked to one by
+    // ModelObject::parametric_link opens in it again. Stored as Metadata/orca_parametric_sent.json.
+    std::map<std::string, std::string> parametric_sent;
 
     void SetDesigner(std::string designer, std::string designer_user_id) {
         if (design_info == nullptr) {

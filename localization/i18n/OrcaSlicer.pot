@@ -2750,9 +2750,6 @@ msgstr ""
 msgid "Open in Object Design"
 msgstr ""
 
-msgid "Takes the object to the Object Design tab, as a solid to drill, cut and combine"
-msgstr ""
-
 msgid "Export as one STL"
 msgstr ""
 
@@ -27962,22 +27959,93 @@ msgstr ""
 msgid "Internal thread"
 msgstr ""
 
-msgid "Click the round wall of the hole to thread"
-msgstr ""
-
-msgid "Cut along the whole hole. Give it the measures of the screw that goes in: the clearance leaves room for it."
-msgstr ""
-
 msgid "Usual measures"
 msgstr ""
 
+msgid "Click a wall of the hole to thread"
+msgstr ""
+
+msgid "Cut along the whole hole, with the clearance to leave room for the screw. From the walls, it starts where they come nearest to the middle, such as the teeth of a gear, and the depth cuts into them."
+msgstr ""
+
+msgid "For a screw of this diameter (round holes)"
+msgstr ""
+
+msgid "From the walls of the hole"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "A screw of %s mm fits it"
+msgstr ""
+
+msgctxt "Parametrics name"
+msgid "Clone"
+msgstr ""
+
+msgid "A copy of the object beside it, a body of its own that follows the changes of the original"
+msgstr ""
+
+msgid "Import objects…"
+msgstr ""
+
+msgid "This face is not the wall of a hole"
+msgstr ""
+
+msgid "This hole does not open on a flat face, and it is not round"
+msgstr ""
+
+#. TRN A feature that merges the faces of a body lying on one plane, so that a joint leaves no seam.
+msgctxt "Parametrics"
+msgid "Consolidate"
+msgstr ""
+
+msgid "Faces that lie on one plane or surface become one, and so do edges on one line: a joint or weld leaves no seam, and a wall pulled later moves whole."
+msgstr ""
+
+msgid "Consolidate the joint"
+msgstr ""
+
+msgid "Merges the faces that end up on one plane, so that the joint leaves no seam"
+msgstr ""
+
+msgid "Width (X)"
+msgstr ""
+
+msgid "Depth (Y)"
+msgstr ""
+
+msgid "Height (Z)"
+msgstr ""
+
+msgid "Same scale on every axis"
+msgstr ""
+
+msgid "Each size stretches the object along that axis alone."
+msgstr ""
+
+msgid "A size scales the whole object, keeping its proportions."
+msgstr ""
+
+msgid "The drawing this object was made in is open again, with all its steps. Ctrl+Z brings back the one before."
+msgstr ""
+
+#. TRN %s is a position such as "X 10 · Y 5 · Z 0 mm".
+#, possible-c-format, possible-boost-format
+msgid "On the bed at %s"
+msgstr ""
+
+msgid "Takes the selected objects to the Object Design tab, each as a solid to drill, cut and combine"
+msgstr ""
+
+#, possible-boost-format
+msgid "These objects enclose no volume, so they cannot become solids: %1%"
+msgstr ""
+
+#, possible-boost-format
+msgid "%1% could not be read: %2%"
+msgstr ""
+
 msgid "The coarse ISO pitch for the diameter, and a profile that prints well"
-msgstr ""
-
-msgid "Click the round wall of a hole"
-msgstr ""
-
-msgid "This round face is not the wall of a hole"
 msgstr ""
 
 #, possible-boost-format

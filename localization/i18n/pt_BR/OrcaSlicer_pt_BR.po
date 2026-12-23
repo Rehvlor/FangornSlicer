@@ -2837,10 +2837,6 @@ msgstr "Corrigir Modelo"
 msgid "Open in Object Design"
 msgstr "Levar para o Design de Objetos"
 
-# AI Translated
-msgid "Takes the object to the Object Design tab, as a solid to drill, cut and combine"
-msgstr "Leva o objeto para a aba Design de Objetos, como um sólido para furar, cortar e combinar"
-
 msgid "Export as one STL"
 msgstr "Exportar como um STL"
 
@@ -31262,28 +31258,120 @@ msgid "Internal thread"
 msgstr "Rosca interna"
 
 # AI Translated
-msgid "Click the round wall of the hole to thread"
-msgstr "Clique na parede redonda do furo a rosquear"
-
-# AI Translated
-msgid "Cut along the whole hole. Give it the measures of the screw that goes in: the clearance leaves room for it."
-msgstr "Cortada ao longo de todo o furo. Use as medidas do parafuso que entra nele: a folga deixa espaço para ele."
-
-# AI Translated
 msgid "Usual measures"
 msgstr "Medidas usuais"
 
 # AI Translated
+msgid "Click a wall of the hole to thread"
+msgstr "Clique em uma parede do furo a rosquear"
+
+# AI Translated
+msgid "Cut along the whole hole, with the clearance to leave room for the screw. From the walls, it starts where they come nearest to the middle, such as the teeth of a gear, and the depth cuts into them."
+msgstr "Cortada ao longo de todo o furo, com a folga para deixar espaço para o parafuso. Pelas paredes, ela começa onde elas chegam mais perto do centro, como nos dentes de uma engrenagem, e a profundidade corta dentro deles."
+
+# AI Translated
+msgid "For a screw of this diameter (round holes)"
+msgstr "Para um parafuso deste diâmetro (furos redondos)"
+
+# AI Translated
+msgid "From the walls of the hole"
+msgstr "Pelas paredes do furo"
+
+# AI Translated
+#, possible-c-format, possible-boost-format
+msgid "A screw of %s mm fits it"
+msgstr "Encaixa um parafuso de %s mm"
+
+# AI Translated
+msgctxt "Parametrics name"
+msgid "Clone"
+msgstr "Clone"
+
+# AI Translated
+msgid "A copy of the object beside it, a body of its own that follows the changes of the original"
+msgstr "Uma cópia do objeto ao lado dele, um corpo próprio que acompanha as mudanças do original"
+
+# AI Translated
+msgid "Import objects…"
+msgstr "Importar objetos…"
+
+# AI Translated
+msgid "This face is not the wall of a hole"
+msgstr "Esta face não é a parede de um furo"
+
+# AI Translated
+msgid "This hole does not open on a flat face, and it is not round"
+msgstr "Este furo não abre em uma face plana e não é redondo"
+
+# AI Translated
+#. TRN A feature that merges the faces of a body lying on one plane, so that a joint leaves no seam.
+msgctxt "Parametrics"
+msgid "Consolidate"
+msgstr "Consolidar"
+
+# AI Translated
+msgid "Faces that lie on one plane or surface become one, and so do edges on one line: a joint or weld leaves no seam, and a wall pulled later moves whole."
+msgstr "Faces que ficam em um mesmo plano ou superfície viram uma só, assim como arestas em uma mesma linha: uma junção ou solda não deixa emenda, e uma parede puxada depois se move inteira."
+
+# AI Translated
+msgid "Consolidate the joint"
+msgstr "Consolidar a junção"
+
+# AI Translated
+msgid "Merges the faces that end up on one plane, so that the joint leaves no seam"
+msgstr "Mescla as faces que ficam em um mesmo plano, para que a junção não deixe emenda"
+
+# AI Translated
+msgid "Width (X)"
+msgstr "Largura (X)"
+
+# AI Translated
+msgid "Depth (Y)"
+msgstr "Profundidade (Y)"
+
+# AI Translated
+msgid "Height (Z)"
+msgstr "Altura (Z)"
+
+# AI Translated
+msgid "Same scale on every axis"
+msgstr "Mesma escala em todos os eixos"
+
+# AI Translated
+msgid "Each size stretches the object along that axis alone."
+msgstr "Cada tamanho estica o objeto apenas ao longo desse eixo."
+
+# AI Translated
+msgid "A size scales the whole object, keeping its proportions."
+msgstr "Um tamanho muda a escala do objeto inteiro, mantendo as proporções."
+
+# AI Translated
+msgid "The drawing this object was made in is open again, with all its steps. Ctrl+Z brings back the one before."
+msgstr "O desenho em que este objeto foi feito está aberto de novo, com todas as etapas. Ctrl+Z traz de volta o anterior."
+
+# AI Translated
+#. TRN %s is a position such as "X 10 · Y 5 · Z 0 mm".
+#, possible-c-format, possible-boost-format
+msgid "On the bed at %s"
+msgstr "Na mesa em %s"
+
+# AI Translated
+msgid "Takes the selected objects to the Object Design tab, each as a solid to drill, cut and combine"
+msgstr "Leva os objetos selecionados para a aba Design de Objetos, cada um como um sólido para furar, cortar e combinar"
+
+# AI Translated
+#, possible-boost-format
+msgid "These objects enclose no volume, so they cannot become solids: %1%"
+msgstr "Estes objetos não envolvem um volume, então não podem virar sólidos: %1%"
+
+# AI Translated
+#, possible-boost-format
+msgid "%1% could not be read: %2%"
+msgstr "Não foi possível ler %1%: %2%"
+
+# AI Translated
 msgid "The coarse ISO pitch for the diameter, and a profile that prints well"
 msgstr "O passo ISO grosso para o diâmetro e um perfil que imprime bem"
-
-# AI Translated
-msgid "Click the round wall of a hole"
-msgstr "Clique na parede redonda de um furo"
-
-# AI Translated
-msgid "This round face is not the wall of a hole"
-msgstr "Esta face redonda não é a parede de um furo"
 
 # AI Translated
 #, possible-boost-format

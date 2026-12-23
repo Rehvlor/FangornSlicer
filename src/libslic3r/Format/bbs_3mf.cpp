@@ -243,6 +243,10 @@ const std::string ORCA_CAD_RECIPE_FILE = "Metadata/orca_cad.bin";
 // feature tree of every project written before the move, without a word. Never written.
 const std::string LEGACY_CAD_RECIPE_FILE = "Metadata/SnapOrca_cad.bin";
 const std::string ORCA_PARAMETRIC_FILE = "Metadata/orca_parametric.json";
+// The drawings objects were sent from, by uid: {uid: drawing}.
+const std::string ORCA_PARAMETRIC_SENT_FILE = "Metadata/orca_parametric_sent.json";
+// The key of ModelObject::parametric_link among the metadata of an object.
+const std::string PARAMETRIC_LINK_KEY = "parametric";
 const std::string LAYER_CONFIG_RANGES_FILE = "Metadata/layer_config_ranges.xml";
 const std::string BRIM_EAR_POINTS_FILE = "Metadata/brim_ear_points.txt";
 /*const std::string SLA_SUPPORT_POINTS_FILE = "Metadata/Slic3r_PE_sla_support_points.txt";
@@ -2090,6 +2094,22 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                             model.parametric_recipe = std::move(buf);
                     }
                 }
+                else if (boost::algorithm::iequals(name, ORCA_PARAMETRIC_SENT_FILE)) {
+                    // The drawings objects were sent from (optional), under the same cap.
+                    constexpr mz_uint64 max_size = mz_uint64(1) << 28; // 256 MiB
+                    if (stat.m_uncomp_size > max_size)
+                        BOOST_LOG_TRIVIAL(error) << "3MF: parametric drawings of " << stat.m_uncomp_size << " bytes exceed the limit; not loaded";
+                    else if (stat.m_uncomp_size > 0) {
+                        std::string buf((size_t)stat.m_uncomp_size, '\0');
+                        if (mz_zip_reader_extract_to_mem(&archive, stat.m_file_index, buf.data(), buf.size(), 0)) {
+                            const nlohmann::json sent = nlohmann::json::parse(buf, nullptr, false);
+                            if (sent.is_object())
+                                for (const auto& [uid, drawing] : sent.items())
+                                    if (drawing.is_object())
+                                        model.parametric_sent[uid] = drawing.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+                        }
+                    }
+                }
                 else if (boost::algorithm::iequals(name, CUT_INFORMATION_FILE)) {
                     // extract object cut info
                     _extract_cut_information_from_archive(archive, stat, config_substitutions);
@@ -2311,6 +2331,8 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                     //BBS: add module name
                     else if (metadata.key == "module")
                         model_object->module_name = metadata.value;
+                    else if (metadata.key == PARAMETRIC_LINK_KEY)
+                        model_object->parametric_link = metadata.value;
                     else
                         model_object->config.set_deserialize(metadata.key, metadata.value, config_substitutions);
                 }
@@ -8080,11 +8102,28 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
 
     bool _BBS_3MF_Exporter::_add_parametric_file_to_archive(mz_zip_archive& archive, const Model& model)
     {
-        if (model.parametric_recipe.empty())
-            return true;
-        if (!mz_zip_writer_add_mem(&archive, ORCA_PARAMETRIC_FILE.c_str(), (const void*)model.parametric_recipe.data(),
+        if (!model.parametric_recipe.empty() &&
+            !mz_zip_writer_add_mem(&archive, ORCA_PARAMETRIC_FILE.c_str(), (const void*)model.parametric_recipe.data(),
                 model.parametric_recipe.length(), MZ_DEFAULT_COMPRESSION)) {
             add_error("Unable to add parametric drawing to archive");
+            return false;
+        }
+        // Only the drawings an object still links to.
+        nlohmann::json sent = nlohmann::json::object();
+        for (const ModelObject* object : model.objects) {
+            const std::string uid = object->parametric_link.substr(0, object->parametric_link.find('/'));
+            const auto        it  = model.parametric_sent.find(uid);
+            if (!uid.empty() && it != model.parametric_sent.end() && !sent.contains(uid)) {
+                nlohmann::json drawing = nlohmann::json::parse(it->second, nullptr, false);
+                if (drawing.is_object())
+                    sent[uid] = std::move(drawing);
+            }
+        }
+        if (sent.empty())
+            return true;
+        const std::string data = sent.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+        if (!mz_zip_writer_add_mem(&archive, ORCA_PARAMETRIC_SENT_FILE.c_str(), (const void*)data.data(), data.length(), MZ_DEFAULT_COMPRESSION)) {
+            add_error("Unable to add parametric drawings to archive");
             return false;
         }
         return true;
@@ -8418,6 +8457,8 @@ bool _BBS_3MF_Exporter::_add_model_config_file_to_archive(mz_zip_archive& archiv
                 //BBS: store object's module name
                 if (!obj->module_name.empty())
                     stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"module\" " << VALUE_ATTR << "=\"" << xml_escape(obj->module_name) << "\"/>\n";
+                if (!obj->parametric_link.empty())
+                    stream << "    <" << METADATA_TAG << " " << KEY_ATTR << "=\"" << PARAMETRIC_LINK_KEY << "\" " << VALUE_ATTR << "=\"" << xml_escape(obj->parametric_link) << "\"/>\n";
 
                 // stores object's config data
                 if (obj->imported_parts_hidden)

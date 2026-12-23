@@ -1,0 +1,87 @@
+{
+	"type": "filament",
+	"name": "eSUN ABS-CF @Creality K2 Plus 0.4 nozzle",
+	"inherits": "fdm_filament_abs",
+	"from": "system",
+	"setting_id": "IoF8D0A0evTcwqhf",
+	"filament_id": "OFJbaHpG",
+	"instantiation": "true",
+	"cool_plate_temp": [
+		"100"
+	],
+	"hot_plate_temp": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"100"
+	],
+	"cool_plate_temp_initial_layer": [
+		"100"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"textured_plate_temp_initial_layer": [
+		"100"
+	],
+	"filament_flow_ratio": [
+		"0.95"
+	],
+	"filament_deretraction_speed": [
+		"40"
+	],
+	"filament_max_volumetric_speed": [
+		"24"
+	],
+	"filament_retraction_minimum_travel": [
+		"1"
+	],
+	"filament_retract_before_wipe": [
+		"70%"
+	],
+	"filament_retraction_length": [
+		"0.8"
+	],
+	"filament_retraction_speed": [
+		"40"
+	],
+	"filament_vendor": [
+		"eSUN"
+	],
+	"filament_wipe_distance": [
+		"2"
+	],
+	"nozzle_temperature_initial_layer": [
+		"270"
+	],
+	"fan_max_speed": [
+		"60"
+	],
+	"slow_down_min_speed": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"12"
+	],
+	"nozzle_temperature": [
+		"270"
+	],
+	"filament_adhesiveness_category": [
+		"200"
+	],
+	"additional_cooling_fan_speed": [
+		"0"
+	],
+	"pressure_advance": [
+		"0.06"
+	],
+	"default_filament_colour": [
+		"\"\""
+	],
+	"filament_type": [
+		"ABS"
+	],
+	"compatible_printers": [
+		"Creality K2 Plus 0.4 nozzle"
+	]
+}

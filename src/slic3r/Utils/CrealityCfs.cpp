@@ -1,4 +1,5 @@
 #include "CrealityCfs.hpp"
+#include "CrealityMaterials.hpp"
 #include "MoonrakerPrinterAgent.hpp"
 
 #include <map>
@@ -67,6 +68,9 @@ bool parse_creality_cfs_response(const std::string& response, std::vector<Creali
             const std::string material_id =
                 tray.contains("material_type") ? MoonrakerPrinterAgent::safe_array_string(tray["material_type"], slot_i) : "";
             std::string type = map_creality_material_id(material_id);
+            if (type.empty())
+                if (const auto material = find_creality_material(material_id))
+                    type = material->type;
             if (type.empty()) {
                 auto same_it = same_material_types.find(material_id);
                 if (same_it != same_material_types.end())

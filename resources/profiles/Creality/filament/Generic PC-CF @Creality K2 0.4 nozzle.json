@@ -1,0 +1,81 @@
+{
+	"type": "filament",
+	"name": "Generic PC-CF @Creality K2 0.4 nozzle",
+	"inherits": "fdm_filament_pc",
+	"from": "system",
+	"setting_id": "R6YhP71ydzViNRg3",
+	"filament_id": "OFafO6VM",
+	"instantiation": "true",
+	"hot_plate_temp": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"100"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"textured_plate_temp_initial_layer": [
+		"100"
+	],
+	"overhang_fan_speed": [
+		"80"
+	],
+	"filament_flow_ratio": [
+		"0.83"
+	],
+	"filament_cost": [
+		"32.19"
+	],
+	"filament_density": [
+		"1.16"
+	],
+	"filament_max_volumetric_speed": [
+		"16"
+	],
+	"filament_retract_before_wipe": [
+		"70%"
+	],
+	"filament_retraction_length": [
+		"0.6"
+	],
+	"filament_type": [
+		"PC-CF"
+	],
+	"nozzle_temperature_initial_layer": [
+		"260"
+	],
+	"slow_down_layer_time": [
+		"12"
+	],
+	"nozzle_temperature": [
+		"260"
+	],
+	"filament_adhesiveness_category": [
+		"500"
+	],
+	"nozzle_temperature_range_high": [
+		"260"
+	],
+	"activate_chamber_temp_control": [
+		"1"
+	],
+	"additional_cooling_fan_speed": [
+		"0"
+	],
+	"chamber_temperature": [
+		"50"
+	],
+	"pressure_advance": [
+		"0.05"
+	],
+	"default_filament_colour": [
+		"\"\""
+	],
+	"filament_vendor": [
+		"Generic"
+	],
+	"compatible_printers": [
+		"Creality K2 0.4 nozzle"
+	]
+}

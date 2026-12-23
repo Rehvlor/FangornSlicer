@@ -1,0 +1,12 @@
+{
+	"type": "machine_model",
+	"name": "Creality CR-30",
+	"model_id": "creality-creality-cr-30",
+	"nozzle_diameter": "0.4",
+	"machine_tech": "FFF",
+	"family": "Creality",
+	"bed_model": "creality_k1_buildplate_model.stl",
+	"bed_texture": "",
+	"hotend_model": "",
+	"default_materials": "Hyper PLA @Creality CR-30 0.4 nozzle"
+}

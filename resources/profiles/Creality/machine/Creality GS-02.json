@@ -1,0 +1,12 @@
+{
+	"type": "machine_model",
+	"name": "Creality GS-02",
+	"model_id": "creality-creality-gs-02",
+	"nozzle_diameter": "0.4",
+	"machine_tech": "FFF",
+	"family": "Creality",
+	"bed_model": "creality_k1_buildplate_model.stl",
+	"bed_texture": "",
+	"hotend_model": "",
+	"default_materials": "CR-PETG @Creality GS-02 0.4 nozzle;Hyper ABS @Creality GS-02 0.4 nozzle;Hyper PETG @Creality GS-02 0.4 nozzle;Hyper PLA @Creality GS-02 0.4 nozzle;Generic ASA @Creality GS-02 0.4 nozzle;Generic PLA-CF @Creality GS-02 0.4 nozzle;Generic TPU @Creality GS-02 0.4 nozzle;Generic ABS @Creality GS-02 0.4 nozzle;Generic PETG @Creality GS-02 0.4 nozzle;Generic PLA-Silk @Creality GS-02 0.4 nozzle;Generic PLA @Creality GS-02 0.4 nozzle;CR-ABS @Creality GS-02 0.4 nozzle;CR-Silk @Creality GS-02 0.4 nozzle;CR-PLA @Creality GS-02 0.4 nozzle;Hyper PLA-CF @Creality GS-02 0.4 nozzle"
+}

@@ -1,0 +1,12 @@
+{
+	"type": "machine_model",
+	"name": "Creality Z2",
+	"model_id": "creality-creality-z2",
+	"nozzle_diameter": "0.4;0.6;0.8",
+	"machine_tech": "FFF",
+	"family": "Creality",
+	"bed_model": "creality_k1_buildplate_model.stl",
+	"bed_texture": "",
+	"hotend_model": "",
+	"default_materials": "Hyper ABS @Creality Z2 0.4 nozzle;HP-TPU @Creality Z2 0.4 nozzle;Hyper PLA @Creality Z2 0.4 nozzle;Hyper PETG @Creality Z2 0.4 nozzle;CR-PLA @Creality Z2 0.4 nozzle;CR-PETG @Creality Z2 0.4 nozzle;Generic PLA @Creality Z2 0.4 nozzle;Generic PETG @Creality Z2 0.4 nozzle;HP-TPU @Creality Z2 0.6 nozzle;Hyper PLA @Creality Z2 0.6 nozzle;CR-PETG @Creality Z2 0.6 nozzle;HP-TPU @Creality Z2 0.8 nozzle;Hyper PLA @Creality Z2 0.8 nozzle;CR-PETG @Creality Z2 0.8 nozzle"
+}

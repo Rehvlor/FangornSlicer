@@ -1,4 +1,5 @@
 #include "CrealityPrintAgent.hpp"
+#include "CrealityMaterials.hpp"
 #include "CrealityPrint.hpp"
 #include "PrintHost.hpp"
 #include "MoonrakerPrinterAgent.hpp"
@@ -23,6 +24,7 @@
 #include <cctype>
 #include <cstddef>
 #include <map>
+#include <unordered_set>
 #include <memory>
 #include <set>
 #include <string>
@@ -192,6 +194,34 @@ std::string CrealityPrintAgent::match_filament_preset(const PresetCollection& fi
     return matches.front().preset->filament_id;
 }
 
+std::string CrealityPrintAgent::mjpeg_camera_url(const std::string& printer_model, const std::string& ip)
+{
+    // Creality Print reads this stream from every printer that does not report webrtcSupport.
+    // The 2025 K1 boards are left out until one is seen to serve it.
+    static const std::unordered_set<std::string> mjpeg_models = {
+        "Creality K1",     "Creality K1_CFS-C",  "Creality K1 Max", "Creality K1 Max_CFS-C",
+        "Creality K1C",    "Creality K1C_CFS-C", "Creality K1 SE",  "Creality K1 SE_CFS-C",
+    };
+    // The saved address may carry a scheme, a port or a path: keep the host alone.
+    std::string host = ip;
+    if (const auto scheme = host.find("://"); scheme != std::string::npos)
+        host.erase(0, scheme + 3);
+    host = host.substr(0, host.find_first_of(":/"));
+    if (host.empty() || mjpeg_models.count(printer_model) == 0)
+        return {};
+    return "http://" + host + ":8080/?action=stream";
+}
+
+CameraStreamMode CrealityPrintAgent::get_camera_stream_mode() const
+{
+    return get_camera_url().empty() ? CameraStreamMode::none : CameraStreamMode::http;
+}
+
+std::string CrealityPrintAgent::get_camera_url() const
+{
+    return mjpeg_camera_url(device_info.model_name, device_info.dev_ip);
+}
+
 CrealityPrintAgent::CrealityPrintAgent(std::string log_dir)
     : MoonrakerPrinterAgent(std::move(log_dir))
 {
@@ -221,10 +251,12 @@ std::string CrealityPrintAgent::normalize_filament_type(const std::string& filam
 // Parse the boxsInfo JSON returned by CrealityPrint::query_boxes_info().
 // Schema (verified 2026-05-06 against K2 Combo F021 firmware v1.1.260206):
 //   { "boxsInfo": { "materialBoxs": [
-//     { "id": int, "state": int, "type": int,    // type 0 = CFS, 1 = single-spool external
+//     { "id": int, "state": int, "type": int,    // type 0 = CFS, 1 = single-spool external,
+//                                                // 2 = the built-in box of a K3 or SPARKX i8
 //       "materials": [
 //         { "id": int, "state": int,             // state 1 = loaded
 //           "vendor": str, "type": str, "name": str, // all "" for an unknown RFID tag
+//           "rfid": str,                         // the tag's Creality material code, "07001"
 //           "color": "#dRRGGBB" }, ...
 //       ]}, ...
 //   ]}}
@@ -263,7 +295,7 @@ bool CrealityPrintAgent::parse_cfs_response(const std::string&    response,
         const int box_st   = safe_json_int(box, "state");
         const int box_type = safe_json_int(box, "type");
         if (box_st != 1)   continue; // inactive boxes
-        if (box_type != 0) continue; // non-CFS (external spool holder, handled separately by upload dialog)
+        if (box_type != 0 && box_type != 2) continue; // 1 is the external spool holder, handled by the upload dialog
 
         const int cfs_index = cfs_count++;
 
@@ -281,9 +313,17 @@ bool CrealityPrintAgent::parse_cfs_response(const std::string&    response,
             // We treat anything non-zero as loaded. A loaded spool with an unknown RFID
             // tag reports only its colour, so only an entry with no colour either is blank.
             const int s_state = safe_json_int(mat, "state");
-            const std::string s_vendor = safe_json_string(mat, "vendor");
-            const std::string s_type   = safe_json_string(mat, "type");
+            std::string       s_vendor = safe_json_string(mat, "vendor");
+            std::string       s_type   = safe_json_string(mat, "type");
+            std::string       s_name   = safe_json_string(mat, "name");
             const std::string s_color  = safe_json_string(mat, "color");
+            // A firmware that knows the tag's code but not the product reports the code alone;
+            // name it from Creality Print's table, without replacing what the printer did name.
+            if (const auto material = find_creality_material(safe_json_string(mat, "rfid"))) {
+                if (s_vendor.empty()) s_vendor = material->vendor;
+                if (s_type.empty())   s_type   = material->type;
+                if (s_name.empty())   s_name   = material->name;
+            }
             if (s_state == 0)                                          continue; // explicitly empty
             if (s_vendor.empty() && s_type.empty() && s_color.empty()) continue; // blank entry
 
@@ -291,7 +331,7 @@ bool CrealityPrintAgent::parse_cfs_response(const std::string&    response,
             s.box_id        = cfs_index;
             s.slot_id       = safe_json_int(mat, "id");
             s.vendor        = s_vendor;
-            s.brand_name    = safe_json_string(mat, "name");
+            s.brand_name    = s_name;
             s.filament_type = s_type;
             s.color_hex     = s_color.empty() ? "#FFFFFF" : s_color;
 

@@ -1,0 +1,12 @@
+{
+	"type": "machine_model",
+	"name": "Creality SPARKX i8",
+	"model_id": "creality-creality-sparkx-i8",
+	"nozzle_diameter": "0.4",
+	"machine_tech": "FFF",
+	"family": "Creality",
+	"bed_model": "Creality F022_buildplate_model.stl",
+	"bed_texture": "",
+	"hotend_model": "",
+	"default_materials": "Generic PETG @Creality SPARKX i8 0.4 nozzle;Generic PLA @Creality SPARKX i8 0.4 nozzle;Hyper PETG @Creality SPARKX i8 0.4 nozzle;CR-PLA Matte @Creality SPARKX i8 0.4 nozzle;CR-PETG @Creality SPARKX i8 0.4 nozzle;CR-Silk @Creality SPARKX i8 0.4 nozzle;Hyper PLA @Creality SPARKX i8 0.4 nozzle"
+}

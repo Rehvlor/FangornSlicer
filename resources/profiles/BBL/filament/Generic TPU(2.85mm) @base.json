@@ -1,0 +1,29 @@
+{
+	"type": "filament",
+	"name": "Generic TPU(2.85mm) @base",
+	"inherits": "fdm_filament_tpu",
+	"from": "system",
+	"filament_id": "OFqlaiXi",
+	"instantiation": "false",
+	"filament_cost": [
+		"44.99"
+	],
+	"filament_density": [
+		"1.18"
+	],
+	"filament_max_volumetric_speed": [
+		"2.2"
+	],
+	"nozzle_temperature": [
+		"225"
+	],
+	"nozzle_temperature_initial_layer": [
+		"225"
+	],
+	"slow_down_layer_time": [
+		"20"
+	],
+	"temperature_vitrification": [
+		"40"
+	]
+}

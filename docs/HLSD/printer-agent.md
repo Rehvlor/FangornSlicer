@@ -113,6 +113,15 @@ presets select the native Orca agent. When a preset is changed, `GUI_App` resolv
 ID, obtains the corresponding cloud agent, creates the printer agent through the registry, and installs
 it in `NetworkAgent`.
 
+Several built-in agents extend `MoonrakerPrinterAgent` and change only what their firmware does
+differently: Qidi, Snapmaker, Creality Print and Anycubic. They register before the Moonraker agent.
+The Moonraker and Anycubic agents connect with no API key, as Moonraker trusts LAN clients
+(`is_keyless_moonraker_agent`); the others need an access code. The Anycubic agent is for printers
+running the community firmware Rinkhals: it uses Moonraker's port 7125 when the print host gives
+none, since Rinkhals serves its web interface on port 80, and reads the ACE units from the firmware's
+`filament_hub` object, four slots per unit, before trying the filament systems every Moonraker agent
+reads. No Anycubic profile selects it; a user picks it in the printer's settings.
+
 The registry rejects conflicting agent IDs. This matters for Python plugins because an agent ID is the
 stable identity used by presets and device ownership; two enabled plugin capabilities must not claim
 the same ID.

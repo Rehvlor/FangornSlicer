@@ -4550,7 +4550,7 @@ void GUI_App::switch_printer_agent()
             if (!print_host.empty()) {
                 const std::string dev_id = MachineObject::dev_id_from_address(print_host, config.opt_string("printhost_port"));
                 MachineObject* sel = m_device_manager->get_selected_machine();
-                const bool access_code_changed = effective_agent_id == MOONRAKER_PRINTER_AGENT_ID && sel &&
+                const bool access_code_changed = is_keyless_moonraker_agent(effective_agent_id) && sel &&
                                                  sel->get_access_code() != config.opt_string("printhost_apikey");
                 if (!sel || sel->get_dev_id() != dev_id || access_code_changed)
                     select_machine(effective_agent_id);
@@ -4632,7 +4632,7 @@ void GUI_App::select_machine(const std::string& agent_id)
     }
     std::string port = host_cfg->opt_string("printhost_port");
     std::string access_code = host_cfg->opt_string("printhost_apikey");
-    if (access_code.empty() && agent_id != MOONRAKER_PRINTER_AGENT_ID)
+    if (access_code.empty() && !is_keyless_moonraker_agent(agent_id))
         access_code = "88888888";
 
     // Generate dev_id from host and port
@@ -4663,7 +4663,7 @@ void GUI_App::select_machine(const std::string& agent_id)
             return;
         }
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ": created or adopted machine dev_id=" << dev_id;
-    } else if (agent_id == MOONRAKER_PRINTER_AGENT_ID && existing->printer_agent_id == agent_id &&
+    } else if (is_keyless_moonraker_agent(agent_id) && existing->printer_agent_id == agent_id &&
                (!existing->has_access_right() || existing->get_access_code() != access_code)) {
         existing->set_access_code(access_code);
     }

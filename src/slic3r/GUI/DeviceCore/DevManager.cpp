@@ -346,11 +346,11 @@ namespace Slic3r
             std::string bind_state      = j["bind_state"].get<std::string>();
 
             // Passive discovery must not replace another agent's saved binding.
-            if (get_current_printer_agent_id() == MOONRAKER_PRINTER_AGENT_ID) {
+            if (const std::string agent_id = get_current_printer_agent_id(); is_keyless_moonraker_agent(agent_id)) {
                 if (AppConfig* config = get_app_config()) {
                     const auto& machines = config->get_local_machines();
                     auto it = machines.find(dev_id);
-                    if (it != machines.end() && it->second.printer_agent_id != MOONRAKER_PRINTER_AGENT_ID) {
+                    if (it != machines.end() && it->second.printer_agent_id != agent_id) {
                         BOOST_LOG_TRIVIAL(warning) << "Ignoring Moonraker discovery for a device owned by another agent: " << dev_id;
                         return;
                     }

@@ -22,6 +22,13 @@ static constexpr char MOONRAKER_PRINTER_AGENT_ID[] = "moonraker";
 static constexpr char QIDI_PRINTER_AGENT_ID[] = "qidi";
 static constexpr char SNAPMAKER_PRINTER_AGENT_ID[] = "snapmaker";
 static constexpr char CREALITYPRINT_PRINTER_AGENT_ID[] = "crealityprint";
+static constexpr char ANYCUBIC_PRINTER_AGENT_ID[] = "anycubic";
+
+// Agents that connect to Moonraker with no API key, which a trusted LAN client needs none of.
+inline bool is_keyless_moonraker_agent(const std::string& agent_id)
+{
+    return agent_id == MOONRAKER_PRINTER_AGENT_ID || agent_id == ANYCUBIC_PRINTER_AGENT_ID;
+}
 
 // Factory function type for creating printer agents
 using PrinterAgentFactory =

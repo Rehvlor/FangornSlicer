@@ -532,7 +532,7 @@ bool MachineObject::HasRecentLanMessage()
 
 bool MachineObject::has_access_right() const
 {
-    return !m_access_revoked && (printer_agent_id == MOONRAKER_PRINTER_AGENT_ID || !get_access_code().empty());
+    return !m_access_revoked && (is_keyless_moonraker_agent(printer_agent_id) || !get_access_code().empty());
 }
 
 void MachineObject::revoke_access()
@@ -2702,7 +2702,8 @@ void MachineObject::update_print_progress(const json& value)
 static bool connects_through_moonraker_agent(const std::string& agent_id)
 {
     return agent_id == MOONRAKER_PRINTER_AGENT_ID || agent_id == QIDI_PRINTER_AGENT_ID ||
-           agent_id == SNAPMAKER_PRINTER_AGENT_ID || agent_id == CREALITYPRINT_PRINTER_AGENT_ID;
+           agent_id == SNAPMAKER_PRINTER_AGENT_ID || agent_id == CREALITYPRINT_PRINTER_AGENT_ID ||
+           agent_id == ANYCUBIC_PRINTER_AGENT_ID;
 }
 
 int MachineObject::connect()
@@ -2739,7 +2740,7 @@ int MachineObject::connect()
 
         // Refresh credentials from the matching preset for connections that bypass GUI_App::select_machine().
         const std::string print_host = config.opt_string("print_host");
-        if (printer_agent_id == MOONRAKER_PRINTER_AGENT_ID && config.opt_string("printer_agent") == MOONRAKER_PRINTER_AGENT_ID &&
+        if (is_keyless_moonraker_agent(printer_agent_id) && config.opt_string("printer_agent") == printer_agent_id &&
             !print_host.empty() && dev_id_from_address(print_host, config.opt_string("printhost_port")) == get_dev_id()) {
             password = config.opt_string("printhost_apikey");
             use_ssl  = boost::istarts_with(print_host, "https://");

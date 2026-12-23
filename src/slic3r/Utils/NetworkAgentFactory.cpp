@@ -4,6 +4,7 @@
 #include "ICloudServiceAgent.hpp"
 #include "BBLPrinterAgent.hpp"
 #include "OrcaPrinterAgent.hpp"
+#include "AnycubicPrinterAgent.hpp"
 #include "QidiPrinterAgent.hpp"
 #include "SnapmakerPrinterAgent.hpp"
 #include "MoonrakerPrinterAgent.hpp"
@@ -188,6 +189,7 @@ void NetworkAgentFactory::register_all_agents()
     register_agent<CrealityPrintAgent>();  // Must come BEFORE MoonrakerPrinterAgent —
                                             // CrealityPrintAgent extends Moonraker behaviour
                                             // for K-series boards with CFS support.
+    register_agent<AnycubicPrinterAgent>();  // Extends Moonraker too: register before it.
     register_agent<MoonrakerPrinterAgent>();
 
     // Keep BBL as a built-in option. Python printer-agent plugins with the

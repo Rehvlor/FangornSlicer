@@ -1211,7 +1211,14 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     for (auto el : { "stick_support_branch_angle", "stick_support_branch_distance" })
         toggle_field(el, support_is_stick && config->opt_bool("stick_support_branching"), -1, _L("Turn on branches to edit this setting."));
     toggle_field("stick_support_brace_spacing", support_is_stick && config->opt_bool("stick_support_bracing"), -1, _L("Turn on braces to edit this setting."));
-    if (support_is_stick)
+    // Fin supports likewise.
+    const bool support_is_fin = config->opt_bool("enable_support") && is_fin(support_type);
+    for (auto el : { "fin_support_thickness", "fin_support_spacing", "fin_support_angle", "fin_support_base_width",
+                     "fin_support_break_points", "fin_support_break_height", "fin_support_tooth_length" })
+        toggle_line(el, support_is_fin, -1, _L("Select a fin support type to show this setting."));
+    for (auto el : { "fin_support_break_height", "fin_support_tooth_length" })
+        toggle_field(el, support_is_fin && config->opt_bool("fin_support_break_points"), -1, _L("Turn on break points to edit this setting."));
+    if (support_is_stick || support_is_fin)
         for (auto el : { "support_style", "support_threshold_overlap", "support_critical_regions_only", "support_remove_small_overhang",
                          "support_base_pattern", "support_base_pattern_spacing", "support_angle", "support_expansion",
                          "support_interface_top_layers", "support_interface_bottom_layers", "support_interface_pattern",
@@ -1219,7 +1226,7 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
                          "support_interface_not_for_body", "bridge_no_support", "max_bridge_length", "independent_support_layer_height",
                          "support_object_first_layer_gap", "support_ironing", "support_ironing_pattern", "support_ironing_flow",
                          "support_ironing_spacing" })
-            toggle_line(el, false, -1, _L("Stick supports do not use this setting."));
+            toggle_line(el, false, -1, support_is_stick ? _L("Stick supports do not use this setting.") : _L("Fin supports do not use this setting."));
 
     bool has_ironing = (config->opt_enum<IroningType>("ironing_type") != IroningType::NoIroning);
     for (auto el : { "ironing_pattern", "ironing_flow", "ironing_spacing", "ironing_angle", "ironing_inset", "ironing_angle_fixed" })

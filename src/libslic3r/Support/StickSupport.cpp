@@ -699,28 +699,8 @@ void generate_stick_support(PrintObject &object, const std::function<void()> &th
     });
     throw_on_cancel();
 
-    SupportGeneratorLayerStorage layer_storage;
-    SupportGeneratorLayersPtr    base_layers;
-    for (size_t i = 0; i < slices.size(); ++i) {
-        if (slices[i].empty())
-            continue;
-        const Layer           *layer = object.get_layer(int(i));
-        SupportGeneratorLayer &l     = layer_storage.allocate(SupporLayerType::Base);
-        l.print_z                    = layer->print_z;
-        l.height                     = layer->height;
-        l.bottom_z                   = layer->print_z - layer->height;
-        l.polygons                   = std::move(slices[i]);
-        base_layers.push_back(&l);
-    }
-    BOOST_LOG_TRIVIAL(info) << "Stick supports: " << contacts.size() << " contacts on " << base_layers.size() << " layers";
-
-    const SupportParameters   support_params(object);
-    const SlicingParameters  &slicing_params = object.slicing_parameters();
-    SupportGeneratorLayersPtr empty;
-    SupportGeneratorLayersPtr raft_layers = generate_raft_base(object, support_params, slicing_params, empty, empty, empty, base_layers, layer_storage);
-    trim_support_layers_by_exclusion_volumes(object, raft_layers, empty, empty, base_layers, empty, empty);
-    generate_support_layers(object, raft_layers, empty, empty, base_layers, empty, empty);
-    generate_support_toolpaths(object.support_layers(), cfg, support_params, slicing_params, raft_layers, empty, empty, base_layers, empty, empty);
+    BOOST_LOG_TRIVIAL(info) << "Stick supports: " << contacts.size() << " contacts";
+    generate_support_from_layer_areas(object, std::move(slices));
 }
 
 } // namespace Slic3r

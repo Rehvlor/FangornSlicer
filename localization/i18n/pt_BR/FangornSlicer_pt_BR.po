@@ -38987,3 +38987,88 @@ msgstr "Suportes em Bastão"
 # AI Translated
 msgid "Gizmo stick supports"
 msgstr "Gizmo de suportes em bastão"
+
+# AI Translated
+msgid "Select a fin support type to show this setting."
+msgstr "Selecione um tipo de suporte em aleta para mostrar esta configuração."
+
+# AI Translated
+msgid "Turn on break points to edit this setting."
+msgstr "Ative os pontos de quebra para editar esta configuração."
+
+# AI Translated
+msgid "Fin supports do not use this setting."
+msgstr "Os suportes em aleta não usam esta configuração."
+
+# AI Translated
+msgid "Fin supports"
+msgstr "Suportes em aleta"
+
+# AI Translated
+msgid "Normal (auto), Tree (auto), Stick (auto) and Fin (auto) are used to generate support automatically. If Normal (manual), Tree (manual) or Fin (manual) is selected, only support enforcers are generated. Stick (manual) places sticks on the points set with the stick support tool and on support enforcers."
+msgstr "Normal (automático), Árvore (automático), Bastão (automático) e Aleta (automático) geram suporte automaticamente. Se Normal (manual), Árvore (manual) ou Aleta (manual) for selecionado, só os reforçadores de suporte são gerados. Bastão (manual) coloca bastões nos pontos definidos com a ferramenta de suportes em bastão e nos reforçadores de suporte."
+
+# AI Translated
+#. TRN Support type: thin vertical walls under an overhang, like the gussets of a shelf.
+msgid "Fin (auto)"
+msgstr "Aleta (automático)"
+
+# AI Translated
+msgid "Fin (manual)"
+msgstr "Aleta (manual)"
+
+# AI Translated
+msgid "Fin thickness"
+msgstr "Espessura da aleta"
+
+# AI Translated
+msgid "Thickness of each fin. A fin thinner than one and a half lines is printed as a single line."
+msgstr "Espessura de cada aleta. Uma aleta mais fina que uma linha e meia é impressa como uma única linha."
+
+# AI Translated
+msgid "Fin spacing"
+msgstr "Espaçamento das aletas"
+
+# AI Translated
+msgid "Distance between neighbouring fins. The overhang bridges from one fin to the next."
+msgstr "Distância entre aletas vizinhas. A saliência faz ponte de uma aleta para a seguinte."
+
+# AI Translated
+msgid "Fin slope"
+msgstr "Inclinação da aleta"
+
+# AI Translated
+msgid "Angle from the vertical of a fin's lower edge. Below the overhang a fin narrows at this angle towards the wall it starts from, or towards its middle when no wall is near, down to the base width. 0 keeps fins as wide as the overhang all the way down."
+msgstr "Ângulo em relação à vertical da borda inferior da aleta. Abaixo da saliência, a aleta se estreita neste ângulo em direção à parede de onde sai, ou em direção ao seu meio quando não há parede próxima, até a largura da base. 0 mantém as aletas da largura da saliência até embaixo."
+
+# AI Translated
+msgid "Fin base width"
+msgstr "Largura da base da aleta"
+
+# AI Translated
+msgid "Smallest width of a fin, where it stands on the build plate or on the object."
+msgstr "Menor largura de uma aleta, onde ela se apoia na placa de impressão ou no objeto."
+
+# AI Translated
+msgid "Break points"
+msgstr "Pontos de quebra"
+
+# AI Translated
+msgid "Print the top of each fin as a row of teeth, so the fin snaps off the overhang cleanly."
+msgstr "Imprime o topo de cada aleta como uma fileira de dentes, para que a aleta se solte da saliência de forma limpa."
+
+# AI Translated
+msgid "Break point height"
+msgstr "Altura dos pontos de quebra"
+
+# AI Translated
+msgid "Height of the row of teeth at the top of each fin."
+msgstr "Altura da fileira de dentes no topo de cada aleta."
+
+# AI Translated
+msgid "Tooth length"
+msgstr "Comprimento do dente"
+
+# AI Translated
+msgid "Length of each tooth at the top of a fin, and of each gap between two teeth."
+msgstr "Comprimento de cada dente no topo de uma aleta e de cada vão entre dois dentes."

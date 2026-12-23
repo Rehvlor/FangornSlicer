@@ -862,6 +862,28 @@ void tree_supports_generate_paths(
     }
 }
 
+void thin_supports_generate_paths(
+    ExtrusionEntitiesPtr    &dst,
+    const Polygons          &polygons,
+    const Flow              &flow,
+    const SupportParameters &support_params)
+{
+    const float half_line = 0.75f * float(flow.scaled_width());
+    Polygons    walls;
+    Polylines   lines;
+    for (const ExPolygon &expoly : union_ex(polygons)) {
+        // Less than one and a half lines wide: a loop would print over itself.
+        if (offset_ex(expoly, -half_line).empty())
+            expoly.medial_axis(0.25 * flow.scaled_width(), 2. * flow.scaled_spacing(), &lines);
+        else
+            polygons_append(walls, to_polygons(expoly));
+    }
+    if (!lines.empty())
+        extrusion_entities_append_paths(dst, std::move(lines), ExtrusionRole::erSupportMaterial, flow.mm3_per_mm(), flow.width(), flow.height());
+    if (!walls.empty())
+        tree_supports_generate_paths(dst, walls, flow, support_params);
+}
+
 void fill_expolygons_with_sheath_generate_paths(
     ExtrusionEntitiesPtr    &dst,
     const Polygons          &polygons,
@@ -1972,6 +1994,10 @@ void generate_support_toolpaths(
                     filler->link_max_length = coord_t(scale_(filler->spacing * link_max_length_factor / density));
                     sheath  = true;
                     no_sort = true;
+                } else if (is_fin(config.support_type.value)) {
+                    // Fins are thin walls: one line each, or walls where they are wider.
+                    thin_supports_generate_paths(base_layer.extrusions, base_layer.polygons_to_extrude(), flow, support_params);
+                    done = true;
                 } else if (is_stick(config.support_type.value) ||
                            (support_params.support_style == SupportMaterialStyle::smsTreeOrganic &&
                             (config.support_base_pattern == smpNone || config.support_base_pattern == smpDefault))) {
@@ -2202,6 +2228,32 @@ Vec2d build_plate_tilt_slope(const PrintConfig &print_config)
 {
     auto slope = [](double tilt_deg) { return std::tan(Geometry::deg2rad(std::clamp(tilt_deg, -89., 89.))); };
     return { slope(print_config.build_plate_tilt_y.value), slope(print_config.build_plate_tilt_x.value) };
+}
+
+void generate_support_from_layer_areas(PrintObject &object, std::vector<Polygons> &&areas)
+{
+    SupportGeneratorLayerStorage layer_storage;
+    SupportGeneratorLayersPtr    base_layers;
+    for (size_t i = 0; i < areas.size() && i < object.layer_count(); ++i) {
+        if (areas[i].empty())
+            continue;
+        const Layer           *layer = object.get_layer(int(i));
+        SupportGeneratorLayer &l     = layer_storage.allocate(SupporLayerType::Base);
+        l.print_z                    = layer->print_z;
+        l.height                     = layer->height;
+        l.bottom_z                   = layer->print_z - layer->height;
+        l.polygons                   = std::move(areas[i]);
+        base_layers.push_back(&l);
+    }
+
+    const PrintObjectConfig  &cfg = object.config();
+    const SupportParameters   support_params(object);
+    const SlicingParameters  &slicing_params = object.slicing_parameters();
+    SupportGeneratorLayersPtr empty;
+    SupportGeneratorLayersPtr raft_layers = generate_raft_base(object, support_params, slicing_params, empty, empty, empty, base_layers, layer_storage);
+    trim_support_layers_by_exclusion_volumes(object, raft_layers, empty, empty, base_layers, empty, empty);
+    generate_support_layers(object, raft_layers, empty, empty, base_layers, empty, empty);
+    generate_support_toolpaths(object.support_layers(), cfg, support_params, slicing_params, raft_layers, empty, empty, base_layers, empty, empty);
 }
 
 } // namespace Slic3r

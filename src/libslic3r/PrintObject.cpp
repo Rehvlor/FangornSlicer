@@ -24,6 +24,7 @@
 #include "Support/SupportMaterial.hpp"
 #include "Support/SupportCommon.hpp"
 #include "Support/SupportSpotsGenerator.hpp"
+#include "Support/FinSupport.hpp"
 #include "Support/StickSupport.hpp"
 #include "Support/TreeSupport.hpp"
 #include "Surface.hpp"
@@ -1672,7 +1673,8 @@ bool PrintObject::invalidate_state_by_config_options(
             || opt_key == "tree_support_branch_angle_organic"
             || opt_key == "tree_support_angle_slow"
             || opt_key == "tree_support_wall_count"
-            || opt_key.rfind("stick_support_", 0) == 0) {
+            || opt_key.rfind("stick_support_", 0) == 0
+            || opt_key.rfind("fin_support_", 0) == 0) {
             steps.emplace_back(posSupportMaterial);
         } else if (opt_key == "range_spiral_mode") {
             steps.emplace_back(posSlice);
@@ -2092,8 +2094,8 @@ void PrintObject::detect_surfaces_type()
                 else if (m_config.support_type.value == stTreeAuto) {
                     bottom_is_fully_supported &= (m_config.support_interface_top_layers.value > 0 && m_config.max_bridge_length.value == 0 && m_config.support_critical_regions_only.value==false);
                 }
-                else if (is_stick(m_config.support_type.value))
-                    // Sticks hold an overhang at points; it still bridges between them.
+                else if (is_stick(m_config.support_type.value) || is_fin(m_config.support_type.value))
+                    // Sticks hold an overhang at points and fins along lines; it still bridges between them.
                     bottom_is_fully_supported = false;
                 SurfaceType surface_type_bottom_other = bottom_is_fully_supported ? stBottom : stBottomBridge;
                 for (size_t idx_layer = range.begin(); idx_layer < range.end(); ++ idx_layer) {
@@ -5278,6 +5280,8 @@ void PrintObject::_generate_support_material()
 {
     if (is_stick(m_config.support_type.value)) {
         generate_stick_support(*this, [this]() { this->throw_if_canceled(); });
+    } else if (is_fin(m_config.support_type.value)) {
+        generate_fin_support(*this, [this]() { this->throw_if_canceled(); });
     } else if (is_tree(m_config.support_type.value)) {
         TreeSupport tree_support(*this, m_slicing_params);
         tree_support.throw_on_cancel = [this]() { this->throw_if_canceled(); };

@@ -414,7 +414,7 @@ enum SupportMaterialInterfacePattern {
 
 // BBS
 enum SupportType {
-    stNormalAuto, stTreeAuto, stNormal, stTree, stStickAuto, stStick
+    stNormalAuto, stTreeAuto, stNormal, stTree, stStickAuto, stStick, stFinAuto, stFin
 };
 inline bool is_tree(SupportType stype)
 {
@@ -425,13 +425,18 @@ inline bool is_stick(SupportType stype)
 {
     return stype == stStickAuto || stype == stStick;
 };
+// Fin supports: thin vertical walls under an overhang, narrowing towards the plate.
+inline bool is_fin(SupportType stype)
+{
+    return stype == stFinAuto || stype == stFin;
+};
 inline bool is_tree_slim(SupportType type, SupportMaterialStyle style)
 {
     return is_tree(type) && style==smsTreeSlim;
 };
 inline bool is_auto(SupportType stype)
 {
-    return std::set<SupportType>{stNormalAuto, stTreeAuto, stStickAuto}.count(stype) != 0;
+    return std::set<SupportType>{stNormalAuto, stTreeAuto, stStickAuto, stFinAuto}.count(stype) != 0;
 };
 
 enum SeamPosition {
@@ -1448,6 +1453,13 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat,              stick_support_branch_distance))
     ((ConfigOptionBool,               stick_support_bracing))
     ((ConfigOptionFloat,              stick_support_brace_spacing))
+    ((ConfigOptionFloat,              fin_support_thickness))
+    ((ConfigOptionFloat,              fin_support_spacing))
+    ((ConfigOptionInt,                fin_support_angle))
+    ((ConfigOptionFloat,              fin_support_base_width))
+    ((ConfigOptionBool,               fin_support_break_points))
+    ((ConfigOptionFloat,              fin_support_break_height))
+    ((ConfigOptionFloat,              fin_support_tooth_length))
     ((ConfigOptionFloat,              tree_support_brim_width))
     ((ConfigOptionBool,               detect_narrow_internal_solid_infill))
     // ((ConfigOptionBool,               adaptive_layer_height))

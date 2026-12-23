@@ -1019,8 +1019,8 @@ float GLVolumeCollection::get_selection_support_normal_z() const
         // Match support generation: explicit threshold angles are treated as inclusive.
         const int effective_support_threshold_angle = std::min(support_threshold_angle + 1, 89);
         angle_rad = Geometry::deg2rad(static_cast<double>(effective_support_threshold_angle));
-    } else if (is_tree(support_type) || is_stick(support_type)) {
-        angle_rad = Geometry::deg2rad(30.0); // fallback value for tree and stick supports, as their generators use it
+    } else if (is_tree(support_type) || is_stick(support_type) || is_fin(support_type)) {
+        angle_rad = Geometry::deg2rad(30.0); // fallback value for tree, stick and fin supports, as their generators use it
     } else { // For normal supports, if the angle is set to 0, calculate normal_z from overlap.
         const double layer_height        = full_cfg.opt_float("layer_height");
         const auto*  nozzle_diameter_opt = full_cfg.option<ConfigOptionFloats>("nozzle_diameter");

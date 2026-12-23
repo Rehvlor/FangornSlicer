@@ -1443,6 +1443,8 @@ static std::vector<std::string> s_Preset_print_options{
     "stick_support_tip_diameter", "stick_support_tip_length", "stick_support_shaft_diameter", "stick_support_root_diameter",
     "stick_support_root_height", "stick_support_spacing", "stick_support_branching", "stick_support_branch_angle",
     "stick_support_branch_distance", "stick_support_bracing", "stick_support_brace_spacing",
+    "fin_support_thickness", "fin_support_spacing", "fin_support_angle", "fin_support_base_width",
+    "fin_support_break_points", "fin_support_break_height", "fin_support_tooth_length",
     "tree_support_top_rate",
     "tree_support_branch_distance",
     "tree_support_tip_diameter",

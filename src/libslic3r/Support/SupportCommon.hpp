@@ -56,6 +56,15 @@ SupportGeneratorLayersPtr generate_raft_base(
 
 void tree_supports_generate_paths(ExtrusionEntitiesPtr &dst, const Polygons &polygons, const Flow &flow, const SupportParameters &support_params);
 
+// Thin support walls (fin supports): an island too narrow for a loop is printed as one line down its middle,
+// a wider one as tree support walls.
+void thin_supports_generate_paths(ExtrusionEntitiesPtr &dst, const Polygons &polygons, const Flow &flow, const SupportParameters &support_params);
+
+// Install support whose areas a generator computed itself, one set per object layer (stick and fin supports):
+// they become base layers at the object's layer heights and go through the raft, exclusion volume, layer
+// and toolpath steps the other generators use.
+void generate_support_from_layer_areas(PrintObject &object, std::vector<Polygons> &&areas);
+
 void fill_expolygons_with_sheath_generate_paths(
     ExtrusionEntitiesPtr &dst, const Polygons &polygons, Fill *filler, float density, ExtrusionRole role, const Flow &flow, const SupportParameters& support_params, bool with_sheath, bool no_sort);
 

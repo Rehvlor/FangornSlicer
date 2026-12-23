@@ -1,0 +1,48 @@
+{
+	"type": "filament",
+	"name": "Flashforge PLA LW @FF AD5M",
+	"inherits": "Flashforge PLA Basic",
+	"from": "system",
+	"setting_id": "1sQX9PTng85pp9bd",
+	"filament_id": "OFH52gq3",
+	"instantiation": "true",
+	"hot_plate_temp": [
+		"60"
+	],
+	"cool_plate_temp_initial_layer": [
+		"60"
+	],
+	"eng_plate_temp_initial_layer": [
+		"60"
+	],
+	"hot_plate_temp_initial_layer": [
+		"60"
+	],
+	"textured_plate_temp_initial_layer": [
+		"60"
+	],
+	"filament_flow_ratio": [
+		"0.99"
+	],
+	"filament_max_volumetric_speed": [
+		"21"
+	],
+	"filament_vendor": [
+		"Flashforge"
+	],
+	"nozzle_temperature_initial_layer": [
+		"210"
+	],
+	"nozzle_temperature": [
+		"205"
+	],
+	"pressure_advance": [
+		"0.04"
+	],
+	"compatible_printers": [
+		"Flashforge Adventurer 5M Pro 0.25 Nozzle",
+		"Flashforge Adventurer 5M Pro 0.4 Nozzle",
+		"Flashforge Adventurer 5M Pro 0.6 Nozzle",
+		"Flashforge Adventurer 5M Pro 0.8 Nozzle"
+	]
+}

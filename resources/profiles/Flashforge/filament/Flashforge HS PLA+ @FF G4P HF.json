@@ -1,0 +1,114 @@
+{
+	"type": "filament",
+	"name": "Flashforge HS PLA+ @FF G4P HF",
+	"inherits": "Generic ABS @Flashforge G3U",
+	"from": "system",
+	"setting_id": "PARunrZijL6a40Dh",
+	"filament_id": "OFXB8ZI7",
+	"instantiation": "true",
+	"cool_plate_temp": [
+		"40"
+	],
+	"eng_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"cool_plate_temp_initial_layer": [
+		"40"
+	],
+	"eng_plate_temp_initial_layer": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"overhang_fan_threshold": [
+		"50%"
+	],
+	"overhang_fan_speed": [
+		"100"
+	],
+	"close_fan_the_first_x_layers": [
+		"1"
+	],
+	"filament_flow_ratio": [
+		"0.98"
+	],
+	"fan_cooling_layer_time": [
+		"100"
+	],
+	"filament_density": [
+		"1.24"
+	],
+	"filament_max_volumetric_speed": [
+		"49"
+	],
+	"filament_minimal_purge_on_wipe_tower": [
+		"15"
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"nozzle_temperature_initial_layer": [
+		"210"
+	],
+	"fan_max_speed": [
+		"100"
+	],
+	"fan_min_speed": [
+		"100"
+	],
+	"slow_down_layer_time": [
+		"4"
+	],
+	"filament_start_gcode": [
+		"; filament start gcode\n;right_extruder_material: PLA\n"
+	],
+	"nozzle_temperature": [
+		"210"
+	],
+	"temperature_vitrification": [
+		"60"
+	],
+	"nozzle_temperature_range_low": [
+		"190"
+	],
+	"nozzle_temperature_range_high": [
+		"240"
+	],
+	"support_material_interface_fan_speed": [
+		"100"
+	],
+	"pressure_advance": [
+		"0.035"
+	],
+	"additional_cooling_fan_speed": [
+		"40"
+	],
+	"complete_print_exhaust_fan_speed": [
+		"40"
+	],
+	"during_print_exhaust_fan_speed": [
+		"40"
+	],
+	"filament_unloading_speed": [
+		"90"
+	],
+	"filament_unloading_speed_start": [
+		"100"
+	],
+	"compatible_printers": [
+		"Flashforge Guider4 Pro 0.4 HF nozzle"
+	],
+	"filament_vendor": [
+		"Flashforge"
+	]
+}

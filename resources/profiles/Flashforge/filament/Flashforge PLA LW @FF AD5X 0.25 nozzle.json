@@ -1,0 +1,15 @@
+{
+	"type": "filament",
+	"name": "Flashforge PLA LW @FF AD5X 0.25 nozzle",
+	"inherits": "Flashforge PLA Basic @FF AD5X 0.25 nozzle",
+	"from": "system",
+	"setting_id": "E3uDOFx8lH2ywVCr",
+	"filament_id": "OFH52gq3",
+	"instantiation": "true",
+	"filament_vendor": [
+		"Flashforge"
+	],
+	"compatible_printers": [
+		"Flashforge AD5X 0.25 nozzle"
+	]
+}

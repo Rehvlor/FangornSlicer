@@ -1,0 +1,12 @@
+{
+	"type": "machine_model",
+	"name": "Creality K1 Max 2025_CFS-C",
+	"model_id": "creality-creality-k1-max-2025-cfs-c",
+	"nozzle_diameter": "0.4",
+	"machine_tech": "FFF",
+	"family": "Creality",
+	"bed_model": "creality_k1_buildplate_model.stl",
+	"bed_texture": "",
+	"hotend_model": "",
+	"default_materials": "Hyper PLA-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle;Generic PLA-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle;Generic ASA @Creality K1 Max 2025_CFS-C 0.4 nozzle;Generic ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle;CR-ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle;Generic PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle;Hyper PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle;Generic TPU @Creality K1 Max 2025_CFS-C 0.4 nozzle;Generic PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle;Generic PLA-Silk @Creality K1 Max 2025_CFS-C 0.4 nozzle;CR-Silk @Creality K1 Max 2025_CFS-C 0.4 nozzle;Hyper ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle;CR-PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle;CR-PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle;Hyper PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle;HP-TPU @Creality K1 Max 2025_CFS-C 0.4 nozzle"
+}

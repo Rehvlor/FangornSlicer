@@ -1,0 +1,60 @@
+{
+	"type": "filament",
+	"name": "Generic PLA-HT-GF @Creality K2 Pro 0.4 nozzle",
+	"inherits": "fdm_filament_pla",
+	"from": "system",
+	"setting_id": "wAvrDltmtYOl5tMN",
+	"filament_id": "OFPrGzTQ",
+	"instantiation": "true",
+	"hot_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"filament_flow_ratio": [
+		"0.97"
+	],
+	"filament_cost": [
+		"14.55"
+	],
+	"filament_density": [
+		"1.33"
+	],
+	"filament_type": [
+		"PLA-GF"
+	],
+	"slow_down_min_speed": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"12"
+	],
+	"filament_adhesiveness_category": [
+		"100"
+	],
+	"activate_chamber_temp_control": [
+		"1"
+	],
+	"chamber_temperature": [
+		"35"
+	],
+	"pressure_advance": [
+		"0.032"
+	],
+	"default_filament_colour": [
+		"\"\""
+	],
+	"filament_vendor": [
+		"Generic"
+	],
+	"compatible_printers": [
+		"Creality K2 Pro 0.4 nozzle"
+	]
+}

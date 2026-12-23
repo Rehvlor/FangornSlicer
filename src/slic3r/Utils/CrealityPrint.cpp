@@ -456,10 +456,12 @@ static bool stores_gcode_in_usr_data(const std::string& model)
         "K1",
         "K1 Max",
         "K1 Max_CFS-C",
+        "K1 Max 2025_CFS-C",
         "K1 SE",
         "K1 SE_CFS-C",
         "K1C",
         "K1C_CFS-C",
+        "K1C 2025_CFS-C",
         "K1_CFS-C",
     };
     return usr_data_models.count(model) > 0;
@@ -484,13 +486,17 @@ static const std::map<std::string, std::string>& cfs_capable_models()
         {"F016", "K2 SE"},
         {"F021", "K2"},
         {"F022", "SPARKX i7"},
+        {"F030", "SPARKX i8"},
+        {"F039", "K3"},
         {"K1", "K1"},
         {"K1 Max", "K1 Max"},
         {"K1 Max_CFS-C", "K1 Max_CFS-C"},
+        {"K1 Max 2025_CFS-C", "K1 Max 2025_CFS-C"},
         {"K1 SE", "K1 SE"},
         {"K1 SE_CFS-C", "K1 SE_CFS-C"},
         {"K1C", "K1C"},
         {"K1C_CFS-C", "K1C_CFS-C"},
+        {"K1C 2025_CFS-C", "K1C 2025_CFS-C"},
         {"K1_CFS-C", "K1_CFS-C"},
     };
     return models;

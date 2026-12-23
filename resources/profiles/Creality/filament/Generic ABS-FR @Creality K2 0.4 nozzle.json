@@ -1,0 +1,75 @@
+{
+	"type": "filament",
+	"name": "Generic ABS-FR @Creality K2 0.4 nozzle",
+	"inherits": "fdm_filament_abs",
+	"from": "system",
+	"setting_id": "xa1CKtyfnmATv62g",
+	"filament_id": "OFLuR2U7",
+	"instantiation": "true",
+	"hot_plate_temp": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"100"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"textured_plate_temp_initial_layer": [
+		"100"
+	],
+	"filament_flow_ratio": [
+		"0.91"
+	],
+	"filament_cost": [
+		"17.64"
+	],
+	"filament_density": [
+		"1.05"
+	],
+	"filament_max_volumetric_speed": [
+		"16"
+	],
+	"filament_retraction_length": [
+		"1"
+	],
+	"filament_type": [
+		"ABS-FR"
+	],
+	"nozzle_temperature_initial_layer": [
+		"240"
+	],
+	"fan_max_speed": [
+		"60"
+	],
+	"slow_down_min_speed": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"12"
+	],
+	"nozzle_temperature": [
+		"240"
+	],
+	"filament_adhesiveness_category": [
+		"200"
+	],
+	"activate_chamber_temp_control": [
+		"1"
+	],
+	"chamber_temperature": [
+		"50"
+	],
+	"pressure_advance": [
+		"0.04"
+	],
+	"default_filament_colour": [
+		"\"\""
+	],
+	"filament_vendor": [
+		"Generic"
+	],
+	"compatible_printers": [
+		"Creality K2 0.4 nozzle"
+	]
+}

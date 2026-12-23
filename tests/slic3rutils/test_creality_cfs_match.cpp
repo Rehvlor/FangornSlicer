@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <boost/filesystem/path.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <string>
 #include <vector>
@@ -6,7 +7,9 @@
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PresetBundle.hpp"
 #include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/Utils.hpp"
 #include "slic3r/Utils/CrealityCfs.hpp"
+#include "slic3r/Utils/CrealityMaterials.hpp"
 #include "slic3r/Utils/CrealityPrintAgent.hpp"
 
 using namespace Slic3r;
@@ -306,4 +309,90 @@ TEST_CASE("The K2 CFS box response reads a null or mistyped field as blank", "[C
     CHECK(slots[0].vendor.empty());
     CHECK(slots[0].brand_name.empty());
     CHECK(slots[0].filament_type == "PLA");
+}
+
+namespace {
+
+// Point resources_dir() at the repository's resources while a test reads the material table.
+struct RepoResourcesDir
+{
+    std::string previous{resources_dir()};
+    RepoResourcesDir() { set_resources_dir(boost::filesystem::path(PROFILES_DIR).parent_path().string()); }
+    ~RepoResourcesDir() { set_resources_dir(previous); }
+    RepoResourcesDir(const RepoResourcesDir&)            = delete;
+    RepoResourcesDir& operator=(const RepoResourcesDir&) = delete;
+};
+
+} // namespace
+
+TEST_CASE("A Creality material code names its product, with or without the Hi's leading zero", "[CFS][Creality]")
+{
+    RepoResourcesDir resources;
+    const auto abs = find_creality_material("07001");
+    REQUIRE(abs);
+    CHECK(abs->name == "CR-ABS");
+    CHECK(abs->type == "ABS");
+    CHECK(abs->vendor == "Creality");
+
+    const auto hi = find_creality_material("007001");
+    REQUIRE(hi);
+    CHECK(hi->name == "CR-ABS");
+
+    CHECK_FALSE(find_creality_material(""));
+    CHECK_FALSE(find_creality_material("99999"));
+}
+
+TEST_CASE("The K2 CFS box response names a slot from its rfid when the firmware leaves it blank", "[CFS][Creality]")
+{
+    RepoResourcesDir resources;
+    const std::string response = R"({"boxsInfo":{"materialBoxs":[
+        {"id":1,"state":1,"type":0,"materials":[
+            {"id":0,"vendor":"","type":"","name":"","rfid":"E5001","color":"#0112233","state":1},
+            {"id":1,"vendor":"Creality","type":"PLA","name":"My PLA","rfid":"07001","color":"#0ffffff","state":1}]}]}})";
+    std::vector<CrealityPrintAgent::CFSSlot> slots;
+    int                                      box_count = 0;
+    std::string                              error;
+    REQUIRE(CrealityPrintAgent::parse_cfs_response(response, slots, box_count, error));
+    REQUIRE(slots.size() == 2);
+    CHECK(slots[0].vendor == "eSUN");
+    CHECK(slots[0].filament_type == "TPU");
+    CHECK(slots[0].brand_name == "eSUN TPU-95A");
+    // What the printer names stays as it named it.
+    CHECK(slots[1].filament_type == "PLA");
+    CHECK(slots[1].brand_name == "My PLA");
+}
+
+TEST_CASE("The CFS box response reads the built-in box of a K3 and skips the external holder", "[CFS][Creality]")
+{
+    const std::string response = R"({"boxsInfo":{"materialBoxs":[
+        {"id":0,"state":1,"type":1,"materials":[{"id":0,"vendor":"Creality","type":"PLA","name":"","color":"#0ffffff","state":1}]},
+        {"id":1,"state":1,"type":2,"materials":[{"id":0,"vendor":"Creality","type":"PETG","name":"","color":"#0000000","state":1}]}]}})";
+    std::vector<CrealityPrintAgent::CFSSlot> slots;
+    int                                      box_count = 0;
+    std::string                              error;
+    REQUIRE(CrealityPrintAgent::parse_cfs_response(response, slots, box_count, error));
+    CHECK(box_count == 1);
+    REQUIRE(slots.size() == 1);
+    CHECK(slots[0].filament_type == "PETG");
+}
+
+TEST_CASE("The Creality Hi CFS parser names a branded code from the material table", "[CFS][Creality]")
+{
+    RepoResourcesDir resources;
+    const std::string response = R"({"result":{"status":{"box":{"T1":{"state":"connect",
+        "material_type":["007001","-1","-1","-1"],"color_value":["0FFFFFF","-1","-1","-1"]}}}}})";
+    std::vector<CrealityCfsSlot> slots;
+    REQUIRE(parse_creality_cfs_response(response, slots));
+    REQUIRE(slots.size() == 1);
+    CHECK(slots[0].material_type == "ABS");
+}
+
+TEST_CASE("Only the K1 family streams its camera as MJPEG", "[Creality]")
+{
+    CHECK(CrealityPrintAgent::mjpeg_camera_url("Creality K1 Max", "192.168.1.20") == "http://192.168.1.20:8080/?action=stream");
+    CHECK(CrealityPrintAgent::mjpeg_camera_url("Creality K1C_CFS-C", "http://192.168.1.20:7125/") ==
+          "http://192.168.1.20:8080/?action=stream");
+    CHECK(CrealityPrintAgent::mjpeg_camera_url("Creality K2 Plus", "192.168.1.20").empty());
+    CHECK(CrealityPrintAgent::mjpeg_camera_url("Creality K3", "192.168.1.20").empty());
+    CHECK(CrealityPrintAgent::mjpeg_camera_url("Creality K1 Max", "").empty());
 }

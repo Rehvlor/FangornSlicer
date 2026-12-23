@@ -1,0 +1,78 @@
+{
+	"type": "filament",
+	"name": "Generic ABS-GF @Creality K2 0.4 nozzle",
+	"inherits": "fdm_filament_common",
+	"from": "system",
+	"setting_id": "ldHmZ6WzqGN6YeZn",
+	"filament_id": "OF2cMKTS",
+	"instantiation": "true",
+	"hot_plate_temp": [
+		"100"
+	],
+	"textured_plate_temp": [
+		"100"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"textured_plate_temp_initial_layer": [
+		"100"
+	],
+	"overhang_fan_threshold": [
+		"25%"
+	],
+	"overhang_fan_speed": [
+		"80"
+	],
+	"filament_flow_ratio": [
+		"0.95"
+	],
+	"reduce_fan_stop_start_freq": [
+		"1"
+	],
+	"fan_cooling_layer_time": [
+		"30"
+	],
+	"filament_type": [
+		"ABS-GF"
+	],
+	"nozzle_temperature_initial_layer": [
+		"270"
+	],
+	"fan_max_speed": [
+		"60"
+	],
+	"fan_min_speed": [
+		"10"
+	],
+	"slow_down_min_speed": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"12"
+	],
+	"nozzle_temperature": [
+		"270"
+	],
+	"activate_chamber_temp_control": [
+		"1"
+	],
+	"chamber_temperature": [
+		"60"
+	],
+	"nozzle_temperature_range_high": [
+		"270"
+	],
+	"pressure_advance": [
+		"0.044"
+	],
+	"default_filament_colour": [
+		"\"\""
+	],
+	"filament_vendor": [
+		"Generic"
+	],
+	"compatible_printers": [
+		"Creality K2 0.4 nozzle"
+	]
+}

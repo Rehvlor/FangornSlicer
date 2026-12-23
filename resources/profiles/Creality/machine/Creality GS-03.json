@@ -1,0 +1,12 @@
+{
+	"type": "machine_model",
+	"name": "Creality GS-03",
+	"model_id": "creality-creality-gs-03",
+	"nozzle_diameter": "0.2;0.4;0.6;0.8",
+	"machine_tech": "FFF",
+	"family": "Creality",
+	"bed_model": "creality_k1_buildplate_model.stl",
+	"bed_texture": "",
+	"hotend_model": "",
+	"default_materials": "CR-ABS @Creality GS-03 0.2 nozzle;CR-PETG @Creality GS-03 0.2 nozzle;Hyper PLA @Creality GS-03 0.2 nozzle;CR-PLA @Creality GS-03 0.2 nozzle;Hyper PETG @Creality GS-03 0.2 nozzle;Hyper ABS @Creality GS-03 0.2 nozzle;ENDER FAST PLA @Creality GS-03 0.2 nozzle;CR-Silk @Creality GS-03 0.2 nozzle;CR-ABS @Creality GS-03 0.4 nozzle;CR-PETG @Creality GS-03 0.4 nozzle;Hyper PLA @Creality GS-03 0.4 nozzle;CR-PLA @Creality GS-03 0.4 nozzle;Hyper PLA-CF @Creality GS-03 0.4 nozzle;Hyper PETG @Creality GS-03 0.4 nozzle;Hyper ABS @Creality GS-03 0.4 nozzle;Generic TPU @Creality GS-03 0.4 nozzle;Generic PLA @Creality GS-03 0.4 nozzle;Generic PLA-CF @Creality GS-03 0.4 nozzle;Generic PLA-Silk @Creality GS-03 0.4 nozzle;Generic PETG @Creality GS-03 0.4 nozzle;Generic PC @Creality GS-03 0.4 nozzle;Generic ASA @Creality GS-03 0.4 nozzle;Generic ABS @Creality GS-03 0.4 nozzle;ENDER FAST PLA @Creality GS-03 0.4 nozzle;CR-Silk @Creality GS-03 0.4 nozzle;CR-ABS @Creality GS-03 0.6 nozzle;CR-PETG @Creality GS-03 0.6 nozzle;Hyper PLA @Creality GS-03 0.6 nozzle;CR-PLA @Creality GS-03 0.6 nozzle;Hyper PLA-CF @Creality GS-03 0.6 nozzle;Hyper PETG @Creality GS-03 0.6 nozzle;Hyper ABS @Creality GS-03 0.6 nozzle;Generic PLA @Creality GS-03 0.6 nozzle;Generic PETG @Creality GS-03 0.6 nozzle;Generic ABS @Creality GS-03 0.6 nozzle;ENDER FAST PLA @Creality GS-03 0.6 nozzle;CR-Silk @Creality GS-03 0.6 nozzle;CR-ABS @Creality GS-03 0.8 nozzle;CR-PETG @Creality GS-03 0.8 nozzle;Hyper PLA @Creality GS-03 0.8 nozzle;CR-PLA @Creality GS-03 0.8 nozzle;Hyper PLA-CF @Creality GS-03 0.8 nozzle;Hyper PETG @Creality GS-03 0.8 nozzle;Hyper ABS @Creality GS-03 0.8 nozzle;Generic PLA @Creality GS-03 0.8 nozzle;Generic PETG @Creality GS-03 0.8 nozzle;Generic ABS @Creality GS-03 0.8 nozzle;ENDER FAST PLA @Creality GS-03 0.8 nozzle;CR-Silk @Creality GS-03 0.8 nozzle"
+}

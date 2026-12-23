@@ -1,0 +1,78 @@
+{
+	"type": "filament",
+	"name": "eSUN PLA-Basic @Creality K2 Plus 0.4 nozzle",
+	"inherits": "fdm_filament_pla",
+	"from": "system",
+	"setting_id": "ljrdgQ7YghU9UeBR",
+	"filament_id": "OFTcE0nA",
+	"instantiation": "true",
+	"cool_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"cool_plate_temp_initial_layer": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"filament_flow_ratio": [
+		"0.98"
+	],
+	"filament_deretraction_speed": [
+		"40"
+	],
+	"filament_max_volumetric_speed": [
+		"15"
+	],
+	"filament_retraction_minimum_travel": [
+		"1"
+	],
+	"filament_retract_before_wipe": [
+		"100%"
+	],
+	"filament_retraction_length": [
+		"1.2"
+	],
+	"filament_retraction_speed": [
+		"40"
+	],
+	"filament_vendor": [
+		"eSUN"
+	],
+	"filament_wipe_distance": [
+		"2"
+	],
+	"slow_down_min_speed": [
+		"20"
+	],
+	"slow_down_layer_time": [
+		"6"
+	],
+	"filament_adhesiveness_category": [
+		"100"
+	],
+	"additional_cooling_fan_speed": [
+		"80"
+	],
+	"pressure_advance": [
+		"0.04"
+	],
+	"default_filament_colour": [
+		"\"\""
+	],
+	"filament_type": [
+		"PLA"
+	],
+	"compatible_printers": [
+		"Creality K2 Plus 0.4 nozzle"
+	]
+}

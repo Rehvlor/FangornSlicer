@@ -66,6 +66,13 @@ public:
     // Moonraker's /printer/gcode/script (which answers 501).
     bool print_uploaded_file(const PrintParams& params, const std::string& filename) override;
 
+    // The K1 family streams its camera as MJPEG on port 8080. The K2, K3, SPARKX and Hi stream
+    // H.264 over WebRTC, which the player does not take, so they show no camera.
+    CameraStreamMode get_camera_stream_mode() const override;
+    std::string      get_camera_url() const override;
+    // The MJPEG stream of a printer, by its printer_model, or "" for a model without one.
+    static std::string mjpeg_camera_url(const std::string& printer_model, const std::string& ip);
+
     // Parse the boxsInfo JSON returned by CrealityPrint::query_boxes_info() into
     // a flat list of loaded slots, plus the count of CFS boxes the printer reports.
     static bool parse_cfs_response(const std::string&    response,

@@ -1,0 +1,535 @@
+{
+	"description": "Creality material codes, as a CFS slot reports them in its rfid field, by product. From Creality Print's Creality profiles (AGPL-3.0).",
+	"materials": {
+		"00001": {
+			"name": "Generic PLA",
+			"type": "PLA",
+			"vendor": "Generic"
+		},
+		"00002": {
+			"name": "Generic PLA-Silk",
+			"type": "PLA",
+			"vendor": "Generic"
+		},
+		"00003": {
+			"name": "Generic PETG",
+			"type": "PETG",
+			"vendor": "Generic"
+		},
+		"00004": {
+			"name": "Generic ABS",
+			"type": "ABS",
+			"vendor": "Generic"
+		},
+		"00005": {
+			"name": "Generic TPU",
+			"type": "TPU",
+			"vendor": "Generic"
+		},
+		"00006": {
+			"name": "Generic PLA-CF",
+			"type": "PLA-CF",
+			"vendor": "Generic"
+		},
+		"00007": {
+			"name": "Generic ASA",
+			"type": "ASA",
+			"vendor": "Generic"
+		},
+		"00008": {
+			"name": "Generic PA",
+			"type": "PA",
+			"vendor": "Generic"
+		},
+		"00009": {
+			"name": "Generic PA-CF",
+			"type": "PA-CF",
+			"vendor": "Generic"
+		},
+		"00010": {
+			"name": "Generic BVOH",
+			"type": "BVOH",
+			"vendor": "Generic"
+		},
+		"00011": {
+			"name": "Generic PVA",
+			"type": "PVA",
+			"vendor": "Generic"
+		},
+		"00012": {
+			"name": "Generic HIPS",
+			"type": "HIPS",
+			"vendor": "Generic"
+		},
+		"00013": {
+			"name": "Generic PET-CF",
+			"type": "PET-CF",
+			"vendor": "Generic"
+		},
+		"00014": {
+			"name": "Generic PETG-CF",
+			"type": "PETG-CF",
+			"vendor": "Generic"
+		},
+		"00015": {
+			"name": "Generic PA6-CF",
+			"type": "PA-CF",
+			"vendor": "Generic"
+		},
+		"00016": {
+			"name": "Generic PAHT-CF",
+			"type": "PA-CF",
+			"vendor": "Generic"
+		},
+		"00017": {
+			"name": "Generic PPS",
+			"type": "PPS",
+			"vendor": "Generic"
+		},
+		"00018": {
+			"name": "Generic PPS-CF",
+			"type": "PPS-CF",
+			"vendor": "Generic"
+		},
+		"00019": {
+			"name": "Generic PP",
+			"type": "PP",
+			"vendor": "Generic"
+		},
+		"00020": {
+			"name": "Generic PET",
+			"type": "PET",
+			"vendor": "Generic"
+		},
+		"00021": {
+			"name": "Generic PC",
+			"type": "PC",
+			"vendor": "Generic"
+		},
+		"00022": {
+			"name": "Generic PA612-CF",
+			"type": "PA-CF",
+			"vendor": "Generic"
+		},
+		"00023": {
+			"name": "Generic Support for PA",
+			"type": "PA",
+			"vendor": "Generic"
+		},
+		"00024": {
+			"name": "Generic Support for PLA",
+			"type": "PLA",
+			"vendor": "Generic"
+		},
+		"00025": {
+			"name": "Generic PA12-CF",
+			"type": "PA-CF",
+			"vendor": "Generic"
+		},
+		"00026": {
+			"name": "Generic TPU 64D",
+			"type": "TPU",
+			"vendor": "Generic"
+		},
+		"00027": {
+			"name": "Generic PETG-GF",
+			"type": "PETG-GF",
+			"vendor": "Generic"
+		},
+		"00031": {
+			"name": "Generic PP-CF",
+			"type": "PP-CF",
+			"vendor": "Generic"
+		},
+		"00032": {
+			"name": "Generic PCTG",
+			"type": "PCTG",
+			"vendor": "Generic"
+		},
+		"00033": {
+			"name": "Generic ASA-CF",
+			"type": "ASA",
+			"vendor": "Generic"
+		},
+		"00034": {
+			"name": "Generic PA6-GF",
+			"type": "PA-GF",
+			"vendor": "Generic"
+		},
+		"00035": {
+			"name": "Generic PLA-LW",
+			"type": "PLA",
+			"vendor": "Generic"
+		},
+		"00036": {
+			"name": "Generic TPU 90A",
+			"type": "TPU",
+			"vendor": "Generic"
+		},
+		"00037": {
+			"name": "Generic TPU 85A",
+			"type": "TPU",
+			"vendor": "Generic"
+		},
+		"00038": {
+			"name": "Generic TPU 80A",
+			"type": "TPU",
+			"vendor": "Creality"
+		},
+		"00039": {
+			"name": "Generic TPU 95A",
+			"type": "TPU",
+			"vendor": "Generic"
+		},
+		"00040": {
+			"name": "Generic PLA-HT-GF",
+			"type": "PLA-GF",
+			"vendor": "Generic"
+		},
+		"00041": {
+			"name": "Generic ABS-GF",
+			"type": "ABS-GF",
+			"vendor": "Generic"
+		},
+		"00042": {
+			"name": "Generic ABS-CF",
+			"type": "ABS-CF",
+			"vendor": "Generic"
+		},
+		"00043": {
+			"name": "Generic PET-GF15",
+			"type": "PETG-GF",
+			"vendor": "Generic"
+		},
+		"00044": {
+			"name": "Generic PC-CF",
+			"type": "PC-CF",
+			"vendor": "Generic"
+		},
+		"00045": {
+			"name": "Generic ABS-FR",
+			"type": "ABS-FR",
+			"vendor": "Generic"
+		},
+		"01001": {
+			"name": "Hyper PLA",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"01002": {
+			"name": "Hyper L-W PLA",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"01003": {
+			"name": "Hyper Luminous",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"01004": {
+			"name": "Hyper Stardust",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"01601": {
+			"name": "Soleyin Ultra PLA",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"02001": {
+			"name": "Hyper PLA-CF",
+			"type": "PLA-CF",
+			"vendor": "Creality"
+		},
+		"03001": {
+			"name": "Hyper ABS",
+			"type": "ABS",
+			"vendor": "Creality"
+		},
+		"04001": {
+			"name": "CR-PLA",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"05001": {
+			"name": "CR-Silk",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"06001": {
+			"name": "CR-PETG",
+			"type": "PETG",
+			"vendor": "Creality"
+		},
+		"06002": {
+			"name": "Hyper PETG",
+			"type": "PETG",
+			"vendor": "Creality"
+		},
+		"06003": {
+			"name": "Hyper PETG-CF",
+			"type": "PETG-CF",
+			"vendor": "Creality"
+		},
+		"06004": {
+			"name": "Hyper PETG-GF",
+			"type": "PETG-GF",
+			"vendor": "Creality"
+		},
+		"06005": {
+			"name": "Soleyin Basic PETG",
+			"type": "PETG",
+			"vendor": "Creality"
+		},
+		"07001": {
+			"name": "CR-ABS",
+			"type": "ABS",
+			"vendor": "Creality"
+		},
+		"07002": {
+			"name": "Hyper PC",
+			"type": "PC",
+			"vendor": "Creality"
+		},
+		"08001": {
+			"name": "Ender-PLA",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"09001": {
+			"name": "EN-PLA+",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"09002": {
+			"name": "ENDER FAST PLA",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"10001": {
+			"name": "HP-TPU",
+			"type": "TPU",
+			"vendor": "Creality"
+		},
+		"11001": {
+			"name": "CR-Nylon",
+			"type": "PA",
+			"vendor": "Creality"
+		},
+		"12002": {
+			"name": "Hyper PPA-CF",
+			"type": "PA-CF",
+			"vendor": "Creality"
+		},
+		"12003": {
+			"name": "Hyper PAHT-CF",
+			"type": "PA-CF",
+			"vendor": "Creality"
+		},
+		"12004": {
+			"name": "Hyper PA612-CF",
+			"type": "PA-CF",
+			"vendor": "Creality"
+		},
+		"12005": {
+			"name": "Hyper PA6-CF",
+			"type": "PA-CF",
+			"vendor": "Creality"
+		},
+		"13001": {
+			"name": "CR-PLA Carbon",
+			"type": "PLA-CF",
+			"vendor": "Creality"
+		},
+		"14001": {
+			"name": "CR-PLA Matte",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"15001": {
+			"name": "CR-PLA Fluo",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"16001": {
+			"name": "CR-TPU",
+			"type": "TPU",
+			"vendor": "Creality"
+		},
+		"17001": {
+			"name": "CR-Wood",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"18001": {
+			"name": "HP Ultra PLA",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"19001": {
+			"name": "HP-ASA",
+			"type": "ASA",
+			"vendor": "Creality"
+		},
+		"29001": {
+			"name": "Hyper Marble",
+			"type": "PLA",
+			"vendor": "Creality"
+		},
+		"E1001": {
+			"name": "eSUN PLA+",
+			"type": "PLA",
+			"vendor": "eSUN"
+		},
+		"E1002": {
+			"name": "eSUN PLA-Silk",
+			"type": "PLA",
+			"vendor": "eSUN"
+		},
+		"E1003": {
+			"name": "eSUN PLA-Matte",
+			"type": "PLA",
+			"vendor": "eSUN"
+		},
+		"E1004": {
+			"name": "eSUN PLA-Lite",
+			"type": "PLA",
+			"vendor": "eSUN"
+		},
+		"E1005": {
+			"name": "eSUN PLA-CF",
+			"type": "PLA",
+			"vendor": "eSUN"
+		},
+		"E1006": {
+			"name": "eSUN PLA-HS",
+			"type": "PLA",
+			"vendor": "eSUN"
+		},
+		"E1008": {
+			"name": "eSUN PLA-LW",
+			"type": "PLA",
+			"vendor": "eSUN"
+		},
+		"E1009": {
+			"name": "eSUN PLA-Basic",
+			"type": "PLA",
+			"vendor": "eSUN"
+		},
+		"E2001": {
+			"name": "eSUN PETG",
+			"type": "PETG",
+			"vendor": "eSUN"
+		},
+		"E2002": {
+			"name": "eSUN PETG+HS",
+			"type": "PETG",
+			"vendor": "eSUN"
+		},
+		"E2003": {
+			"name": "eSUN PETG-Basic",
+			"type": "PETG",
+			"vendor": "eSUN"
+		},
+		"E2004": {
+			"name": "eSUN PETG-CF",
+			"type": "PETG",
+			"vendor": "eSUN"
+		},
+		"E3001": {
+			"name": "eSUN ABS+",
+			"type": "ABS",
+			"vendor": "eSUN"
+		},
+		"E3002": {
+			"name": "eSUN ABS-CF",
+			"type": "ABS",
+			"vendor": "eSUN"
+		},
+		"E3003": {
+			"name": "eSUN ABS+HS",
+			"type": "ABS",
+			"vendor": "eSUN"
+		},
+		"E4001": {
+			"name": "eSUN ASA+",
+			"type": "ASA",
+			"vendor": "eSUN"
+		},
+		"E5001": {
+			"name": "eSUN TPU-95A",
+			"type": "TPU",
+			"vendor": "eSUN"
+		},
+		"E8001": {
+			"name": "eSUN PET-Basic",
+			"type": "PET",
+			"vendor": "eSUN"
+		},
+		"P1001": {
+			"name": "Panchroma PLA Satin",
+			"type": "PLA",
+			"vendor": "Polymaker"
+		},
+		"P1002": {
+			"name": "PolySonic PLA Pro",
+			"type": "PLA",
+			"vendor": "Polymaker"
+		},
+		"P1003": {
+			"name": "Panchroma PLA Matte",
+			"type": "PLA",
+			"vendor": "Polymaker"
+		},
+		"P1004": {
+			"name": "PolySonic PLA",
+			"type": "PLA",
+			"vendor": "Polymaker"
+		},
+		"P2001": {
+			"name": "Fiberon PETG-ESD",
+			"type": "PETG-CF",
+			"vendor": "Polymaker"
+		},
+		"P2002": {
+			"name": "Fiberon PETG-rCF08",
+			"type": "PETG-CF",
+			"vendor": "Polymaker"
+		},
+		"P7001": {
+			"name": "Fiberon PA6-GF25",
+			"type": "PA-GF",
+			"vendor": "Polymaker"
+		},
+		"P7002": {
+			"name": "Fiberon PA612-CF15",
+			"type": "PA-CF",
+			"vendor": "Polymaker"
+		},
+		"P7003": {
+			"name": "Fiberon PA6-CF20",
+			"type": "PA-CF",
+			"vendor": "Polymaker"
+		},
+		"P7004": {
+			"name": "Fiberon PA12-CF10",
+			"type": "PA-CF",
+			"vendor": "Polymaker"
+		},
+		"P7005": {
+			"name": "Fiberon PA612-ESD",
+			"type": "PA-CF",
+			"vendor": "Polymaker"
+		},
+		"P8001": {
+			"name": "Fiberon PET-CF17",
+			"type": "PET-CF",
+			"vendor": "Polymaker"
+		},
+		"P9001": {
+			"name": "Fiberon PPS-CF10",
+			"type": "PPS-CF",
+			"vendor": "Polymaker"
+		}
+	}
+}

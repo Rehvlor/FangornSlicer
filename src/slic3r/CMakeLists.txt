@@ -890,6 +890,8 @@ set(SLIC3R_GUI_SOURCES
     Utils/ColorSpaceConvert.hpp
     Utils/CrealityCfs.cpp
     Utils/CrealityCfs.hpp
+    Utils/CrealityMaterials.cpp
+    Utils/CrealityMaterials.hpp
     Utils/CrealityPrint.cpp
     Utils/CrealityPrint.hpp
     Utils/CrealityPrintAgent.cpp

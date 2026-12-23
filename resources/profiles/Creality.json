@@ -1,6 +1,6 @@
 {
 	"name": "Creality",
-	"version": "02.03.02.92",
+	"version": "02.03.02.93",
 	"force_update": "0",
 	"description": "Creality configurations",
 	"machine_model_list": [
@@ -39,6 +39,10 @@
 		{
 			"name": "Creality CR-20 Pro",
 			"sub_path": "machine/Creality CR-20 Pro.json"
+		},
+		{
+			"name": "Creality CR-30",
+			"sub_path": "machine/Creality CR-30.json"
 		},
 		{
 			"name": "Creality CR-6 Max",
@@ -113,6 +117,14 @@
 			"sub_path": "machine/Creality Ender-3 V3 KE.json"
 		},
 		{
+			"name": "Creality Ender-3 V3 Mega",
+			"sub_path": "machine/Creality Ender-3 V3 Mega.json"
+		},
+		{
+			"name": "Creality Ender-3 V3 Neo",
+			"sub_path": "machine/Creality Ender-3 V3 Neo.json"
+		},
+		{
 			"name": "Creality Ender-3 V3 Plus",
 			"sub_path": "machine/Creality Ender-3 V3 Plus.json"
 		},
@@ -157,6 +169,22 @@
 			"sub_path": "machine/Creality Ender-6.json"
 		},
 		{
+			"name": "Creality GS-01",
+			"sub_path": "machine/Creality GS-01.json"
+		},
+		{
+			"name": "Creality GS-02",
+			"sub_path": "machine/Creality GS-02.json"
+		},
+		{
+			"name": "Creality GS-03",
+			"sub_path": "machine/Creality GS-03.json"
+		},
+		{
+			"name": "Creality GS-04",
+			"sub_path": "machine/Creality GS-04.json"
+		},
+		{
 			"name": "Creality Hi",
 			"sub_path": "machine/Creality Hi.json"
 		},
@@ -167,6 +195,10 @@
 		{
 			"name": "Creality K1 Max",
 			"sub_path": "machine/Creality K1 Max.json"
+		},
+		{
+			"name": "Creality K1 Max 2025_CFS-C",
+			"sub_path": "machine/Creality K1 Max 2025_CFS-C.json"
 		},
 		{
 			"name": "Creality K1 Max_CFS-C",
@@ -183,6 +215,10 @@
 		{
 			"name": "Creality K1C",
 			"sub_path": "machine/Creality K1C.json"
+		},
+		{
+			"name": "Creality K1C 2025_CFS-C",
+			"sub_path": "machine/Creality K1C 2025_CFS-C.json"
 		},
 		{
 			"name": "Creality K1C_CFS-C",
@@ -209,8 +245,16 @@
 			"sub_path": "machine/Creality K2 SE.json"
 		},
 		{
+			"name": "Creality K3",
+			"sub_path": "machine/Creality K3.json"
+		},
+		{
 			"name": "Creality SPARKX i7",
 			"sub_path": "machine/Creality SPARKX i7.json"
+		},
+		{
+			"name": "Creality SPARKX i8",
+			"sub_path": "machine/Creality SPARKX i8.json"
 		},
 		{
 			"name": "Creality Sermoon D3",
@@ -231,6 +275,14 @@
 		{
 			"name": "Creality Sermoon V1 Pro",
 			"sub_path": "machine/Creality Sermoon V1 Pro.json"
+		},
+		{
+			"name": "Creality Z2",
+			"sub_path": "machine/Creality Z2.json"
+		},
+		{
+			"name": "Creality mBox",
+			"sub_path": "machine/Creality mBox.json"
 		}
 	],
 	"process_list": [
@@ -241,6 +293,10 @@
 		{
 			"name": "fdm_process_creality_common",
 			"sub_path": "process/fdm_process_creality_common.json"
+		},
+		{
+			"name": "0.06mm Standard @Creality GS-03 0.2 nozzle",
+			"sub_path": "process/0.06mm Standard @Creality GS-03 0.2 nozzle.json"
 		},
 		{
 			"name": "0.06mm SuperDetail @Creality K2 Plus 0.2 nozzle",
@@ -283,12 +339,24 @@
 			"sub_path": "process/0.08mm Extra Fine @Creality Ender-3 Neo 0.4 nozzle.json"
 		},
 		{
+			"name": "0.08mm Extra Fine @Creality GS-02 0.4 nozzle",
+			"sub_path": "process/0.08mm Extra Fine @Creality GS-02 0.4 nozzle.json"
+		},
+		{
 			"name": "0.08mm Extra Fine @Creality Sermoon D3 0.4 nozzle",
 			"sub_path": "process/0.08mm Extra Fine @Creality Sermoon D3 0.4 nozzle.json"
 		},
 		{
 			"name": "0.08mm Extra Fine @Creality Sermoon V1 Pro 0.4 nozzle",
 			"sub_path": "process/0.08mm Extra Fine @Creality Sermoon V1 Pro 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm HueForge @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.08mm HueForge @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm HueForge @Creality GS-04 0.4 nozzle",
+			"sub_path": "process/0.08mm HueForge @Creality GS-04 0.4 nozzle.json"
 		},
 		{
 			"name": "0.08mm HueForge @Creality Hi 0.4 nozzle",
@@ -309,6 +377,46 @@
 		{
 			"name": "0.08mm HueForge @Creality SPARKX i7 0.4 nozzle",
 			"sub_path": "process/0.08mm HueForge @Creality SPARKX i7 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm HueForge @Creality Z2 0.4 nozzle",
+			"sub_path": "process/0.08mm HueForge @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality GS-01 0.4 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality GS-03 0.2 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality GS-04 0.4 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality K3 0.4 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "0.08mm Standard @Creality Z2 0.4 nozzle",
+			"sub_path": "process/0.08mm Standard @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "0.08mm SuperDetail @Creality CR-6 0.2",
@@ -377,6 +485,14 @@
 		{
 			"name": "0.10mm HighDetail @Creality SPARKX i7 0.2 nozzle",
 			"sub_path": "process/0.10mm HighDetail @Creality SPARKX i7 0.2 nozzle.json"
+		},
+		{
+			"name": "0.10mm Standard @Creality GS-03 0.2 nozzle",
+			"sub_path": "process/0.10mm Standard @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "0.10mm Standard @Creality K3 0.4 nozzle",
+			"sub_path": "process/0.10mm Standard @Creality K3 0.4 nozzle.json"
 		},
 		{
 			"name": "0.12mm Detail @Creality 0.4 CR-6",
@@ -475,12 +591,44 @@
 			"sub_path": "process/0.12mm Fine @Creality SPARKX i7 0.4 nozzle.json"
 		},
 		{
+			"name": "0.12mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "process/0.12mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "0.12mm Standard @Creality GS-03 0.2 nozzle",
+			"sub_path": "process/0.12mm Standard @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "0.12mm Standard @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.12mm Standard @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "0.12mm Standard @Creality GS-04 0.4 nozzle",
+			"sub_path": "process/0.12mm Standard @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "0.12mm Standard @Creality K3 0.4 nozzle",
+			"sub_path": "process/0.12mm Standard @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "0.12mm Standard @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "process/0.12mm Standard @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
 			"name": "0.12mm Standard @Creality Sermoon M300 0.4 nozzle",
 			"sub_path": "process/0.12mm Standard @Creality Sermoon M300 0.4 nozzle.json"
 		},
 		{
+			"name": "0.12mm Standard @Creality Z2 0.4 nozzle",
+			"sub_path": "process/0.12mm Standard @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "0.14mm Optimal @Creality K2 Plus 0.2 nozzle",
 			"sub_path": "process/0.14mm Optimal @Creality K2 Plus 0.2 nozzle.json"
+		},
+		{
+			"name": "0.14mm Standard @Creality GS-03 0.2 nozzle",
+			"sub_path": "process/0.14mm Standard @Creality GS-03 0.2 nozzle.json"
 		},
 		{
 			"name": "0.15mm Detail @Creality CR-M4",
@@ -651,6 +799,10 @@
 			"sub_path": "process/0.16mm Optimal @Creality Ender6.json"
 		},
 		{
+			"name": "0.16mm Optimal @Creality GS-02 0.4 nozzle",
+			"sub_path": "process/0.16mm Optimal @Creality GS-02 0.4 nozzle.json"
+		},
+		{
 			"name": "0.16mm Optimal @Creality Hi",
 			"sub_path": "process/0.16mm Optimal @Creality Hi 0.4 nozzle.json"
 		},
@@ -715,16 +867,56 @@
 			"sub_path": "process/0.16mm Optimal @Creality Sermoon V1 Pro 0.4 nozzle.json"
 		},
 		{
+			"name": "0.16mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "0.16mm Standard @Creality GS-01 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "0.16mm Standard @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "0.16mm Standard @Creality GS-04 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "0.16mm Standard @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "0.16mm Standard @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
 			"name": "0.16mm Standard @Creality K2 SE 0.4 nozzle",
 			"sub_path": "process/0.16mm Standard @Creality K2 SE 0.4 nozzle.json"
+		},
+		{
+			"name": "0.16mm Standard @Creality K3 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "0.16mm Standard @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality SPARKX i8 0.4 nozzle.json"
 		},
 		{
 			"name": "0.16mm Standard @Creality Sermoon M300 0.4 nozzle",
 			"sub_path": "process/0.16mm Standard @Creality Sermoon M300 0.4 nozzle.json"
 		},
 		{
+			"name": "0.16mm Standard @Creality Z2 0.4 nozzle",
+			"sub_path": "process/0.16mm Standard @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "0.18mm Detail @Creality K2 Plus 0.6 nozzle",
 			"sub_path": "process/0.18mm Detail @Creality K2 Plus 0.6 nozzle.json"
+		},
+		{
+			"name": "0.18mm Standard @Creality GS-03 0.6 nozzle",
+			"sub_path": "process/0.18mm Standard @Creality GS-03 0.6 nozzle.json"
 		},
 		{
 			"name": "0.1mm Standard @Creality CR-M4 SE 0.4 nozzle",
@@ -735,8 +927,20 @@
 			"sub_path": "process/0.1mm Standard @Creality Hi 0.2 nozzle.json"
 		},
 		{
+			"name": "0.20mm High Quality @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.20mm High Quality @Creality GS-03 0.4 nozzle.json"
+		},
+		{
 			"name": "0.20mm High Quality @Creality K2 Plus 0.4 nozzle",
 			"sub_path": "process/0.20mm High Quality @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm High Quality @Creality mBox 0.4 nozzle",
+			"sub_path": "process/0.20mm High Quality @Creality mBox 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm SpecialFilament @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.20mm SpecialFilament @Creality GS-03 0.4 nozzle.json"
 		},
 		{
 			"name": "0.20mm Standard @Creality CR-10 0.4 nozzle",
@@ -757,6 +961,10 @@
 		{
 			"name": "0.20mm Standard @Creality CR-20 Pro 0.4 nozzle",
 			"sub_path": "process/0.20mm Standard @Creality CR-20 Pro 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality CR-30 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality CR-30 0.4 nozzle.json"
 		},
 		{
 			"name": "0.20mm Standard @Creality CR-6 0.4",
@@ -809,6 +1017,14 @@
 		{
 			"name": "0.20mm Standard @Creality Ender-3 S1 Sonic 0.4 nozzle",
 			"sub_path": "process/0.20mm Standard @Creality Ender-3 S1 Sonic 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality Ender-3 V3 Neo 0.4 nozzle.json"
 		},
 		{
 			"name": "0.20mm Standard @Creality Ender-3 V4 0.4 nozzle",
@@ -927,12 +1143,32 @@
 			"sub_path": "process/0.20mm Standard @Creality Ender6.json"
 		},
 		{
+			"name": "0.20mm Standard @Creality GS-01 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality GS-02 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality GS-04 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality GS-04 0.4 nozzle.json"
+		},
+		{
 			"name": "0.20mm Standard @Creality Hi",
 			"sub_path": "process/0.20mm Standard @Creality Hi 0.4 nozzle.json"
 		},
 		{
 			"name": "0.20mm Standard @Creality K1 (0.4 nozzle)",
 			"sub_path": "process/0.20mm Standard @Creality K1 (0.4 nozzle).json"
+		},
+		{
+			"name": "0.20mm Standard @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "0.20mm Standard @Creality K1 Max_CFS-C 0.4 nozzle",
@@ -949,6 +1185,10 @@
 		{
 			"name": "0.20mm Standard @Creality K1C",
 			"sub_path": "process/0.20mm Standard @Creality K1C 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality K1C 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "0.20mm Standard @Creality K1C_CFS-C 0.4 nozzle",
@@ -979,8 +1219,16 @@
 			"sub_path": "process/0.20mm Standard @Creality K2 SE 0.4 nozzle.json"
 		},
 		{
+			"name": "0.20mm Standard @Creality K3 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality K3 0.4 nozzle.json"
+		},
+		{
 			"name": "0.20mm Standard @Creality SPARKX i7 0.4 nozzle",
 			"sub_path": "process/0.20mm Standard @Creality SPARKX i7 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality SPARKX i8 0.4 nozzle.json"
 		},
 		{
 			"name": "0.20mm Standard @Creality Sermoon D3 0.4 nozzle",
@@ -1001,6 +1249,18 @@
 		{
 			"name": "0.20mm Standard @Creality Sermoon V1 Pro 0.4 nozzle",
 			"sub_path": "process/0.20mm Standard @Creality Sermoon V1 Pro 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality Z2 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Standard @Creality mBox 0.4 nozzle",
+			"sub_path": "process/0.20mm Standard @Creality mBox 0.4 nozzle.json"
+		},
+		{
+			"name": "0.20mm Strength @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.20mm Strength @Creality GS-03 0.4 nozzle.json"
 		},
 		{
 			"name": "0.20mm Strength @Creality K2 Plus 0.4 nozzle",
@@ -1171,12 +1431,60 @@
 			"sub_path": "process/0.24mm Standard @Creality Ender-3 V3 0.8 nozzle.json"
 		},
 		{
+			"name": "0.24mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality GS-01 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality GS-02 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality GS-03 0.6 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality GS-03 0.8 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality GS-04 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
 			"name": "0.24mm Standard @Creality K2 SE 0.4 nozzle",
 			"sub_path": "process/0.24mm Standard @Creality K2 SE 0.4 nozzle.json"
 		},
 		{
+			"name": "0.24mm Standard @Creality K3 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
 			"name": "0.24mm Standard @Creality Sermoon M300 0.4 nozzle",
 			"sub_path": "process/0.24mm Standard @Creality Sermoon M300 0.4 nozzle.json"
+		},
+		{
+			"name": "0.24mm Standard @Creality Z2 0.4 nozzle",
+			"sub_path": "process/0.24mm Standard @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "0.28mm Draft @Creality Ender3 0.2",
@@ -1211,12 +1519,36 @@
 			"sub_path": "process/0.28mm SuperDraft @Creality Ender3 Pro 0.8.json"
 		},
 		{
+			"name": "0.28mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "process/0.28mm Standard @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "0.28mm Standard @Creality GS-03 0.4 nozzle",
+			"sub_path": "process/0.28mm Standard @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "0.28mm Standard @Creality GS-04 0.4 nozzle",
+			"sub_path": "process/0.28mm Standard @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "0.28mm Standard @Creality K3 0.4 nozzle",
+			"sub_path": "process/0.28mm Standard @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "0.28mm Standard @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "process/0.28mm Standard @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
 			"name": "0.28mm Standard @Creality Sermoon M300 0.4 nozzle",
 			"sub_path": "process/0.28mm Standard @Creality Sermoon M300 0.4 nozzle.json"
 		},
 		{
 			"name": "0.28mm Standard @Creality Sermoon V1",
 			"sub_path": "process/0.28mm Standard @Creality Sermoon V1.json"
+		},
+		{
+			"name": "0.28mm Standard @Creality Z2 0.4 nozzle",
+			"sub_path": "process/0.28mm Standard @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "0.28mm SuperDraft @Creality CR-6 0.4",
@@ -1259,8 +1591,20 @@
 			"sub_path": "process/0.2mm Ultrafast @Creality Ender-5 Max 0.4 nozzle.json"
 		},
 		{
+			"name": "0.30mm Standard @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "process/0.30mm Standard @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "0.30mm Standard @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "process/0.30mm Standard @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
 			"name": "0.30mm Standard @Creality Ender-5 Max 0.6 nozzle",
 			"sub_path": "process/0.30mm Standard @Creality Ender-5 Max 0.6 nozzle.json"
+		},
+		{
+			"name": "0.30mm Standard @Creality GS-03 0.6 nozzle",
+			"sub_path": "process/0.30mm Standard @Creality GS-03 0.6 nozzle.json"
 		},
 		{
 			"name": "0.30mm Standard @Creality Hi",
@@ -1303,6 +1647,14 @@
 			"sub_path": "process/0.30mm Standard @Creality Sermoon M300 0.6 nozzle.json"
 		},
 		{
+			"name": "0.30mm Standard @Creality Z2 0.6 nozzle",
+			"sub_path": "process/0.30mm Standard @Creality Z2 0.6 nozzle.json"
+		},
+		{
+			"name": "0.30mm Strength @Creality GS-03 0.6 nozzle",
+			"sub_path": "process/0.30mm Strength @Creality GS-03 0.6 nozzle.json"
+		},
+		{
 			"name": "0.30mm Strength @Creality K2 Plus 0.6 nozzle",
 			"sub_path": "process/0.30mm Strength @Creality K2 Plus 0.6 nozzle.json"
 		},
@@ -1323,8 +1675,16 @@
 			"sub_path": "process/0.32mm Standard @Creality Ender-3 V3 0.8 nozzle.json"
 		},
 		{
+			"name": "0.32mm Standard @Creality GS-03 0.8 nozzle",
+			"sub_path": "process/0.32mm Standard @Creality GS-03 0.8 nozzle.json"
+		},
+		{
 			"name": "0.36mm Draft @Creality K2 Plus 0.6 nozzle",
 			"sub_path": "process/0.36mm Draft @Creality K2 Plus 0.6 nozzle.json"
+		},
+		{
+			"name": "0.36mm Standard @Creality GS-03 0.6 nozzle",
+			"sub_path": "process/0.36mm Standard @Creality GS-03 0.6 nozzle.json"
 		},
 		{
 			"name": "0.36mm SuperChunky @Creality CR-6 0.6",
@@ -1339,12 +1699,24 @@
 			"sub_path": "process/0.40mm Standard @Creality Ender-3 V3 0.8 nozzle.json"
 		},
 		{
+			"name": "0.40mm Standard @Creality Ender-3 V3 Mega 0.8 nozzle",
+			"sub_path": "process/0.40mm Standard @Creality Ender-3 V3 Mega 0.8 nozzle.json"
+		},
+		{
+			"name": "0.40mm Standard @Creality Ender-3 V3 Neo 0.8 nozzle",
+			"sub_path": "process/0.40mm Standard @Creality Ender-3 V3 Neo 0.8 nozzle.json"
+		},
+		{
 			"name": "0.40mm Standard @Creality Ender-3 V3 Plus 0.8 nozzle",
 			"sub_path": "process/0.40mm Standard @Creality Ender-3 V3 Plus 0.8 nozzle.json"
 		},
 		{
 			"name": "0.40mm Standard @Creality Ender-5 Max 0.8 nozzle",
 			"sub_path": "process/0.40mm Standard @Creality Ender-5 Max 0.8 nozzle.json"
+		},
+		{
+			"name": "0.40mm Standard @Creality GS-03 0.8 nozzle",
+			"sub_path": "process/0.40mm Standard @Creality GS-03 0.8 nozzle.json"
 		},
 		{
 			"name": "0.40mm Standard @Creality Hi 0.8 nozzle",
@@ -1379,6 +1751,10 @@
 			"sub_path": "process/0.40mm Standard @Creality K2 Pro 0.8 nozzle.json"
 		},
 		{
+			"name": "0.40mm Standard @Creality K3 0.4 nozzle",
+			"sub_path": "process/0.40mm Standard @Creality K3 0.4 nozzle.json"
+		},
+		{
 			"name": "0.40mm Standard @Creality SPARKX i7 0.8 nozzle",
 			"sub_path": "process/0.40mm Standard @Creality SPARKX i7 0.8 nozzle.json"
 		},
@@ -1387,8 +1763,20 @@
 			"sub_path": "process/0.40mm Standard @Creality Sermoon M300 0.8 nozzle.json"
 		},
 		{
+			"name": "0.40mm Standard @Creality Z2 0.8 nozzle",
+			"sub_path": "process/0.40mm Standard @Creality Z2 0.8 nozzle.json"
+		},
+		{
+			"name": "0.40mm Strength @Creality GS-03 0.8 nozzle",
+			"sub_path": "process/0.40mm Strength @Creality GS-03 0.8 nozzle.json"
+		},
+		{
 			"name": "0.40mm Strength @Creality K2 Plus 0.8 nozzle",
 			"sub_path": "process/0.40mm Strength @Creality K2 Plus 0.8 nozzle.json"
+		},
+		{
+			"name": "0.42mm Standard @Creality GS-03 0.6 nozzle",
+			"sub_path": "process/0.42mm Standard @Creality GS-03 0.6 nozzle.json"
 		},
 		{
 			"name": "0.42mm SuperDraft @Creality K2 Plus 0.6 nozzle",
@@ -1415,8 +1803,16 @@
 			"sub_path": "process/0.48mm Standard @Creality Ender-3 V3 0.8 nozzle.json"
 		},
 		{
+			"name": "0.48mm Standard @Creality GS-03 0.8 nozzle",
+			"sub_path": "process/0.48mm Standard @Creality GS-03 0.8 nozzle.json"
+		},
+		{
 			"name": "0.56mm Standard @Creality Ender-3 V3 0.8 nozzle",
 			"sub_path": "process/0.56mm Standard @Creality Ender-3 V3 0.8 nozzle.json"
+		},
+		{
+			"name": "0.56mm Standard @Creality GS-03 0.8 nozzle",
+			"sub_path": "process/0.56mm Standard @Creality GS-03 0.8 nozzle.json"
 		},
 		{
 			"name": "0.56mm SuperChunky @Creality CR-6 0.8",
@@ -1937,8 +2333,24 @@
 			"sub_path": "filament/Creality Silk PLA @Ender-5Max-all.json"
 		},
 		{
+			"name": "Fiberon PA6-GF25 @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PA6-GF25 @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic ABS @Creality Ender-5Max-all",
 			"sub_path": "filament/Generic ABS @Creality Ender-5Max-all.json"
+		},
+		{
+			"name": "Generic ABS-GF @Creality K2 0.4 nozzle",
+			"sub_path": "filament/Generic ABS-GF @Creality K2 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS-GF @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Generic ABS-GF @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS-GF @Creality K2 Pro 0.4 nozzle",
+			"sub_path": "filament/Generic ABS-GF @Creality K2 Pro 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic ASA @Creality Ender-5Max-all",
@@ -1947,6 +2359,30 @@
 		{
 			"name": "Generic ASA-CF @K2 Plus-all",
 			"sub_path": "filament/Generic ASA-CF @K2 Plus-all.json"
+		},
+		{
+			"name": "Generic BVOH @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic BVOH @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic BVOH @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic BVOH @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic BVOH @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic BVOH @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic BVOH @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic BVOH @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic BVOH @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic BVOH @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic BVOH @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic BVOH @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic BVOH @Ender-3 V3 Plus-all",
@@ -1989,8 +2425,20 @@
 			"sub_path": "filament/Generic PA @Creality Ender-5Max-all.json"
 		},
 		{
+			"name": "Generic PA6-GF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PA6-GF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PA6-GF @K2 Plus-all",
 			"sub_path": "filament/Generic PA6-GF @K2 Plus-all.json"
+		},
+		{
+			"name": "Generic PCTG @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PCTG @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PCTG @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic PCTG @Creality K3 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PCTG @K2 Plus-all",
@@ -2017,8 +2465,48 @@
 			"sub_path": "filament/Generic PLA @Creality Ender-5Max-all.json"
 		},
 		{
+			"name": "Generic PLA-Silk @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PP-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PP-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PP-CF @K2 Plus-all",
 			"sub_path": "filament/Generic PP-CF @K2 Plus-all.json"
+		},
+		{
+			"name": "Generic PVA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic PVA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PVA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PVA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PVA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PVA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PVA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PVA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PVA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PVA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PVA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PVA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PVA @Ender-3 V3 Plus-all",
@@ -2105,6 +2593,18 @@
 			"sub_path": "filament/fdm_filament_tpu.json"
 		},
 		{
+			"name": "Generic HIPS @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic HIPS @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic HIPS @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic HIPS @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic HIPS @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic HIPS @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic HIPS @Ender-3 V3 Plus-all",
 			"sub_path": "filament/Generic HIPS @Ender-3 V3 Plus-all.json"
 		},
@@ -2143,6 +2643,74 @@
 		{
 			"name": "CR-PETG @CR-M4 SE-all",
 			"sub_path": "filament/CR-PETG @CR-M4 SE-all.json"
+		},
+		{
+			"name": "CR-PETG @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/CR-PETG @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/CR-PETG @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/CR-PETG @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/CR-PETG @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality K3 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/CR-PETG @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality Z2 0.6 nozzle",
+			"sub_path": "filament/CR-PETG @Creality Z2 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-PETG @Creality Z2 0.8 nozzle",
+			"sub_path": "filament/CR-PETG @Creality Z2 0.8 nozzle.json"
 		},
 		{
 			"name": "CR-PETG @Ender-2 Pro-all",
@@ -2261,6 +2829,26 @@
 			"sub_path": "filament/CR-PETG @Sermoon V1 Pro-all.json"
 		},
 		{
+			"name": "Fiberon PETG-ESD @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PETG-ESD @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Fiberon PETG-rCF08 @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PETG-rCF08 @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET-GF15 @Creality K2 0.4 nozzle",
+			"sub_path": "filament/Generic PET-GF15 @Creality K2 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET-GF15 @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Generic PET-GF15 @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET-GF15 @Creality K2 Pro 0.4 nozzle",
+			"sub_path": "filament/Generic PET-GF15 @Creality K2 Pro 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PETG @CR-10 Smart-all",
 			"sub_path": "filament/Generic PETG @CR-10 Smart-all.json"
 		},
@@ -2279,6 +2867,66 @@
 		{
 			"name": "Generic PETG @CR-M4-all",
 			"sub_path": "filament/Generic PETG @CR-M4-all.json"
+		},
+		{
+			"name": "Generic PETG @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Generic PETG @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Generic PETG @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Generic PETG @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Generic PETG @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PETG @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PETG @Ender-3 Max Neo-all",
@@ -2361,6 +3009,30 @@
 			"sub_path": "filament/Generic PETG @Sermoon M300-all.json"
 		},
 		{
+			"name": "Generic PETG-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-CF @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-CF @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-CF @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-CF @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PETG-CF @Ender-3 V3 Plus-all",
 			"sub_path": "filament/Generic PETG-CF @Ender-3 V3 Plus-all.json"
 		},
@@ -2395,6 +3067,90 @@
 		{
 			"name": "Generic PETG-CF @SPARKX i7-all",
 			"sub_path": "filament/Generic PETG-CF @SPARKX i7-all.json"
+		},
+		{
+			"name": "Generic PETG-GF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-GF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-GF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-GF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PETG-GF @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PETG-GF @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality Ender-3 V3 Mega 0.8 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality Ender-3 V3 Mega 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality Ender-3 V3 Neo 0.8 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality Ender-3 V3 Neo 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Hyper PETG @Ender-3 V3 Plus-all",
@@ -2461,6 +3217,22 @@
 			"sub_path": "filament/Hyper PETG @Sermoon M300-all.json"
 		},
 		{
+			"name": "Hyper PETG-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG-CF @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG-CF @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "Hyper PETG-CF @K1 Max_CFS-C-all",
 			"sub_path": "filament/Hyper PETG-CF @K1 Max_CFS-C-all.json"
 		},
@@ -2491,6 +3263,38 @@
 		{
 			"name": "Hyper PETG-CF @SPARKX i7-all",
 			"sub_path": "filament/Hyper PETG-CF @SPARKX i7-all.json"
+		},
+		{
+			"name": "Hyper PETG-GF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG-GF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG-GF @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG-GF @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PETG-GF @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper PETG-GF @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Basic PETG @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Soleyin Basic PETG @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Basic PETG @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Soleyin Basic PETG @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Basic PETG @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Soleyin Basic PETG @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Basic PETG @Creality Z2 0.6 nozzle",
+			"sub_path": "filament/Soleyin Basic PETG @Creality Z2 0.6 nozzle.json"
+		},
+		{
+			"name": "Soleyin Basic PETG @Creality Z2 0.8 nozzle",
+			"sub_path": "filament/Soleyin Basic PETG @Creality Z2 0.8 nozzle.json"
 		},
 		{
 			"name": "Soleyin Basic PETG @Ender-3 V3 KE-all",
@@ -2549,6 +3353,30 @@
 			"sub_path": "filament/eSUN PETG-Basic @K2 Plus-all.json"
 		},
 		{
+			"name": "eSUN PETG-CF @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/eSUN PETG-CF @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PP @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PP @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PP @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PP @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PP @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PP @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PP @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PP @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PP @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PP @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PP @Ender-3 V3 Plus-all",
 			"sub_path": "filament/Generic PP @Ender-3 V3 Plus-all.json"
 		},
@@ -2581,6 +3409,22 @@
 			"sub_path": "filament/Generic PP @K2-all.json"
 		},
 		{
+			"name": "Fiberon PPS-CF10 @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PPS-CF10 @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PPS @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PPS @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PPS @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PPS @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PPS @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PPS @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PPS @Ender-3 V3 Plus-all",
 			"sub_path": "filament/Generic PPS @Ender-3 V3 Plus-all.json"
 		},
@@ -2605,6 +3449,18 @@
 			"sub_path": "filament/Generic PPS @K2 Plus-all.json"
 		},
 		{
+			"name": "Generic PPS-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PPS-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PPS-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PPS-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PPS-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PPS-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PPS-CF @Ender-3 V3 Plus-all",
 			"sub_path": "filament/Generic PPS-CF @Ender-3 V3 Plus-all.json"
 		},
@@ -2627,6 +3483,66 @@
 		{
 			"name": "Generic PPS-CF @K2 Plus-all",
 			"sub_path": "filament/Generic PPS-CF @K2 Plus-all.json"
+		},
+		{
+			"name": "CR-ABS @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/CR-ABS @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/CR-ABS @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/CR-ABS @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/CR-ABS @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/CR-ABS @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality Z2 0.6 nozzle",
+			"sub_path": "filament/CR-ABS @Creality Z2 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-ABS @Creality Z2 0.8 nozzle",
+			"sub_path": "filament/CR-ABS @Creality Z2 0.8 nozzle.json"
 		},
 		{
 			"name": "CR-ABS @Ender-2 Pro-all",
@@ -2765,6 +3681,58 @@
 			"sub_path": "filament/Generic ABS @Creality.json"
 		},
 		{
+			"name": "Generic ABS @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Generic ABS @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Generic ABS @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Generic ABS @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Generic ABS @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic ABS @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic ABS @Ender-3 Max Neo-all",
 			"sub_path": "filament/Generic ABS @Ender-3 Max Neo-all.json"
 		},
@@ -2845,8 +3813,84 @@
 			"sub_path": "filament/Generic ABS @Sermoon V1 Pro-all.json"
 		},
 		{
+			"name": "Generic ABS-CF @Creality K2 0.4 nozzle",
+			"sub_path": "filament/Generic ABS-CF @Creality K2 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS-CF @Creality K2 Pro 0.4 nozzle",
+			"sub_path": "filament/Generic ABS-CF @Creality K2 Pro 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS-FR @Creality K2 0.4 nozzle",
+			"sub_path": "filament/Generic ABS-FR @Creality K2 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS-FR @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Generic ABS-FR @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ABS-FR @Creality K2 Pro 0.4 nozzle",
+			"sub_path": "filament/Generic ABS-FR @Creality K2 Pro 0.4 nozzle.json"
+		},
+		{
 			"name": "Hyper ABS @CR-M4 SE-all",
 			"sub_path": "filament/Hyper ABS @CR-M4 SE-all.json"
+		},
+		{
+			"name": "Hyper ABS @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality Ender-3 V3 Mega 0.8 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality Ender-3 V3 Mega 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper ABS @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper ABS @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Hyper ABS @Ender-3 V3 Plus-all",
@@ -2909,8 +3953,56 @@
 			"sub_path": "filament/eSUN ABS+ @K2 Plus-all.json"
 		},
 		{
+			"name": "eSUN ABS+HS @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/eSUN ABS+HS @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "eSUN ABS-CF @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/eSUN ABS-CF @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic ASA @Creality",
 			"sub_path": "filament/Generic ASA @Creality.json"
+		},
+		{
+			"name": "Generic ASA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Generic ASA @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic ASA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic ASA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic ASA @Ender-3 V3 Plus-all",
@@ -2961,8 +4053,56 @@
 			"sub_path": "filament/Generic ASA @Sermoon M300-all.json"
 		},
 		{
+			"name": "Generic ASA-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic ASA-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
 			"name": "HP-ASA @CR-M4 SE-all",
 			"sub_path": "filament/HP-ASA @CR-M4 SE-all.json"
+		},
+		{
+			"name": "HP-ASA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/HP-ASA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/HP-ASA @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/HP-ASA @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/HP-ASA @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/HP-ASA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/HP-ASA @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/HP-ASA @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/HP-ASA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/HP-ASA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/HP-ASA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-ASA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/HP-ASA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "HP-ASA @Ender-3 V3 KE-all",
@@ -3021,6 +4161,18 @@
 			"sub_path": "filament/eSUN ASA+ @K2 Plus-all.json"
 		},
 		{
+			"name": "CR-Nylon @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-Nylon @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Nylon @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-Nylon @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Nylon @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-Nylon @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
 			"name": "CR-Nylon @Ender-3 V3 Plus-all",
 			"sub_path": "filament/CR-Nylon @Ender-3 V3 Plus-all.json"
 		},
@@ -3043,6 +4195,42 @@
 		{
 			"name": "CR-Nylon @K2 Plus-all",
 			"sub_path": "filament/CR-Nylon @K2 Plus-all.json"
+		},
+		{
+			"name": "Fiberon PA12-CF10 @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PA12-CF10 @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA6-CF20 @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PA6-CF20 @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA612-CF15 @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PA612-CF15 @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Fiberon PA612-ESD @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PA612-ESD @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PA @Ender-3 V3 Plus-all",
@@ -3081,6 +4269,26 @@
 			"sub_path": "filament/Generic PA-CF @Creality.json"
 		},
 		{
+			"name": "Generic PA-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PA-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA-CF @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Generic PA-CF @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PA-CF @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Generic PA-CF @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic PA-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PA-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PA-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PA-CF @Ender-3 V3 Plus-all",
 			"sub_path": "filament/Generic PA-CF @Ender-3 V3 Plus-all.json"
 		},
@@ -3105,8 +4313,28 @@
 			"sub_path": "filament/Generic PA-CF @K2 Plus-all.json"
 		},
 		{
+			"name": "Generic PA12-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PA12-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PA12-CF @K2 Plus-all",
 			"sub_path": "filament/Generic PA12-CF @K2 Plus-all.json"
+		},
+		{
+			"name": "Generic PA6-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PA6-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA6-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PA6-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA6-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PA6-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA6-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PA6-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PA6-CF @Ender-3 V3 Plus-all",
@@ -3137,12 +4365,44 @@
 			"sub_path": "filament/Generic PA6-CF @K2 Pro-all.json"
 		},
 		{
+			"name": "Generic PA612-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PA612-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PA612-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PA612-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PA612-CF @K2 Plus-all",
 			"sub_path": "filament/Generic PA612-CF @K2 Plus-all.json"
 		},
 		{
 			"name": "Generic PA612-CF @K2 Pro-all",
 			"sub_path": "filament/Generic PA612-CF @K2 Pro-all.json"
+		},
+		{
+			"name": "Generic PAHT-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PAHT-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PAHT-CF @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Generic PAHT-CF @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PAHT-CF @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Generic PAHT-CF @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic PAHT-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PAHT-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PAHT-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PAHT-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PAHT-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PAHT-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PAHT-CF @Ender-3 V3 Plus-all",
@@ -3177,8 +4437,16 @@
 			"sub_path": "filament/Generic PAHT-CF @K2-all.json"
 		},
 		{
+			"name": "Generic Support for PA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic Support for PA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic Support for PA @K2 Plus-all",
 			"sub_path": "filament/Generic Support for PA @K2 Plus-all.json"
+		},
+		{
+			"name": "Hyper PA6-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PA6-CF @Creality GS-04 0.4 nozzle.json"
 		},
 		{
 			"name": "Hyper PA6-CF @K2 Plus-all",
@@ -3189,12 +4457,40 @@
 			"sub_path": "filament/Hyper PA6-CF @K2 Pro-all.json"
 		},
 		{
+			"name": "Hyper PA612-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PA612-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
 			"name": "Hyper PA612-CF @K2 Plus-all",
 			"sub_path": "filament/Hyper PA612-CF @K2 Plus-all.json"
 		},
 		{
 			"name": "Hyper PA612-CF @K2 Pro-all",
 			"sub_path": "filament/Hyper PA612-CF @K2 Pro-all.json"
+		},
+		{
+			"name": "Hyper PAHT-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Hyper PAHT-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PAHT-CF @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Hyper PAHT-CF @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PAHT-CF @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Hyper PAHT-CF @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PAHT-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PAHT-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PAHT-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PAHT-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PAHT-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PAHT-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "Hyper PAHT-CF @K1 Max_CFS-C-all",
@@ -3225,6 +4521,22 @@
 			"sub_path": "filament/Hyper PAHT-CF @K2-all.json"
 		},
 		{
+			"name": "Hyper PPA-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Hyper PPA-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PPA-CF @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Hyper PPA-CF @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PPA-CF @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Hyper PPA-CF @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PPA-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PPA-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
 			"name": "Hyper PPA-CF @K2 Plus-all",
 			"sub_path": "filament/Hyper PPA-CF @K2 Plus-all.json"
 		},
@@ -3235,6 +4547,22 @@
 		{
 			"name": "Generic PC @Creality",
 			"sub_path": "filament/Generic PC @Creality.json"
+		},
+		{
+			"name": "Generic PC @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PC @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PC @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PC @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PC @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PC @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PC @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PC @Creality K1C 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PC @Ender-3 V3 Plus-all",
@@ -3265,12 +4593,72 @@
 			"sub_path": "filament/Generic PC @K2 Pro-all.json"
 		},
 		{
+			"name": "Generic PC-CF @Creality K2 0.4 nozzle",
+			"sub_path": "filament/Generic PC-CF @Creality K2 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PC-CF @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Generic PC-CF @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PC-CF @Creality K2 Pro 0.4 nozzle",
+			"sub_path": "filament/Generic PC-CF @Creality K2 Pro 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PC @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/Hyper PC @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "Hyper PC @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Hyper PC @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PC @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Hyper PC @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PC @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Hyper PC @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PC @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PC @Creality GS-04 0.4 nozzle.json"
+		},
+		{
 			"name": "Hyper PC @K2 Plus-all",
 			"sub_path": "filament/Hyper PC @K2 Plus-all.json"
 		},
 		{
 			"name": "Hyper PC @K2 Pro-all",
 			"sub_path": "filament/Hyper PC @K2 Pro-all.json"
+		},
+		{
+			"name": "Fiberon PET-CF17 @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Fiberon PET-CF17 @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PET @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PET @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PET @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PET @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic PET @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PET @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PET @Ender-3 V3 Plus-all",
@@ -3303,6 +4691,22 @@
 		{
 			"name": "Generic PET @K2-all",
 			"sub_path": "filament/Generic PET @K2-all.json"
+		},
+		{
+			"name": "Generic PET-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PET-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PET-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PET-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PET-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PET-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PET-CF @Ender-3 V3 Plus-all",
@@ -3347,6 +4751,66 @@
 		{
 			"name": "CR-PLA @CR-M4 SE-all",
 			"sub_path": "filament/CR-PLA @CR-M4 SE-all.json"
+		},
+		{
+			"name": "CR-PLA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/CR-PLA @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/CR-PLA @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/CR-PLA @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/CR-PLA @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality K3 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/CR-PLA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "CR-PLA @Ender-2 Pro-all",
@@ -3465,6 +4929,22 @@
 			"sub_path": "filament/CR-PLA @Sermoon V1 Pro-all.json"
 		},
 		{
+			"name": "CR-PLA Carbon @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Carbon @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Carbon @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Carbon @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Carbon @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Carbon @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Carbon @Creality K3 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Carbon @Creality K3 0.4 nozzle.json"
+		},
+		{
 			"name": "CR-PLA Carbon @Ender-3 V3 Plus-all",
 			"sub_path": "filament/CR-PLA Carbon @Ender-3 V3 Plus-all.json"
 		},
@@ -3491,6 +4971,46 @@
 		{
 			"name": "CR-PLA Carbon @K2 Plus-all",
 			"sub_path": "filament/CR-PLA Carbon @K2 Plus-all.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality K3 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Fluo @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Fluo @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "CR-PLA Fluo @Ender-3 V3 Plus-all",
@@ -3537,6 +5057,46 @@
 			"sub_path": "filament/CR-PLA Matte @CR-10 SE-all.json"
 		},
 		{
+			"name": "CR-PLA Matte @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality K3 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-PLA Matte @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/CR-PLA Matte @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "CR-PLA Matte @Ender-3 V3 Plus-all",
 			"sub_path": "filament/CR-PLA Matte @Ender-3 V3 Plus-all.json"
 		},
@@ -3579,6 +5139,70 @@
 		{
 			"name": "CR-PLA Matte @SPARKX i7-all",
 			"sub_path": "filament/CR-PLA Matte @SPARKX i7-all.json"
+		},
+		{
+			"name": "CR-Silk @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/CR-Silk @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/CR-Silk @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/CR-Silk @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/CR-Silk @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality K3 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Silk @Creality mBox 0.4 nozzle",
+			"sub_path": "filament/CR-Silk @Creality mBox 0.4 nozzle.json"
 		},
 		{
 			"name": "CR-Silk @Ender-3 V3 Plus-all",
@@ -3649,6 +5273,22 @@
 			"sub_path": "filament/CR-Silk @Sermoon M300-all.json"
 		},
 		{
+			"name": "CR-Wood @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-Wood @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Wood @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-Wood @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Wood @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-Wood @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-Wood @Creality K3 0.4 nozzle",
+			"sub_path": "filament/CR-Wood @Creality K3 0.4 nozzle.json"
+		},
+		{
 			"name": "CR-Wood @Ender-3 V3 Plus-all",
 			"sub_path": "filament/CR-Wood @Ender-3 V3 Plus-all.json"
 		},
@@ -3675,6 +5315,34 @@
 		{
 			"name": "CR-Wood @K2 Plus-all",
 			"sub_path": "filament/CR-Wood @K2 Plus-all.json"
+		},
+		{
+			"name": "EN-PLA+ @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/EN-PLA+ @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "EN-PLA+ @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/EN-PLA+ @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "EN-PLA+ @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/EN-PLA+ @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "EN-PLA+ @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/EN-PLA+ @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "EN-PLA+ @Creality K3 0.4 nozzle",
+			"sub_path": "filament/EN-PLA+ @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "EN-PLA+ @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/EN-PLA+ @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "EN-PLA+ @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/EN-PLA+ @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "EN-PLA+ @Ender-3 V3 Plus-all",
@@ -3717,6 +5385,42 @@
 			"sub_path": "filament/EN-PLA+ @SPARKX i7-all.json"
 		},
 		{
+			"name": "ENDER FAST PLA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "ENDER FAST PLA @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "ENDER FAST PLA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "ENDER FAST PLA @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "ENDER FAST PLA @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "ENDER FAST PLA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "ENDER FAST PLA @Creality K3 0.4 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "ENDER FAST PLA @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "ENDER FAST PLA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/ENDER FAST PLA @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "ENDER FAST PLA @Hi-all",
 			"sub_path": "filament/ENDER FAST PLA @Hi-all.json"
 		},
@@ -3739,6 +5443,38 @@
 		{
 			"name": "Ender-PLA @CR-10 Smart Pro-all",
 			"sub_path": "filament/Ender-PLA @CR-10 Smart Pro-all.json"
+		},
+		{
+			"name": "Ender-PLA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Ender-PLA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Ender-PLA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Ender-PLA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Ender-PLA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Ender-PLA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Ender-PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Ender-PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Ender-PLA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Ender-PLA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Ender-PLA @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Ender-PLA @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Ender-PLA @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Ender-PLA @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Ender-PLA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Ender-PLA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Ender-PLA @Ender-3 V3 Plus-all",
@@ -3819,6 +5555,66 @@
 		{
 			"name": "Generic PLA @Creality",
 			"sub_path": "filament/Generic PLA @Creality.json"
+		},
+		{
+			"name": "Generic PLA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Generic PLA @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Generic PLA @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Generic PLA @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Generic PLA @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PLA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PLA @Ender-3 Max Neo-all",
@@ -3905,6 +5701,58 @@
 			"sub_path": "filament/Generic PLA-CF @Creality.json"
 		},
 		{
+			"name": "Generic PLA-CF @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-CF @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-CF @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PLA-CF @Ender-3 V3 Plus-all",
 			"sub_path": "filament/Generic PLA-CF @Ender-3 V3 Plus-all.json"
 		},
@@ -3961,8 +5809,68 @@
 			"sub_path": "filament/Generic PLA-CF @SPARKX i7-all.json"
 		},
 		{
+			"name": "Generic PLA-HT-GF @Creality K2 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-HT-GF @Creality K2 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-HT-GF @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-HT-GF @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-HT-GF @Creality K2 Pro 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-HT-GF @Creality K2 Pro 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-LW @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-LW @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-LW @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-LW @Creality K3 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic PLA-Silk @CR-10 SE-all",
 			"sub_path": "filament/Generic PLA-Silk @CR-10 SE-all.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic PLA-Silk @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic PLA-Silk @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic PLA-Silk @Ender-3 V3 Plus-all",
@@ -4033,8 +5941,32 @@
 			"sub_path": "filament/Generic Speed PLA @Creality HF.json"
 		},
 		{
+			"name": "Generic Support for PLA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic Support for PLA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic Support for PLA @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic Support for PLA @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic Support for PLA @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Generic Support for PLA @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic Support for PLA @K2 Plus-all",
 			"sub_path": "filament/Generic Support for PLA @K2 Plus-all.json"
+		},
+		{
+			"name": "HP Ultra PLA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/HP Ultra PLA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "HP Ultra PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/HP Ultra PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "HP Ultra PLA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/HP Ultra PLA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "HP Ultra PLA @Ender-3 V3 Plus-all",
@@ -4063,6 +5995,26 @@
 		{
 			"name": "HP Ultra PLA @K2 Plus-all",
 			"sub_path": "filament/HP Ultra PLA @K2 Plus-all.json"
+		},
+		{
+			"name": "Hyper L-W PLA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper L-W PLA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper L-W PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper L-W PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper L-W PLA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper L-W PLA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper L-W PLA @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Hyper L-W PLA @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper L-W PLA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper L-W PLA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Hyper L-W PLA @Ender-3 V3 KE-all",
@@ -4121,6 +6073,26 @@
 			"sub_path": "filament/Hyper L-W PLA @K2-all.json"
 		},
 		{
+			"name": "Hyper Luminous @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper Luminous @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Luminous @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Hyper Luminous @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Luminous @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper Luminous @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Luminous @Creality Z2 0.6 nozzle",
+			"sub_path": "filament/Hyper Luminous @Creality Z2 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper Luminous @Creality Z2 0.8 nozzle",
+			"sub_path": "filament/Hyper Luminous @Creality Z2 0.8 nozzle.json"
+		},
+		{
 			"name": "Hyper Luminous @Ender-3 V3 KE-all",
 			"sub_path": "filament/Hyper Luminous @Ender-3 V3 KE-all.json"
 		},
@@ -4163,6 +6135,30 @@
 		{
 			"name": "Hyper Luminous @Sermoon M300-all",
 			"sub_path": "filament/Hyper Luminous @Sermoon M300-all.json"
+		},
+		{
+			"name": "Hyper Marble @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper Marble @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Marble @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper Marble @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Marble @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper Marble @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Marble @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Hyper Marble @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Marble @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Hyper Marble @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Marble @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper Marble @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Hyper Marble @Ender-3 V3 KE-all",
@@ -4231,6 +6227,94 @@
 		{
 			"name": "Hyper PLA @CR-M4 SE-all",
 			"sub_path": "filament/Hyper PLA @CR-M4 SE-all.json"
+		},
+		{
+			"name": "Hyper PLA @Creality CR-30 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality CR-30 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Ender-3 V3 Mega 0.8 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Ender-3 V3 Mega 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Ender-3 V3 Neo 0.8 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Ender-3 V3 Neo 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality GS-03 0.2 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Z2 0.6 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Z2 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality Z2 0.8 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality Z2 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA @Creality mBox 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA @Creality mBox 0.4 nozzle.json"
 		},
 		{
 			"name": "Hyper PLA @Ender-3 S1 Plus-all",
@@ -4345,6 +6429,66 @@
 			"sub_path": "filament/Hyper PLA @Sermoon V1 Pro-all.json"
 		},
 		{
+			"name": "Hyper PLA-CF @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper PLA-CF @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper PLA-CF @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "Hyper PLA-CF @Ender-3 V3 Plus-all",
 			"sub_path": "filament/Hyper PLA-CF @Ender-3 V3 Plus-all.json"
 		},
@@ -4413,6 +6557,30 @@
 			"sub_path": "filament/Hyper PLA-CF @Sermoon M300-all.json"
 		},
 		{
+			"name": "Hyper Stardust @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Hyper Stardust @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Stardust @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper Stardust @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Stardust @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Hyper Stardust @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Stardust @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Hyper Stardust @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Stardust @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Hyper Stardust @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Hyper Stardust @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Hyper Stardust @Creality Z2 0.4 nozzle.json"
+		},
+		{
 			"name": "Hyper Stardust @Ender-3 V3 KE-all",
 			"sub_path": "filament/Hyper Stardust @Ender-3 V3 KE-all.json"
 		},
@@ -4473,6 +6641,10 @@
 			"sub_path": "filament/Hyper Stardust @Sermoon M300-all.json"
 		},
 		{
+			"name": "PLA-LW @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/PLA-LW @Creality GS-03 0.4 nozzle.json"
+		},
+		{
 			"name": "Panchroma PLA Matte @K2 Plus-all",
 			"sub_path": "filament/Panchroma PLA Matte @K2 Plus-all.json"
 		},
@@ -4487,6 +6659,54 @@
 		{
 			"name": "PolySonic PLA Pro @K2 Plus-all",
 			"sub_path": "filament/PolySonic PLA Pro @K2 Plus-all.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality SPARKX i8 0.4 nozzle.json"
+		},
+		{
+			"name": "Soleyin Ultra PLA @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Soleyin Ultra PLA @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Soleyin Ultra PLA @Ender-3 V3 KE-all",
@@ -4557,6 +6777,10 @@
 			"sub_path": "filament/eSUN PLA+ @K2 Plus-all.json"
 		},
 		{
+			"name": "eSUN PLA-Basic @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/eSUN PLA-Basic @Creality K2 Plus 0.4 nozzle.json"
+		},
+		{
 			"name": "eSUN PLA-CF @K2 Plus-all",
 			"sub_path": "filament/eSUN PLA-CF @K2 Plus-all.json"
 		},
@@ -4587,6 +6811,38 @@
 		{
 			"name": "CR-TPU @CR-10-all",
 			"sub_path": "filament/CR-TPU @CR-10-all.json"
+		},
+		{
+			"name": "CR-TPU @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/CR-TPU @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-TPU @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/CR-TPU @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "CR-TPU @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/CR-TPU @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-TPU @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/CR-TPU @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-TPU @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-TPU @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-TPU @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/CR-TPU @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-TPU @Creality K3 0.4 nozzle",
+			"sub_path": "filament/CR-TPU @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "CR-TPU @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/CR-TPU @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "CR-TPU @Ender-3 V2-all",
@@ -4641,6 +6897,14 @@
 			"sub_path": "filament/CR-TPU @Sermoon V1 Pro-all.json"
 		},
 		{
+			"name": "Generic TPU 64D @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 64D @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 64D @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 64D @Creality K3 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic TPU 64D @K2 Plus-all",
 			"sub_path": "filament/Generic TPU 64D @K2 Plus-all.json"
 		},
@@ -4649,12 +6913,100 @@
 			"sub_path": "filament/Generic TPU 64D @SPARKX i7-all.json"
 		},
 		{
+			"name": "Generic TPU 80A @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 80A @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 85A @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 85A @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 85A @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Generic TPU 85A @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 85A @Creality Ender-3 V3 Mega 0.8 nozzle",
+			"sub_path": "filament/Generic TPU 85A @Creality Ender-3 V3 Mega 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 85A @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 85A @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 85A @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Generic TPU 85A @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 85A @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 85A @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 90A @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 90A @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 90A @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/Generic TPU 90A @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 90A @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 90A @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 90A @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/Generic TPU 90A @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 90A @Creality Ender-3 V3 Neo 0.8 nozzle",
+			"sub_path": "filament/Generic TPU 90A @Creality Ender-3 V3 Neo 0.8 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 90A @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 90A @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU 95A @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic TPU 95A @Creality K3 0.4 nozzle.json"
+		},
+		{
 			"name": "Generic TPU @CR-10 SE-all",
 			"sub_path": "filament/Generic TPU @CR-10 SE-all.json"
 		},
 		{
 			"name": "Generic TPU @Creality",
 			"sub_path": "filament/Generic TPU @Creality.json"
+		},
+		{
+			"name": "Generic TPU @Creality GS-01 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @Creality GS-02 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @Creality K3 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "Generic TPU @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/Generic TPU @Creality Z2 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic TPU @Ender-2 Pro-all",
@@ -4723,6 +7075,70 @@
 		{
 			"name": "HP-TPU @CR-M4 SE-all",
 			"sub_path": "filament/HP-TPU @CR-M4 SE-all.json"
+		},
+		{
+			"name": "HP-TPU @Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality Ender-3 V3 Mega 0.8 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Ender-3 V3 Mega 0.8 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality Ender-3 V3 Neo 0.8 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Ender-3 V3 Neo 0.8 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality GS-03 0.4 nozzle",
+			"sub_path": "filament/HP-TPU @Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality GS-03 0.6 nozzle",
+			"sub_path": "filament/HP-TPU @Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality GS-03 0.8 nozzle",
+			"sub_path": "filament/HP-TPU @Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality GS-04 0.4 nozzle",
+			"sub_path": "filament/HP-TPU @Creality GS-04 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/HP-TPU @Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "filament/HP-TPU @Creality K1C 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality K3 0.4 nozzle",
+			"sub_path": "filament/HP-TPU @Creality K3 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality Z2 0.4 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality Z2 0.6 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Z2 0.6 nozzle.json"
+		},
+		{
+			"name": "HP-TPU @Creality Z2 0.8 nozzle",
+			"sub_path": "filament/HP-TPU @Creality Z2 0.8 nozzle.json"
 		},
 		{
 			"name": "HP-TPU @Ender-3 S1 Plus-all",
@@ -4815,6 +7231,10 @@
 		{
 			"name": "HP-TPU @Sermoon M300-all",
 			"sub_path": "filament/HP-TPU @Sermoon M300-all.json"
+		},
+		{
+			"name": "eSUN TPU-95A @Creality K2 Plus 0.4 nozzle",
+			"sub_path": "filament/eSUN TPU-95A @Creality K2 Plus 0.4 nozzle.json"
 		},
 		{
 			"name": "Generic ABS @Creality Ender-3V3-all",
@@ -5051,6 +7471,10 @@
 			"sub_path": "machine/Creality CR-20 Pro 0.4 nozzle.json"
 		},
 		{
+			"name": "Creality CR-30 0.4 nozzle",
+			"sub_path": "machine/Creality CR-30 0.4 nozzle.json"
+		},
+		{
 			"name": "Creality CR-6 Max 0.2 nozzle",
 			"sub_path": "machine/Creality CR-6 Max 0.2 nozzle.json"
 		},
@@ -5203,6 +7627,30 @@
 			"sub_path": "machine/Creality Ender-3 V3 KE 0.8 nozzle.json"
 		},
 		{
+			"name": "Creality Ender-3 V3 Mega 0.4 nozzle",
+			"sub_path": "machine/Creality Ender-3 V3 Mega 0.4 nozzle.json"
+		},
+		{
+			"name": "Creality Ender-3 V3 Mega 0.6 nozzle",
+			"sub_path": "machine/Creality Ender-3 V3 Mega 0.6 nozzle.json"
+		},
+		{
+			"name": "Creality Ender-3 V3 Mega 0.8 nozzle",
+			"sub_path": "machine/Creality Ender-3 V3 Mega 0.8 nozzle.json"
+		},
+		{
+			"name": "Creality Ender-3 V3 Neo 0.4 nozzle",
+			"sub_path": "machine/Creality Ender-3 V3 Neo 0.4 nozzle.json"
+		},
+		{
+			"name": "Creality Ender-3 V3 Neo 0.6 nozzle",
+			"sub_path": "machine/Creality Ender-3 V3 Neo 0.6 nozzle.json"
+		},
+		{
+			"name": "Creality Ender-3 V3 Neo 0.8 nozzle",
+			"sub_path": "machine/Creality Ender-3 V3 Neo 0.8 nozzle.json"
+		},
+		{
 			"name": "Creality Ender-3 V3 Plus 0.4 nozzle",
 			"sub_path": "machine/Creality Ender-3 V3 Plus 0.4 nozzle.json"
 		},
@@ -5303,6 +7751,34 @@
 			"sub_path": "machine/Creality Ender-6 0.4 nozzle.json"
 		},
 		{
+			"name": "Creality GS-01 0.4 nozzle",
+			"sub_path": "machine/Creality GS-01 0.4 nozzle.json"
+		},
+		{
+			"name": "Creality GS-02 0.4 nozzle",
+			"sub_path": "machine/Creality GS-02 0.4 nozzle.json"
+		},
+		{
+			"name": "Creality GS-03 0.2 nozzle",
+			"sub_path": "machine/Creality GS-03 0.2 nozzle.json"
+		},
+		{
+			"name": "Creality GS-03 0.4 nozzle",
+			"sub_path": "machine/Creality GS-03 0.4 nozzle.json"
+		},
+		{
+			"name": "Creality GS-03 0.6 nozzle",
+			"sub_path": "machine/Creality GS-03 0.6 nozzle.json"
+		},
+		{
+			"name": "Creality GS-03 0.8 nozzle",
+			"sub_path": "machine/Creality GS-03 0.8 nozzle.json"
+		},
+		{
+			"name": "Creality GS-04 0.4 nozzle",
+			"sub_path": "machine/Creality GS-04 0.4 nozzle.json"
+		},
+		{
 			"name": "Creality Hi 0.2 nozzle",
 			"sub_path": "machine/Creality Hi 0.2 nozzle.json"
 		},
@@ -5343,6 +7819,10 @@
 			"sub_path": "machine/Creality K1 Max (0.8 nozzle).json"
 		},
 		{
+			"name": "Creality K1 Max 2025_CFS-C 0.4 nozzle",
+			"sub_path": "machine/Creality K1 Max 2025_CFS-C 0.4 nozzle.json"
+		},
+		{
 			"name": "Creality K1 Max_CFS-C 0.4 nozzle",
 			"sub_path": "machine/Creality K1 Max_CFS-C 0.4 nozzle.json"
 		},
@@ -5373,6 +7853,10 @@
 		{
 			"name": "Creality K1C 0.8 nozzle",
 			"sub_path": "machine/Creality K1C 0.8 nozzle.json"
+		},
+		{
+			"name": "Creality K1C 2025_CFS-C 0.4 nozzle",
+			"sub_path": "machine/Creality K1C 2025_CFS-C 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality K1C_CFS-C 0.4 nozzle",
@@ -5435,6 +7919,10 @@
 			"sub_path": "machine/Creality K2 SE 0.4 nozzle.json"
 		},
 		{
+			"name": "Creality K3 0.4 nozzle",
+			"sub_path": "machine/Creality K3 0.4 nozzle.json"
+		},
+		{
 			"name": "Creality SPARKX i7 0.2 nozzle",
 			"sub_path": "machine/Creality SPARKX i7 0.2 nozzle.json"
 		},
@@ -5449,6 +7937,10 @@
 		{
 			"name": "Creality SPARKX i7 0.8 nozzle",
 			"sub_path": "machine/Creality SPARKX i7 0.8 nozzle.json"
+		},
+		{
+			"name": "Creality SPARKX i8 0.4 nozzle",
+			"sub_path": "machine/Creality SPARKX i8 0.4 nozzle.json"
 		},
 		{
 			"name": "Creality Sermoon D3 0.4 nozzle",
@@ -5477,6 +7969,22 @@
 		{
 			"name": "Creality Sermoon V1 Pro 0.4 nozzle",
 			"sub_path": "machine/Creality Sermoon V1 Pro 0.4 nozzle.json"
+		},
+		{
+			"name": "Creality Z2 0.4 nozzle",
+			"sub_path": "machine/Creality Z2 0.4 nozzle.json"
+		},
+		{
+			"name": "Creality Z2 0.6 nozzle",
+			"sub_path": "machine/Creality Z2 0.6 nozzle.json"
+		},
+		{
+			"name": "Creality Z2 0.8 nozzle",
+			"sub_path": "machine/Creality Z2 0.8 nozzle.json"
+		},
+		{
+			"name": "Creality mBox 0.4 nozzle",
+			"sub_path": "machine/Creality mBox 0.4 nozzle.json"
 		}
 	]
 }

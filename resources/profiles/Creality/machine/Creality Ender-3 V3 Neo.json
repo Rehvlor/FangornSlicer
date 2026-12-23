@@ -1,0 +1,12 @@
+{
+	"type": "machine_model",
+	"name": "Creality Ender-3 V3 Neo",
+	"model_id": "creality-creality-ender-3-v3-neo",
+	"nozzle_diameter": "0.4;0.6;0.8",
+	"machine_tech": "FFF",
+	"family": "Creality",
+	"bed_model": "creality_k1_buildplate_model.stl",
+	"bed_texture": "",
+	"hotend_model": "",
+	"default_materials": "Hyper PLA @Creality Ender-3 V3 Neo 0.4 nozzle;Hyper PETG @Creality Ender-3 V3 Neo 0.4 nozzle;Hyper ABS @Creality Ender-3 V3 Neo 0.4 nozzle;HP-TPU @Creality Ender-3 V3 Neo 0.4 nozzle;CR-PLA @Creality Ender-3 V3 Neo 0.4 nozzle;CR-PETG @Creality Ender-3 V3 Neo 0.4 nozzle;Generic PLA @Creality Ender-3 V3 Neo 0.4 nozzle;Generic PETG @Creality Ender-3 V3 Neo 0.4 nozzle;Hyper PLA @Creality Ender-3 V3 Neo 0.6 nozzle;Hyper PETG @Creality Ender-3 V3 Neo 0.6 nozzle;HP-TPU @Creality Ender-3 V3 Neo 0.6 nozzle;CR-PLA @Creality Ender-3 V3 Neo 0.6 nozzle;CR-PETG @Creality Ender-3 V3 Neo 0.6 nozzle;Generic PLA @Creality Ender-3 V3 Neo 0.6 nozzle;Generic PETG @Creality Ender-3 V3 Neo 0.6 nozzle;Hyper PLA @Creality Ender-3 V3 Neo 0.8 nozzle;Hyper PETG @Creality Ender-3 V3 Neo 0.8 nozzle;HP-TPU @Creality Ender-3 V3 Neo 0.8 nozzle"
+}

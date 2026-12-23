@@ -1373,3 +1373,19 @@ TEST_CASE("First-layer bounds survive replay and assignment but not reset", "[GC
     moved.reset();
     CHECK_FALSE(moved.first_layer_print_bbox.has_value());
 }
+
+TEST_CASE("Start G-code reads the first nozzle and the fin extrusion safe temperature of its filament", "[GCode]")
+{
+    // Bambu Lab's H3C and P3C start G-code read both, as BambuStudio provides them.
+    DynamicPrintConfig config = DynamicPrintConfig::full_print_config();
+    config.set_deserialize_strict({
+        { "gcode_flavor", "marlin2" },
+        { "fins_extrude_safe_temp", "57" },
+        { "machine_start_gcode", "; NOZZLE=[initial_no_support_nozzle_id]\n"
+                                 "; FINS={fins_extrude_safe_temp[initial_no_support_filament_id]}" },
+        { "machine_end_gcode", "" },
+    });
+    const std::string output = Test::slice({ make_cube(10., 10., 1.) }, config);
+    CHECK(output.find("; NOZZLE=0\n") != std::string::npos);
+    CHECK(output.find("; FINS=57\n") != std::string::npos);
+}

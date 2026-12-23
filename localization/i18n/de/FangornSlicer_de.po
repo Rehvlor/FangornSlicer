@@ -39151,3 +39151,12 @@ msgstr ""
 #, boost-format
 msgid "The 3D view is drawn by the processor, not by the graphics card %1%, which makes it slow. Update the graphics card driver."
 msgstr ""
+
+#: src/libslic3r/PrintConfig.cpp
+msgid "Fin extrusion safe temperature"
+msgstr ""
+
+#. TRN "fins_extrude_safe_temp" is a G-code variable name, keep it in English.
+#: src/libslic3r/PrintConfig.cpp
+msgid "Safe hotend temperature for extruding through the hotend's fins. 0 means disabled. Custom G-code reads it as fins_extrude_safe_temp."
+msgstr ""

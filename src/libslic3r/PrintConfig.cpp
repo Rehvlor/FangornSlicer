@@ -8503,6 +8503,18 @@ void PrintConfigDef::init_fff_params()
     def->max = max_temp;
     def->set_default_value(new ConfigOptionInts{0});
 
+    // Bambu Lab's filament profiles set it; their start and filament change G-code read it.
+    def = this->add("fins_extrude_safe_temp", coInts);
+    def->label = L("Fin extrusion safe temperature");
+    // TRN "fins_extrude_safe_temp" is a G-code variable name, keep it in English.
+    def->tooltip = L("Safe hotend temperature for extruding through the hotend's fins. 0 means disabled. "
+                     "Custom G-code reads it as fins_extrude_safe_temp.");
+    def->sidetext = L(u8"\u2103" /* °C */);	// degrees Celsius, CIS languages need translation
+    def->mode = comAdvanced;
+    def->min = 0;
+    def->max = max_temp;
+    def->set_default_value(new ConfigOptionInts{0});
+
     def = this->add("chamber_minimal_temperature", coInts);
     def->label = L("Minimal");
     def->tooltip = L("This is the chamber temperature at which printing should start, while the chamber continues heating "

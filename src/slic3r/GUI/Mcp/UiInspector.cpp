@@ -667,6 +667,7 @@ std::string gizmo_name(int type)
     case GLGizmosManager::Assembly: return "Assembly";
     case GLGizmosManager::Simplify: return "Simplify";
     case GLGizmosManager::BrimEars: return "Brim Ears";
+    case GLGizmosManager::StickSupports: return "Stick Supports";
     default: return "Gizmo " + std::to_string(type);
     }
 }

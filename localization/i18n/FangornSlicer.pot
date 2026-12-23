@@ -18340,9 +18340,6 @@ msgstr ""
 msgid "This enables support generation."
 msgstr ""
 
-msgid "Normal (auto) and Tree (auto) are used to generate support automatically. If Normal (manual) or Tree (manual) is selected, only support enforcers are generated."
-msgstr ""
-
 msgid "Normal (auto)"
 msgstr ""
 
@@ -33892,4 +33889,189 @@ msgstr ""
 #. TRN "fins_extrude_safe_temp" is a G-code variable name, keep it in English.
 #: src/libslic3r/PrintConfig.cpp
 msgid "Safe hotend temperature for extruding through the hotend's fins. 0 means disabled. Custom G-code reads it as fins_extrude_safe_temp."
+msgstr ""
+
+msgid "Select a stick support type to show this setting."
+msgstr ""
+
+msgid "Turn on branches to edit this setting."
+msgstr ""
+
+msgid "Turn on braces to edit this setting."
+msgstr ""
+
+msgid "Stick supports do not use this setting."
+msgstr ""
+
+msgid "Stick supports"
+msgstr ""
+
+msgid "Normal (auto), Tree (auto), Stick (auto) and Fin (auto) are used to generate support automatically. If Normal (manual), Tree (manual) or Fin (manual) is selected, only support enforcers are generated. Stick (manual) places sticks on the points set with the stick support tool and on support enforcers."
+msgstr ""
+
+#. TRN Support type: thin columns with a contact cone, after the resin slicer DragonFruit.
+msgid "Stick (auto)"
+msgstr ""
+
+msgid "Stick (manual)"
+msgstr ""
+
+msgid "Contact tip diameter"
+msgstr ""
+
+msgid "Diameter of the tip of the contact cone, where a stick touches the object. A smaller tip leaves a smaller mark but holds less."
+msgstr ""
+
+msgid "Contact cone length"
+msgstr ""
+
+msgid "Height of the cone that narrows from the shaft to the contact tip."
+msgstr ""
+
+msgid "Shaft diameter"
+msgstr ""
+
+msgid "Diameter of the shaft of each stick, from the contact cone down to its root."
+msgstr ""
+
+msgid "Root diameter"
+msgstr ""
+
+msgid "Diameter of the disk a stick stands on, on the build plate. A wider root holds the stick to the plate better."
+msgstr ""
+
+msgid "Root height"
+msgstr ""
+
+msgid "Height of the root disk. Above it, the root narrows into the shaft at 45 degrees. 0 leaves the shaft without a root."
+msgstr ""
+
+msgid "Contact spacing"
+msgstr ""
+
+msgid "Distance between the contacts on an overhang: along its edge and in the grid inside it. A smaller spacing places more sticks."
+msgstr ""
+
+msgid "Branches"
+msgstr ""
+
+msgid "Let a contact branch off onto a nearby stick instead of standing on the plate on its own."
+msgstr ""
+
+msgid "Branch angle"
+msgstr ""
+
+msgid "Largest angle from the vertical of a branch, and of a joint that steps a stick around the object below."
+msgstr ""
+
+msgid "Branch reach"
+msgstr ""
+
+msgid "Largest horizontal distance a branch or a joint covers."
+msgstr ""
+
+msgid "Braces"
+msgstr ""
+
+msgid "Join neighbouring sticks with diagonal braces, so tall sticks do not sway or snap while printing."
+msgstr ""
+
+msgid "Brace spacing"
+msgstr ""
+
+msgid "Height between two braces of the same pair of sticks."
+msgstr ""
+
+msgid "Shift + Left mouse button"
+msgstr ""
+
+msgid "Select by rectangle"
+msgstr ""
+
+#, possible-c-format, possible-boost-format
+msgid "%d stick placed by hand"
+msgid_plural "%d sticks placed by hand"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Place contacts on the overhangs, with the stick support spacing and the support threshold angle"
+msgstr ""
+
+msgid "Remove selected"
+msgstr ""
+
+msgid "Remove all"
+msgstr ""
+
+msgid "Warning: this object does not use stick supports, the sticks will not be printed."
+msgstr ""
+
+msgid "Use stick supports for this object"
+msgstr ""
+
+msgid "Stick Supports"
+msgstr ""
+
+msgid "Gizmo stick supports"
+msgstr ""
+
+msgid "Select a fin support type to show this setting."
+msgstr ""
+
+msgid "Turn on break points to edit this setting."
+msgstr ""
+
+msgid "Fin supports do not use this setting."
+msgstr ""
+
+msgid "Fin supports"
+msgstr ""
+
+#. TRN Support type: thin vertical walls under an overhang, like the gussets of a shelf.
+msgid "Fin (auto)"
+msgstr ""
+
+msgid "Fin (manual)"
+msgstr ""
+
+msgid "Fin thickness"
+msgstr ""
+
+msgid "Thickness of each fin. A fin thinner than one and a half lines is printed as a single line."
+msgstr ""
+
+msgid "Fin spacing"
+msgstr ""
+
+msgid "Distance between neighbouring fins. The overhang bridges from one fin to the next."
+msgstr ""
+
+msgid "Fin slope"
+msgstr ""
+
+msgid "Angle from the vertical of a fin's lower edge. Below the overhang a fin narrows at this angle towards the wall it starts from, or towards its middle when no wall is near, down to the base width. 0 keeps fins as wide as the overhang all the way down."
+msgstr ""
+
+msgid "Fin base width"
+msgstr ""
+
+msgid "Smallest width of a fin, where it stands on the build plate or on the object."
+msgstr ""
+
+msgid "Break points"
+msgstr ""
+
+msgid "Print the top of each fin as a row of teeth, so the fin snaps off the overhang cleanly."
+msgstr ""
+
+msgid "Break point height"
+msgstr ""
+
+msgid "Height of the row of teeth at the top of each fin."
+msgstr ""
+
+msgid "Tooth length"
+msgstr ""
+
+msgid "Length of each tooth at the top of a fin, and of each gap between two teeth."
 msgstr ""

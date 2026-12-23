@@ -3855,6 +3855,28 @@ void TabPrint::build()
         optgroup->append_single_option_line("tree_support_auto_brim", "support_settings_tree#auto-brim-width");
         optgroup->append_single_option_line("tree_support_brim_width", "support_settings_tree#tree-support-brim-width");
 
+        optgroup = page->new_optgroup(L("Stick supports"), L"param_support_tree");
+        optgroup->append_single_option_line("stick_support_spacing");
+        optgroup->append_single_option_line("stick_support_tip_diameter");
+        optgroup->append_single_option_line("stick_support_tip_length");
+        optgroup->append_single_option_line("stick_support_shaft_diameter");
+        optgroup->append_single_option_line("stick_support_root_diameter");
+        optgroup->append_single_option_line("stick_support_root_height");
+        optgroup->append_single_option_line("stick_support_branching");
+        optgroup->append_single_option_line("stick_support_branch_angle");
+        optgroup->append_single_option_line("stick_support_branch_distance");
+        optgroup->append_single_option_line("stick_support_bracing");
+        optgroup->append_single_option_line("stick_support_brace_spacing");
+
+        optgroup = page->new_optgroup(L("Fin supports"), L"param_support_tree");
+        optgroup->append_single_option_line("fin_support_thickness");
+        optgroup->append_single_option_line("fin_support_spacing");
+        optgroup->append_single_option_line("fin_support_angle");
+        optgroup->append_single_option_line("fin_support_base_width");
+        optgroup->append_single_option_line("fin_support_break_points");
+        optgroup->append_single_option_line("fin_support_break_height");
+        optgroup->append_single_option_line("fin_support_tooth_length");
+
     page = add_options_page(L("Multimaterial"), "custom-gcode_multi_material"); // ORCA: icon only visible on placeholders
         optgroup = page->new_optgroup(L("Multicolor"), L"param_mixed_color");
         optgroup->append_single_option_line("top_color_penetration_layers", "multimaterial_settings_multicolor#paint-penetration-layers");

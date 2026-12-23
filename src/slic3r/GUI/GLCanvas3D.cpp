@@ -2733,7 +2733,7 @@ void GLCanvas3D::toggle_model_objects_visibility(bool visible, const ModelObject
                         && !vol->is_modifier) {
                         vol->force_neutral_color = true;
                     }
-                    else if (gizmo_type == GLGizmosManager::BrimEars)
+                    else if (gizmo_type == GLGizmosManager::BrimEars || gizmo_type == GLGizmosManager::StickSupports)
                         vol->force_neutral_color = false;
                     else if (gizmo_type == GLGizmosManager::MmSegmentation)
                         vol->is_active = false;

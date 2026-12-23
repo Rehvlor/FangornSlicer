@@ -19,6 +19,7 @@
 #include "slic3r/GUI/Gizmos/GLGizmoFuzzySkin.hpp"
 #include "slic3r/GUI/Gizmos/GLGizmoPaintedModifier.hpp"
 #include "slic3r/GUI/Gizmos/GLGizmoBrimEars.hpp"
+#include "slic3r/GUI/Gizmos/GLGizmoStickSupports.hpp"
 #include "slic3r/GUI/Gizmos/GLGizmoCut.hpp"
 //#include "slic3r/GUI/Gizmos/GLGizmoFaceDetector.hpp"
 //#include "slic3r/GUI/Gizmos/GLGizmoHollow.hpp"
@@ -308,6 +309,9 @@ void GLGizmosManager::switch_gizmos_icon_filename()
         case (EType::BrimEars):
             gizmo->set_icon_filename(m_is_dark ? "toolbar_brimears_dark.svg" : "toolbar_brimears.svg");
             break;
+        case (EType::StickSupports):
+            gizmo->set_icon_filename(m_is_dark ? "toolbar_stick_supports_dark.svg" : "toolbar_stick_supports.svg");
+            break;
         }
 
     }
@@ -354,6 +358,7 @@ bool GLGizmosManager::init()
     m_gizmos.emplace_back(new GLGizmoAssembly(m_parent, m_is_dark ? "toolbar_assembly_dark.svg" : "toolbar_assembly.svg", EType::Assembly));
     m_gizmos.emplace_back(new GLGizmoSimplify(m_parent, "reduce_triangles.svg", EType::Simplify));
     m_gizmos.emplace_back(new GLGizmoBrimEars(m_parent, m_is_dark ? "toolbar_brimears_dark.svg" : "toolbar_brimears.svg", EType::BrimEars));
+    m_gizmos.emplace_back(new GLGizmoStickSupports(m_parent, m_is_dark ? "toolbar_stick_supports_dark.svg" : "toolbar_stick_supports.svg", EType::StickSupports));
     //m_gizmos.emplace_back(new GLGizmoSlaSupports(m_parent, "sla_supports.svg", sprite_id++));
     //m_gizmos.emplace_back(new GLGizmoFaceDetector(m_parent, "face recognition.svg", sprite_id++));
     //m_gizmos.emplace_back(new GLGizmoHollow(m_parent, "hollow.svg", sprite_id++));
@@ -623,7 +628,7 @@ void GLGizmosManager::set_hover_id(int id)
 void GLGizmosManager::update_section_view()
 {
     if (m_current != FdmSupports && m_current != Seam && m_current != MmSegmentation && m_current != FuzzySkin && m_current != PaintedModifier &&
-        m_current != BrimEars)
+        m_current != BrimEars && m_current != StickSupports)
         return;
 
     CommonGizmosDataObjects::ObjectClipper* clipper = m_common_gizmos_data ? m_common_gizmos_data->object_clipper() : nullptr;
@@ -697,7 +702,7 @@ bool GLGizmosManager::open_gizmo_by_shortcut(Shortcut shortcut)
 
 bool GLGizmosManager::on_delete_key()
 {
-    const bool processed = (m_current == Cut || m_current == Measure || m_current == Assembly) && gizmo_event(SLAGizmoEventType::Delete);
+    const bool processed = (m_current == Cut || m_current == Measure || m_current == Assembly || m_current == StickSupports) && gizmo_event(SLAGizmoEventType::Delete);
     if (processed)
         m_parent.set_as_dirty();
     return processed;
@@ -743,6 +748,8 @@ bool GLGizmosManager::gizmo_event(SLAGizmoEventType action, const Vec2d& mouse_p
         return dynamic_cast<GLGizmoMeshBoolean*>(m_gizmos[MeshBoolean].get())->gizmo_event(action, mouse_position, shift_down, alt_down, control_down);
     else if (m_current == BrimEars)
         return dynamic_cast<GLGizmoBrimEars*>(m_gizmos[BrimEars].get())->gizmo_event(action, mouse_position, shift_down, alt_down, control_down);
+    else if (m_current == StickSupports)
+        return dynamic_cast<GLGizmoStickSupports*>(m_gizmos[StickSupports].get())->gizmo_event(action, mouse_position, shift_down, alt_down, control_down);
     else
         return false;
 }
@@ -1155,7 +1162,7 @@ bool GLGizmosManager::on_key(wxKeyEvent& evt)
 
     if (evt.GetEventType() == wxEVT_KEY_UP)
     {
-        if (/*m_current == SlaSupports || m_current == Hollow ||*/ m_current == BrimEars)
+        if (/*m_current == SlaSupports || m_current == Hollow ||*/ m_current == BrimEars || m_current == StickSupports)
         {
             bool is_editing = true;
             bool is_rectangle_dragging = false;
@@ -1164,9 +1171,8 @@ bool GLGizmosManager::on_key(wxKeyEvent& evt)
                 GLGizmoSlaSupports* gizmo = dynamic_cast<GLGizmoSlaSupports*>(get_current());
                 is_editing = gizmo->is_in_editing_mode();
                 is_rectangle_dragging = gizmo->is_selection_rectangle_dragging();
-            } else*/ if (m_current == BrimEars) {
-                GLGizmoBrimEars* gizmo = dynamic_cast<GLGizmoBrimEars*>(get_current());
-                is_rectangle_dragging = gizmo->is_selection_rectangle_dragging();
+            } else*/ if (m_current == BrimEars || m_current == StickSupports) {
+                is_rectangle_dragging = get_current()->is_selection_rectangle_dragging();
             }
             /*else {
                 GLGizmoHollow* gizmo = dynamic_cast<GLGizmoHollow*>(get_current());
@@ -1211,7 +1217,7 @@ bool GLGizmosManager::on_key(wxKeyEvent& evt)
 //            m_parent.set_cursor(GLCanvas3D::Cross);
             processed = true;
         }
-        else*/ if  ((m_current == BrimEars) && ((keyCode == WXK_SHIFT) || (keyCode == WXK_ALT)))
+        else*/ if  ((m_current == BrimEars || m_current == StickSupports) && ((keyCode == WXK_SHIFT) || (keyCode == WXK_ALT)))
         {
             processed = true;
         }
@@ -1753,6 +1759,9 @@ bool GLGizmosManager::is_in_editing_mode(bool error_notification) const
         return true;
     } else*/ if (m_current == BrimEars) {
         dynamic_cast<GLGizmoBrimEars *>(get_current())->update_model_object();
+        return false;
+    } else if (m_current == StickSupports) {
+        dynamic_cast<GLGizmoStickSupports *>(get_current())->update_model_object();
         return false;
     } else {
         return false;

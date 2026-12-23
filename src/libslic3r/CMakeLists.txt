@@ -508,6 +508,11 @@ set(lisbslic3r_sources
     SourceDateEpoch.hpp
     Support/BeltFloorContext.cpp
     Support/BeltFloorContext.hpp
+    Support/FinSupport.cpp
+    Support/FinSupport.hpp
+    Support/StickSupport.cpp
+    Support/StickSupport.hpp
+    Support/StickSupportPoint.hpp
     Support/SupportCommon.cpp
     Support/SupportCommon.hpp
     Support/SupportLayer.hpp

@@ -1,0 +1,29 @@
+{
+	"type": "filament",
+	"name": "Flashforge PLA LW @FF AD5X",
+	"inherits": "Flashforge PLA Basic @FF AD5X",
+	"from": "system",
+	"setting_id": "YfgqPUayhwk5zaup",
+	"filament_id": "OFH52gq3",
+	"instantiation": "true",
+	"filament_flow_ratio": [
+		"0.99"
+	],
+	"filament_vendor": [
+		"Flashforge"
+	],
+	"nozzle_temperature_initial_layer": [
+		"210"
+	],
+	"nozzle_temperature": [
+		"205"
+	],
+	"pressure_advance": [
+		"0.04"
+	],
+	"compatible_printers": [
+		"Flashforge AD5X 0.4 nozzle",
+		"Flashforge AD5X 0.6 nozzle",
+		"Flashforge AD5X 0.8 nozzle"
+	]
+}

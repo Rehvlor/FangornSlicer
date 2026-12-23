@@ -503,7 +503,9 @@ static t_config_enum_values s_keys_map_SupportType{
     { "normal(auto)",   stNormalAuto },
     { "tree(auto)", stTreeAuto },
     { "normal(manual)", stNormal },
-    { "tree(manual)", stTree }
+    { "tree(manual)", stTree },
+    { "stick(auto)", stStickAuto },
+    { "stick(manual)", stStick }
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(SupportType)
 
@@ -7780,17 +7782,23 @@ void PrintConfigDef::init_fff_params()
     def = this->add("support_type", coEnum);
     def->label = L("Type");
     def->category = L("Support");
-    def->tooltip = L("Normal (auto) and Tree (auto) are used to generate support automatically. "
-                     "If Normal (manual) or Tree (manual) is selected, only support enforcers are generated.");
+    def->tooltip = L("Normal (auto), Tree (auto) and Stick (auto) are used to generate support automatically. "
+                     "If Normal (manual) or Tree (manual) is selected, only support enforcers are generated. "
+                     "Stick (manual) places sticks on the points set with the stick support tool and on support enforcers.");
     def->enum_keys_map = &ConfigOptionEnum<SupportType>::get_enum_values();
     def->enum_values.push_back("normal(auto)");
     def->enum_values.push_back("tree(auto)");
     def->enum_values.push_back("normal(manual)");
     def->enum_values.push_back("tree(manual)");
+    def->enum_values.push_back("stick(auto)");
+    def->enum_values.push_back("stick(manual)");
     def->enum_labels.push_back(L("Normal (auto)"));
     def->enum_labels.push_back(L("Tree (auto)"));
     def->enum_labels.push_back(L("Normal (manual)"));
     def->enum_labels.push_back(L("Tree (manual)"));
+    // TRN Support type: thin columns with a contact cone, after the resin slicer DragonFruit.
+    def->enum_labels.push_back(L("Stick (auto)"));
+    def->enum_labels.push_back(L("Stick (manual)"));
     def->mode = comSimple;
     def->set_default_value(new ConfigOptionEnum<SupportType>(stNormalAuto));
 
@@ -8423,6 +8431,112 @@ void PrintConfigDef::init_fff_params()
     def->max = 2;
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionInt(0));
+
+    def = this->add("stick_support_tip_diameter", coFloat);
+    def->label = L("Contact tip diameter");
+    def->category = L("Support");
+    def->tooltip = L("Diameter of the tip of the contact cone, where a stick touches the object. "
+                     "A smaller tip leaves a smaller mark but holds less.");
+    def->sidetext = L("mm");
+    def->min = 0.2;
+    def->max = 5;
+    def->mode = comSimple;
+    def->set_default_value(new ConfigOptionFloat(0.8));
+
+    def = this->add("stick_support_tip_length", coFloat);
+    def->label = L("Contact cone length");
+    def->category = L("Support");
+    def->tooltip = L("Height of the cone that narrows from the shaft to the contact tip.");
+    def->sidetext = L("mm");
+    def->min = 0.2;
+    def->max = 20;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(1.5));
+
+    def = this->add("stick_support_shaft_diameter", coFloat);
+    def->label = L("Shaft diameter");
+    def->category = L("Support");
+    def->tooltip = L("Diameter of the shaft of each stick, from the contact cone down to its root.");
+    def->sidetext = L("mm");
+    def->min = 0.4;
+    def->max = 10;
+    def->mode = comSimple;
+    def->set_default_value(new ConfigOptionFloat(2.0));
+
+    def = this->add("stick_support_root_diameter", coFloat);
+    def->label = L("Root diameter");
+    def->category = L("Support");
+    def->tooltip = L("Diameter of the disk a stick stands on, on the build plate. A wider root holds the stick to the plate better.");
+    def->sidetext = L("mm");
+    def->min = 0.4;
+    def->max = 20;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(5.0));
+
+    def = this->add("stick_support_root_height", coFloat);
+    def->label = L("Root height");
+    def->category = L("Support");
+    def->tooltip = L("Height of the root disk. Above it, the root narrows into the shaft at 45 degrees. 0 leaves the shaft without a root.");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->max = 10;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(0.6));
+
+    def = this->add("stick_support_spacing", coFloat);
+    def->label = L("Contact spacing");
+    def->category = L("Support");
+    def->tooltip = L("Distance between the contacts on an overhang: along its edge and in the grid inside it. "
+                     "A smaller spacing places more sticks.");
+    def->sidetext = L("mm");
+    def->min = 1;
+    def->max = 50;
+    def->mode = comSimple;
+    def->set_default_value(new ConfigOptionFloat(5.0));
+
+    def = this->add("stick_support_branching", coBool);
+    def->label = L("Branches");
+    def->category = L("Support");
+    def->tooltip = L("Let a contact branch off onto a nearby stick instead of standing on the plate on its own.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(true));
+
+    def = this->add("stick_support_branch_angle", coInt);
+    def->label = L("Branch angle");
+    def->category = L("Support");
+    def->tooltip = L("Largest angle from the vertical of a branch, and of a joint that steps a stick around the object below.");
+    def->sidetext = u8"°";
+    def->min = 5;
+    def->max = 75;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionInt(40));
+
+    def = this->add("stick_support_branch_distance", coFloat);
+    def->label = L("Branch reach");
+    def->category = L("Support");
+    def->tooltip = L("Largest horizontal distance a branch or a joint covers.");
+    def->sidetext = L("mm");
+    def->min = 1;
+    def->max = 50;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(8.0));
+
+    def = this->add("stick_support_bracing", coBool);
+    def->label = L("Braces");
+    def->category = L("Support");
+    def->tooltip = L("Join neighbouring sticks with diagonal braces, so tall sticks do not sway or snap while printing.");
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionBool(true));
+
+    def = this->add("stick_support_brace_spacing", coFloat);
+    def->label = L("Brace spacing");
+    def->category = L("Support");
+    def->tooltip = L("Height between two braces of the same pair of sticks.");
+    def->sidetext = L("mm");
+    def->min = 1;
+    def->max = 100;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(10.0));
 
     def = this->add("tree_support_with_infill", coBool);
     def->label = L("Tree support with infill");

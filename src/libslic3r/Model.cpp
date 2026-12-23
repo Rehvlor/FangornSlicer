@@ -1397,6 +1397,7 @@ ModelObject& ModelObject::assign_copy(const ModelObject &rhs)
     this->sla_points_status           = rhs.sla_points_status;
     this->sla_drain_holes             = rhs.sla_drain_holes;
     this->brim_points                 = rhs.brim_points;
+    this->stick_support_points        = rhs.stick_support_points;
     this->layer_config_ranges         = rhs.layer_config_ranges;
     this->layer_height_profile        = rhs.layer_height_profile;
     this->printable                   = rhs.printable;
@@ -1440,6 +1441,7 @@ ModelObject& ModelObject::assign_copy(ModelObject &&rhs)
     this->sla_points_status           = std::move(rhs.sla_points_status);
     this->sla_drain_holes             = std::move(rhs.sla_drain_holes);
     this->brim_points                 = std::move(rhs.brim_points);
+    this->stick_support_points        = std::move(rhs.stick_support_points);
     this->layer_config_ranges         = std::move(rhs.layer_config_ranges);
     this->layer_height_profile        = std::move(rhs.layer_height_profile);
     this->printable                   = std::move(rhs.printable);
@@ -2246,6 +2248,7 @@ void ModelObject::convert_units(ModelObjectPtrs& new_objects, ConversionType con
     new_object->sla_drain_holes.clear();
     new_object->sla_points_status = sla::PointsStatus::NoPoints;
     new_object->brim_points.clear();
+    new_object->stick_support_points.clear();
     new_object->clear_volumes();
     new_object->input_file.clear();
 
@@ -2682,6 +2685,7 @@ ModelObjectPtrs ModelObject::merge_volumes(std::vector<int>& vol_indeces)
     upper->sla_drain_holes.clear();
     upper->sla_points_status = sla::PointsStatus::NoPoints;
     upper->brim_points.clear();
+    upper->stick_support_points.clear();
     upper->clear_volumes();
     upper->input_file.clear();
 
@@ -4629,6 +4633,11 @@ bool model_brim_points_data_changed(const ModelObject& mo, const ModelObject& mo
             return true;
     }
     return false;
+}
+
+bool model_stick_support_points_data_changed(const ModelObject& mo, const ModelObject& mo_new)
+{
+    return mo.stick_support_points != mo_new.stick_support_points;
 }
 
 bool model_has_multi_part_objects(const Model &model)

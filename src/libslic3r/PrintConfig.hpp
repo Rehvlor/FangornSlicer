@@ -414,11 +414,16 @@ enum SupportMaterialInterfacePattern {
 
 // BBS
 enum SupportType {
-    stNormalAuto, stTreeAuto, stNormal, stTree
+    stNormalAuto, stTreeAuto, stNormal, stTree, stStickAuto, stStick
 };
 inline bool is_tree(SupportType stype)
 {
     return std::set<SupportType>{stTreeAuto, stTree}.count(stype) != 0;
+};
+// Stick supports, after DragonFruit: contact cones on shafts, branches and braces.
+inline bool is_stick(SupportType stype)
+{
+    return stype == stStickAuto || stype == stStick;
 };
 inline bool is_tree_slim(SupportType type, SupportMaterialStyle style)
 {
@@ -426,7 +431,7 @@ inline bool is_tree_slim(SupportType type, SupportMaterialStyle style)
 };
 inline bool is_auto(SupportType stype)
 {
-    return std::set<SupportType>{stNormalAuto, stTreeAuto}.count(stype) != 0;
+    return std::set<SupportType>{stNormalAuto, stTreeAuto, stStickAuto}.count(stype) != 0;
 };
 
 enum SeamPosition {
@@ -1432,6 +1437,17 @@ PRINT_CONFIG_CLASS_DEFINE(
     ((ConfigOptionFloat,              tree_support_angle_slow))
     ((ConfigOptionInt,                tree_support_wall_count))
     ((ConfigOptionBool,               tree_support_auto_brim))
+    ((ConfigOptionFloat,              stick_support_tip_diameter))
+    ((ConfigOptionFloat,              stick_support_tip_length))
+    ((ConfigOptionFloat,              stick_support_shaft_diameter))
+    ((ConfigOptionFloat,              stick_support_root_diameter))
+    ((ConfigOptionFloat,              stick_support_root_height))
+    ((ConfigOptionFloat,              stick_support_spacing))
+    ((ConfigOptionBool,               stick_support_branching))
+    ((ConfigOptionInt,                stick_support_branch_angle))
+    ((ConfigOptionFloat,              stick_support_branch_distance))
+    ((ConfigOptionBool,               stick_support_bracing))
+    ((ConfigOptionFloat,              stick_support_brace_spacing))
     ((ConfigOptionFloat,              tree_support_brim_width))
     ((ConfigOptionBool,               detect_narrow_internal_solid_infill))
     // ((ConfigOptionBool,               adaptive_layer_height))

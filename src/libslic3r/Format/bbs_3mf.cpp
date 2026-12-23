@@ -250,6 +250,8 @@ const std::string ORCA_PARAMETRIC_SENT_FILE = "Metadata/orca_parametric_sent.jso
 const std::string PARAMETRIC_LINK_KEY = "parametric";
 const std::string LAYER_CONFIG_RANGES_FILE = "Metadata/layer_config_ranges.xml";
 const std::string BRIM_EAR_POINTS_FILE = "Metadata/brim_ear_points.txt";
+// One line per object: "object_id=<1 based index>|x y z x y z ...", in the object's coordinates.
+const std::string STICK_SUPPORT_POINTS_FILE = "Metadata/stick_support_points.txt";
 /*const std::string SLA_SUPPORT_POINTS_FILE = "Metadata/Slic3r_PE_sla_support_points.txt";
 const std::string SLA_DRAIN_HOLES_FILE = "Metadata/Slic3r_PE_sla_drain_holes.txt";*/
 const std::string CUSTOM_GCODE_PER_PRINT_Z_FILE = "Metadata/custom_gcode_per_layer.xml";
@@ -1038,6 +1040,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         typedef std::map<int, std::vector<coordf_t>> IdToLayerHeightsProfileMap;
         typedef std::map<int, t_layer_config_ranges> IdToLayerConfigRangesMap;
         typedef std::map<int, BrimPoints>             IdToBrimPointsMap;
+        typedef std::map<int, StickSupportPoints>     IdToStickSupportPointsMap;
         /*typedef std::map<int, std::vector<sla::SupportPoint>> IdToSlaSupportPointsMap;
         typedef std::map<int, std::vector<sla::DrainHole>> IdToSlaDrainHolesMap;*/
         using PathToEmbossShapeFileMap = std::map<std::string, std::shared_ptr<std::string>>;
@@ -1235,6 +1238,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         IdToLayerHeightsProfileMap m_layer_heights_profiles;
         IdToLayerConfigRangesMap m_layer_config_ranges;
         IdToBrimPointsMap m_brim_ear_points;
+        IdToStickSupportPointsMap m_stick_support_points;
         /*IdToSlaSupportPointsMap m_sla_support_points;
         IdToSlaDrainHolesMap    m_sla_drain_holes;*/
         PathToEmbossShapeFileMap m_path_to_emboss_shape_files;
@@ -1321,6 +1325,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         void _extract_sla_support_points_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat);
         void _extract_sla_drain_holes_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat);
         void _extract_brim_ear_points_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat);
+        void _extract_stick_support_points_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat);
 
         void _extract_custom_gcode_per_print_z_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat);
         void _extract_filament_sequence_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat);
@@ -1532,6 +1537,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         m_layer_heights_profiles.clear();
         m_layer_config_ranges.clear();
         m_brim_ear_points.clear();
+        m_stick_support_points.clear();
         //m_sla_support_points.clear();
         m_curr_metadata_name.clear();
         m_curr_characters.clear();
@@ -2049,6 +2055,9 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                     // extract slic3r config file
                     _extract_brim_ear_points_from_archive(archive, stat);
                 }
+                else if (boost::algorithm::iequals(name, STICK_SUPPORT_POINTS_FILE)) {
+                    _extract_stick_support_points_from_archive(archive, stat);
+                }
                 //BBS: disable SLA related files currently
                 /*else if (boost::algorithm::iequals(name, SLA_SUPPORT_POINTS_FILE)) {
                     // extract sla support points file
@@ -2292,6 +2301,9 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
             IdToBrimPointsMap::iterator obj_brim_points = m_brim_ear_points.find(object.second + 1);
             if (obj_brim_points != m_brim_ear_points.end())
                 model_object->brim_points = std::move(obj_brim_points->second);
+
+            if (auto obj_stick_points = m_stick_support_points.find(object.second + 1); obj_stick_points != m_stick_support_points.end())
+                model_object->stick_support_points = std::move(obj_stick_points->second);
 
             // m_sla_support_points are indexed by a 1 based model object index.
             /*IdToSlaSupportPointsMap::iterator obj_sla_support_points = m_sla_support_points.find(object.second + 1);
@@ -3234,6 +3246,42 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
             }
         }
     }
+    void _BBS_3MF_Importer::_extract_stick_support_points_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat)
+    {
+        if (stat.m_uncomp_size == 0)
+            return;
+        std::string buffer((size_t)stat.m_uncomp_size, 0);
+        if (mz_zip_reader_extract_to_mem(&archive, stat.m_file_index, (void*)buffer.data(), (size_t)stat.m_uncomp_size, 0) == 0) {
+            add_error("Error while reading stick support points data to buffer");
+            return;
+        }
+        std::vector<std::string> lines;
+        boost::split(lines, buffer, boost::is_any_of("\n"), boost::token_compress_on);
+        for (const std::string& line : lines) {
+            const size_t bar = line.find('|');
+            if (line.empty() || line.find("stick_support_points_format_version=") == 0)
+                continue;
+            if (bar == std::string::npos || line.compare(0, 10, "object_id=") != 0) {
+                add_error("Error while reading stick support points");
+                continue;
+            }
+            const int object_id = std::atoi(line.c_str() + 10);
+            if (object_id <= 0 || m_stick_support_points.count(object_id) != 0) {
+                add_error("Found invalid or duplicated stick support points");
+                continue;
+            }
+            std::vector<std::string> values;
+            const std::string        data = line.substr(bar + 1);
+            boost::split(values, data, boost::is_any_of(" "), boost::token_compress_on);
+            StickSupportPoints points;
+            for (size_t i = 0; i + 2 < values.size(); i += 3)
+                points.emplace_back(Vec3f(float(std::atof(values[i].c_str())), float(std::atof(values[i + 1].c_str())),
+                                          float(std::atof(values[i + 2].c_str()))));
+            if (!points.empty())
+                m_stick_support_points.insert({ object_id, std::move(points) });
+        }
+    }
+
     /*
     void _BBS_3MF_Importer::_extract_sla_support_points_from_archive(mz_zip_archive& archive, const mz_zip_archive_file_stat& stat)
     {
@@ -6389,6 +6437,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         bool _add_parametric_file_to_archive(mz_zip_archive& archive, const Model& model);
         bool _add_layer_config_ranges_file_to_archive(mz_zip_archive& archive, Model& model);
         bool _add_brim_ear_points_file_to_archive(mz_zip_archive& archive, Model& model);
+        bool _add_stick_support_points_file_to_archive(mz_zip_archive& archive, Model& model);
         bool _add_sla_support_points_file_to_archive(mz_zip_archive& archive, Model& model);
         bool _add_sla_drain_holes_file_to_archive(mz_zip_archive& archive, Model& model);
         bool _add_print_config_file_to_archive(mz_zip_archive& archive, const DynamicPrintConfig &config);
@@ -6819,6 +6868,11 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
             }
 
             if (!_add_brim_ear_points_file_to_archive(archive, model)) {
+                close_zip_writer(&archive);
+                return false;
+            }
+
+            if (!_add_stick_support_points_file_to_archive(archive, model)) {
                 close_zip_writer(&archive);
                 return false;
             }
@@ -8191,6 +8245,33 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
             }
         }
 
+        return true;
+    }
+
+    bool _BBS_3MF_Exporter::_add_stick_support_points_file_to_archive(mz_zip_archive& archive, Model& model)
+    {
+        std::string out;
+        char        buffer[128];
+        int         count = 0;
+        for (const ModelObject* object : model.objects) {
+            ++count;
+            if (object->stick_support_points.empty())
+                continue;
+            out += "object_id=" + std::to_string(count) + "|";
+            for (size_t i = 0; i < object->stick_support_points.size(); ++i) {
+                const Vec3f& p = object->stick_support_points[i].pos;
+                snprintf(buffer, sizeof(buffer), i == 0 ? "%f %f %f" : " %f %f %f", p.x(), p.y(), p.z());
+                out += buffer;
+            }
+            out += "\n";
+        }
+        if (out.empty())
+            return true;
+        out = "stick_support_points_format_version=0\n" + out;
+        if (!mz_zip_writer_add_mem(&archive, STICK_SUPPORT_POINTS_FILE.c_str(), (const void*)out.data(), out.length(), MZ_DEFAULT_COMPRESSION)) {
+            add_error("Unable to add stick support points file to archive");
+            return false;
+        }
         return true;
     }
 

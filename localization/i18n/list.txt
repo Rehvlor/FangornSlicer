@@ -324,6 +324,7 @@ src/slic3r/Utils/CrealityPrint.cpp
 src/slic3r/Utils/PrintHost.cpp
 src/slic3r/GUI/Jobs/OAuthJob.cpp
 src/slic3r/GUI/Gizmos/GLGizmoBrimEars.cpp
+src/slic3r/GUI/Gizmos/GLGizmoStickSupports.cpp
 src/slic3r/GUI/Gizmos/GLGizmoBrimEars.hpp
 src/slic3r/GUI/PartSkipDialog.cpp
 src/slic3r/GUI/PartSkipDialog.hpp

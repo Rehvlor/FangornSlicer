@@ -87,6 +87,7 @@ wxString toolbar_item_name(const std::string& id)
         {"measure", {L("Measure")}},
         {"assembly", {L_CONTEXT("Assemble", "Assembly tool"), "Assembly tool"}},
         {"brim_ears", {L("Brim Ears")}},
+        {"stick_supports", {L("Stick Supports")}},
     };
     const auto it = names.find(id);
     if (it == names.end())

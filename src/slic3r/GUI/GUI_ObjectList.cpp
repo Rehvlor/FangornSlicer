@@ -3474,6 +3474,8 @@ void ObjectList::merge(bool to_multipart_object, const wxDataViewItemArray& item
                 p.set_transform(transformation_matrix);
                 new_object->brim_points.push_back(p);
             }
+            for (const StickSupportPoint& p : object->stick_support_points)
+                new_object->stick_support_points.emplace_back((transformation_matrix * p.pos.cast<double>()).cast<float>());
         }
 
         //BBS: ensure on bed, and no need to center around origin
@@ -3492,6 +3494,8 @@ void ObjectList::merge(bool to_multipart_object, const wxDataViewItemArray& item
         for (auto& p : new_object->brim_points) {
             p.set_transform(new_object_inverse_matrix);
         }
+        for (StickSupportPoint& p : new_object->stick_support_points)
+            p.pos = (new_object_inverse_matrix * p.pos.cast<double>()).cast<float>();
         //BBS: notify it before remove
         notify_instance_updated(m_objects->size() - 1);
 

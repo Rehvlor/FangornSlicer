@@ -106,6 +106,7 @@ public:
         Assembly,
         Simplify,
         BrimEars,
+        StickSupports,
         //SlaSupports,
         // BBS
         //FaceRecognition,

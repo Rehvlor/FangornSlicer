@@ -2747,6 +2747,25 @@ msgstr ""
 msgid "Fix Model"
 msgstr ""
 
+#. TRN Fangorn CAD Design is the name of a program.
+msgid "Open in Fangorn CAD Design"
+msgstr ""
+
+msgid "Takes the selected objects to Fangorn CAD Design, each as a solid to drill, cut and combine"
+msgstr ""
+
+msgid "Open Fangorn CAD Design again"
+msgstr ""
+
+msgid "Opening Fangorn CAD Design…"
+msgstr ""
+
+msgid "Fangorn CAD Design could not be opened. Reinstall it and try again."
+msgstr ""
+
+msgid "Fangorn CAD Design was closed. The drawing is kept in the project."
+msgstr ""
+
 msgid "Open in Object Design"
 msgstr ""
 
@@ -28250,7 +28269,7 @@ msgstr ""
 msgid "Go to the Project tab"
 msgstr ""
 
-msgid "Go to the Object Design tab"
+msgid "Go to the Fangorn CAD Design tab"
 msgstr ""
 
 msgid "Go to the Calibration tab"

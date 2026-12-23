@@ -2,7 +2,6 @@
 
 #include "slic3r/GUI/Lazy.hpp"
 
-#include "libslic3r/CAD/ParametricModel.hpp"
 #include "libslic3r/ObjectID.hpp"
 #include "libslic3r/Point.hpp"
 #include "libslic3r/TriangleMesh.hpp"
@@ -10,108 +9,89 @@
 #include <wx/panel.h>
 #include <wx/string.h>
 
-#include <boost/thread/condition_variable.hpp>
-#include <boost/thread/mutex.hpp>
-#include <boost/thread/thread.hpp>
 #include <nlohmann/json.hpp>
 
-#include <atomic>
-#include <deque>
-#include <functional>
 #include <map>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
-class wxWebView;
-class wxWebViewEvent;
+class wxButton;
+class wxSizeEvent;
+class wxStaticText;
 class wxWindow;
 
 namespace Slic3r { namespace GUI {
 
-struct Prepared; // an object on its way to the page
+struct Prepared;     // an object on its way to the drawing
+class FangornCadLink; // the pipes to the program and the program itself
 
-// The Object Design tab: hosts the page in resources/web/parametrics, runs the geometry kernel for it
-// on a worker thread, and connects it to the project and the plate (docs/HLSD/parametrics-tab.md).
+// The Fangorn CAD Design tab. Fangorn CAD Design is a program of its own, installed apart from this one; the
+// tab shows its window inside it and connects it to the project and the plate: it keeps the drawing in the
+// project, puts the solids it sends on the plate and takes objects of the plate to it
+// (docs/HLSD/fangorn-cad-tab.md). Without the program installed the tab is not there.
 class ParametricPanel : public wxPanel, public LazyInstance<ParametricPanel>
 {
 public:
     explicit ParametricPanel(wxWindow* parent);
     ~ParametricPanel() override;
 
+    // The program, where its installer put it; empty when it is not installed.
+    static wxString program_path();
+    static bool     available() { return !program_path().empty(); }
+
     bool Show(bool show = true) override;
 
-    // Stops the worker. Called before the window goes away.
+    // Stops the program. Called before the window goes away.
     void shutdown();
-    // Shows the drawing of the open project if it is not the one on the page.
+    // Shows the drawing of the open project if it is not the one in the program.
     void sync_project();
     // Opens the tab with a new drawing of objects of the plate, by object and instance index, each a solid
     // of its own to work on. Objects sent from one drawing open in it again, with all its steps, and the
     // body of the first one is selected.
     static void take_from_plate(const std::vector<std::pair<int, int>>& objects);
 
+    // A body the program made, at printing quality.
+    struct Body
+    {
+        std::string  id; // of the feature that started it; stable across edits
+        std::string  name;
+        TriangleMesh mesh;
+    };
+
 private:
-    void create_browser();
-    void on_script_message(wxWebViewEvent& event);
+    void start();
+    void on_size(wxSizeEvent& event);
+    void fit_child();
     void handle(const nlohmann::json& message);
+    void ended();
 
-    void post(const nlohmann::json& message);
-    void post_text(const wxString& text, bool error = false);
-
+    void post(nlohmann::json message);
     void send_project();
-    void send_text_outlines(const nlohmann::json& message);
-    void build(const nlohmann::json& message);
     void store(const nlohmann::json& message);
-    void commit(const nlohmann::json& document);
     // `document` is the drawing they were made from, which the objects are linked to.
-    void put_on_plate(const nlohmann::json& document, std::vector<ParametricModel::BodyMesh> bodies);
-    void export_solids(const nlohmann::json& document, bool step);
-    void separate(const nlohmann::json& message);
-    void open_drawing();
-    // Adds the objects of model files to the drawing.
-    void import_files();
+    void put_on_plate(const nlohmann::json& document, std::vector<Body> bodies);
     static void send_objects(std::vector<Prepared> objects, bool append);
-    // Opens the tab and gives the page `message`, now or once it is ready.
+    // Opens the tab and gives the program `message`, now or once it is ready.
     static void show_on_page(nlohmann::json message);
-    void save_drawing(const nlohmann::json& document);
 
-    // Runs `work` on the worker thread, after what was queued before it, then what it returns on the
-    // GUI thread unless the panel is gone by then.
-    using Reply = std::function<void()>;
-    using Work  = std::function<Reply(ParametricModel&)>;
-    void run(Work work);
-
-    wxWebView* m_browser{ nullptr };
-    wxString   m_url;
-    bool       m_page_ready{ false };
-    bool       m_reset_on_show{ false };
-    // Changes with the project, so that a message the page sent about the previous one is dropped.
+    std::shared_ptr<int>            m_alive{ std::make_shared<int>(0) }; // gone with the panel
+    std::unique_ptr<FangornCadLink> m_link;
+    void*                           m_child{ nullptr }; // the program's window, once it is ready
+    bool                            m_ready{ false };
+    wxStaticText*                   m_note{ nullptr };
+    wxButton*                       m_restart{ nullptr };
+    // Changes with the project, so that a message the program sent about the previous one is dropped.
     int         m_generation{ 0 };
-    std::string m_shown; // the drawing on the page, as stored in the project
+    std::string m_shown; // the drawing in the program, as stored in the project
     // Objects made from a body in this session, or taken into it, by "<drawing>/<body>".
     std::map<std::string, ObjectID> m_objects;
     // What an object was when it was taken: its rotation and scale are part of its shape in the drawing.
     struct Taken { std::shared_ptr<const TriangleMesh> mesh; Transform3d matrix; };
     std::map<std::string, Taken> m_taken;
-    // For the page, once it is ready.
-    nlohmann::json m_waiting;
-
-    // Shared with the thread, which may outlive the panel when the kernel does not come back.
-    struct Queue
-    {
-        ParametricModel           model; // worker thread only
-        boost::mutex              mutex;
-        boost::condition_variable wake;
-        std::deque<Work>          jobs;
-        bool                      stop{ false };
-        std::atomic<bool>         gone{ false };
-    };
-    static void reply(const std::shared_ptr<Queue>& queue, Reply reply);
-    static void worker_loop(const std::shared_ptr<Queue>& queue, const Reply& failed);
-
-    std::shared_ptr<Queue> m_queue{ std::make_shared<Queue>() };
-    boost::thread          m_worker;
+    // For the program, once it is ready.
+    std::vector<nlohmann::json> m_waiting;
 };
 
 }} // namespace Slic3r::GUI

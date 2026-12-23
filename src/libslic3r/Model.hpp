@@ -391,7 +391,7 @@ public:
     //BBS: add module name for assemble
     std::string             module_name;
     std::string             input_file;    // XXX: consider fs::path
-    // The body of an Object Design drawing this object was sent from, as "<drawing uid>/<body id>". The
+    // The body of a Fangorn CAD Design drawing this object was sent from, as "<drawing uid>/<body id>". The
     // drawing is kept in Model::parametric_sent, so that the object can be edited there again. Empty otherwise.
     std::string             parametric_link;
     // Instances of this ModelObject. Each instance defines a shift on the print bed, rotation around the Z axis and a uniform scaling.
@@ -1786,7 +1786,7 @@ public:
     // the 3MF as Metadata/orca_cad.bin. Empty for non-CAD projects.
     std::string cad_recipe;
 
-    // The drawing of the Parametrics tab (a JSON document, see docs/HLSD/parametrics-tab.md), stored
+    // The drawing of the Parametrics tab (a JSON document, see docs/HLSD/fangorn-cad-tab.md), stored
     // in the 3MF as Metadata/orca_parametric.json. Empty in projects without one.
     std::string parametric_recipe;
     // The drawings bodies were sent to the plate from, by their uid, so that an object linked to one by

@@ -1010,8 +1010,6 @@ if (SLIC3R_CAD)
         GUI/CAD/DesignOffer.hpp
         GUI/CAD/ParametricPanel.cpp
         GUI/CAD/ParametricPanel.hpp
-        GUI/CAD/ParametricStrings.cpp
-        GUI/CAD/ParametricStrings.hpp
         GUI/CAD/DesignInteraction.hpp
         GUI/CAD/SketchInlineEditor.cpp
         GUI/CAD/SketchInlineEditor.hpp

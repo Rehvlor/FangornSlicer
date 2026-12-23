@@ -1114,7 +1114,10 @@ wxMenuItem* MenuFactory::append_menu_item_fix_through_cgal(wxMenu* menu)
 void MenuFactory::append_menu_item_object_design(wxMenu* menu)
 {
 #ifdef SLIC3R_CAD
-    append_menu_item(menu, wxID_ANY, _L("Open in Object Design"), _L("Takes the selected objects to the Object Design tab, each as a solid to drill, cut and combine"),
+    if (!ParametricPanel::available())
+        return;
+    // TRN Fangorn CAD Design is the name of a program.
+    append_menu_item(menu, wxID_ANY, _L("Open in Fangorn CAD Design"), _L("Takes the selected objects to Fangorn CAD Design, each as a solid to drill, cut and combine"),
         [](wxCommandEvent&) {
             // Each instance selected, in the order of the objects.
             std::vector<std::pair<int, int>> chosen;

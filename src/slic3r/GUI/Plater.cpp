@@ -10534,7 +10534,7 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
             if (is_project_file) {
                 q->model().cad_recipe = model.cad_recipe;
                 loaded_cad_recipe     = !model.cad_recipe.empty();
-                // The same for the drawing of the Object Design tab.
+                // The same for the drawing of the Fangorn CAD Design tab.
                 q->model().parametric_recipe = model.parametric_recipe;
                 q->model().parametric_sent   = model.parametric_sent;
                 loaded_parametric_recipe     = !model.parametric_recipe.empty();
@@ -16987,7 +16987,7 @@ void Plater::load_project(wxString const& filename2,
     wxGetApp().preset_bundle->export_selections(*wxGetApp().app_config);
 
     // Nothing was loaded when res is empty, unless the project holds only a Design-tab model or a drawing
-    // of the Object Design tab, which load no objects but a recipe.
+    // of the Fangorn CAD Design tab, which load no objects but a recipe.
     const bool loaded = !res.empty() || !model().cad_recipe.empty() || !model().parametric_recipe.empty();
     if (loaded && !loaded_published && (load_restore || !(strategy & LoadStrategy::Silence))) {
         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << __LINE__ << " call set_project_filename: " << (load_restore ? originfile : filename);
@@ -21809,7 +21809,7 @@ void Plater::export_toolpaths_to_obj(const wxString& output_path) const
 }
 
 bool Plater::is_empty_project() {
-    // A project can hold just a drawing of the Object Design tab.
+    // A project can hold just a drawing of the Fangorn CAD Design tab.
     return model().objects.empty() && model().parametric_recipe.empty();
 }
 bool Plater::is_multi_extruder_ams_empty()

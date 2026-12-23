@@ -2833,6 +2833,31 @@ msgstr "Solta automaticamente o objeto selecionado na placa de impressão."
 msgid "Fix Model"
 msgstr "Corrigir Modelo"
 
+#. TRN Fangorn CAD Design is the name of a program.
+# AI Translated
+msgid "Open in Fangorn CAD Design"
+msgstr "Levar para o Fangorn CAD Design"
+
+# AI Translated
+msgid "Takes the selected objects to Fangorn CAD Design, each as a solid to drill, cut and combine"
+msgstr "Leva os objetos selecionados para o Fangorn CAD Design, cada um como um sólido para furar, cortar e combinar"
+
+# AI Translated
+msgid "Open Fangorn CAD Design again"
+msgstr "Abrir o Fangorn CAD Design de novo"
+
+# AI Translated
+msgid "Opening Fangorn CAD Design…"
+msgstr "Abrindo o Fangorn CAD Design…"
+
+# AI Translated
+msgid "Fangorn CAD Design could not be opened. Reinstall it and try again."
+msgstr "Não foi possível abrir o Fangorn CAD Design. Reinstale-o e tente de novo."
+
+# AI Translated
+msgid "Fangorn CAD Design was closed. The drawing is kept in the project."
+msgstr "O Fangorn CAD Design foi fechado. O desenho continua guardado no projeto."
+
 # AI Translated
 msgid "Open in Object Design"
 msgstr "Levar para o Design de Objetos"
@@ -31597,8 +31622,8 @@ msgid "Go to the Project tab"
 msgstr "Ir para a aba Projeto"
 
 # AI Translated
-msgid "Go to the Object Design tab"
-msgstr "Ir para a aba Design de Objetos"
+msgid "Go to the Fangorn CAD Design tab"
+msgstr "Ir para a aba Fangorn CAD Design"
 
 # AI Translated
 msgid "Go to the Calibration tab"

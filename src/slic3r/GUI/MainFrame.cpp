@@ -1742,9 +1742,12 @@ void MainFrame::init_tabpanel() {
     m_tabpanel->AddPage(TAB_ID_PROJECT, m_project_page, _L("Project"), "tab_auxiliary_active");
 
 #ifdef SLIC3R_CAD
-    m_parametric_page = new LazyPage<ParametricPanel>(m_tabpanel, TAB_ID_PARAMETRIC, 70);
-    m_lazy_pages.push_back(m_parametric_page);
-    m_tabpanel->AddPage(TAB_ID_PARAMETRIC, m_parametric_page, _L("Object Design"), "tab_parametric_active");
+    // Fangorn CAD Design is a program of its own: the tab is there when it is installed.
+    if (ParametricPanel::available()) {
+        m_parametric_page = new LazyPage<ParametricPanel>(m_tabpanel, TAB_ID_PARAMETRIC, 70);
+        m_lazy_pages.push_back(m_parametric_page);
+        m_tabpanel->AddPage(TAB_ID_PARAMETRIC, m_parametric_page, "Fangorn CAD Design", "tab_parametric_active");
+    }
 #endif
 
     // show_device() removes this tab for printers without the Bambu device tab, and the page

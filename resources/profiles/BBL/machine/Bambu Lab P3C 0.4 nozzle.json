@@ -38,7 +38,6 @@
 		"Direct Drive Standard,Direct Drive High Flow"
 	],
 	"fan_direction": "left",
-	"handle_hotend_as_extruder": "1",
 	"hotend_cooling_rate": [
 		"2",
 		"2"

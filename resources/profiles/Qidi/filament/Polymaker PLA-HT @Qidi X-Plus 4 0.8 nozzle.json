@@ -1,0 +1,20 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA-HT @Qidi X-Plus 4 0.8 nozzle",
+	"inherits": "Polymaker PLA-HT@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "Pkq7pQ2fmQVFjRLz",
+	"instantiation": "true",
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"pressure_advance": [
+		"0.012"
+	],
+	"compatible_printers": [
+		"Qidi X-Plus 4 0.8 nozzle"
+	]
+}

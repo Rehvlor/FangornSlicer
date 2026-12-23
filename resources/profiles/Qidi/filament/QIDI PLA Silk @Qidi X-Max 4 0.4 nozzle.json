@@ -1,0 +1,44 @@
+{
+	"type": "filament",
+	"name": "QIDI PLA Silk @Qidi X-Max 4 0.4 nozzle",
+	"inherits": "QIDI PLA Silk@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "x5vQ80cp75PNcPwV",
+	"instantiation": "true",
+	"close_additional_fan_first_x_layers": [
+		"3"
+	],
+	"fan_cooling_layer_time": [
+		"100"
+	],
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"filament_max_volumetric_speed": [
+		"10"
+	],
+	"filament_retraction_length": [
+		"0.4"
+	],
+	"filament_wipe_distance": [
+		"1"
+	],
+	"filament_wipe": [
+		"1"
+	],
+	"filament_z_hop_types": [
+		"Spiral Lift"
+	],
+	"pressure_advance": [
+		"0.024"
+	],
+	"slow_down_layer_time": [
+		"10"
+	],
+	"compatible_printers": [
+		"Qidi X-Max 4 0.4 nozzle"
+	]
+}

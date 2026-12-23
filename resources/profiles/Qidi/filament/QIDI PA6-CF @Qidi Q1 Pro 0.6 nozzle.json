@@ -1,0 +1,20 @@
+{
+	"type": "filament",
+	"name": "QIDI PA6-CF @Qidi Q1 Pro 0.6 nozzle",
+	"inherits": "QIDI PA6-CF@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "Y4Zj8EwXn6FAu76z",
+	"instantiation": "true",
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"slow_down_layer_time": [
+		"8"
+	],
+	"compatible_printers": [
+		"Qidi Q1 Pro 0.6 nozzle"
+	]
+}

@@ -1,0 +1,28 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA-HT @X3 0.2 nozzle",
+	"inherits": "Polymaker PLA-HT@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "Hq8OBnWv4GBEcaej",
+	"instantiation": "true",
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flow_ratio": [
+		"0.99"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"filament_max_volumetric_speed": [
+		"2"
+	],
+	"pressure_advance": [
+		"0.057"
+	],
+	"compatible_printers": [
+		"Qidi X-Max 3 0.2 nozzle",
+		"Qidi X-Plus 3 0.2 nozzle",
+		"Qidi X-Smart 3 0.2 nozzle"
+	]
+}

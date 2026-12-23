@@ -1,0 +1,32 @@
+{
+	"type": "filament",
+	"name": "QIDI UltraPA @Qidi X-Plus 4 0.4 nozzle",
+	"inherits": "QIDI UltraPA@Q2-Series",
+	"from": "system",
+	"setting_id": "1cGkU28qptWINbCJ",
+	"instantiation": "true",
+	"additional_fan_full_speed_layer": [
+		"0"
+	],
+	"close_additional_fan_first_x_layers": [
+		"3"
+	],
+	"filament_cooling_before_tower": [
+		"0"
+	],
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_extruder_compatibility": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"filament_prime_volume": [
+		"30"
+	],
+	"compatible_printers": [
+		"Qidi X-Plus 4 0.4 nozzle"
+	]
+}

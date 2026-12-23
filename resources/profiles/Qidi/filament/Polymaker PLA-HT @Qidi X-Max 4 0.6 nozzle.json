@@ -1,0 +1,44 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA-HT @Qidi X-Max 4 0.6 nozzle",
+	"inherits": "Polymaker PLA-HT@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "FPv2ip0wu7ULrt6t",
+	"instantiation": "true",
+	"close_additional_fan_first_x_layers": [
+		"3"
+	],
+	"eng_plate_temp_initial_layer": [
+		"55"
+	],
+	"eng_plate_temp": [
+		"55"
+	],
+	"fan_cooling_layer_time": [
+		"100"
+	],
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"pressure_advance": [
+		"0.019"
+	],
+	"textured_plate_temp_initial_layer": [
+		"55"
+	],
+	"textured_plate_temp": [
+		"55"
+	],
+	"compatible_printers": [
+		"Qidi X-Max 4 0.6 nozzle"
+	]
+}

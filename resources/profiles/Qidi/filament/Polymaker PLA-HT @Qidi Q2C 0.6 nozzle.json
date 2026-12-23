@@ -1,0 +1,23 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA-HT @Qidi Q2C 0.6 nozzle",
+	"inherits": "Polymaker PLA-HT@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "vV21eYLZVZVKF5al",
+	"instantiation": "true",
+	"close_additional_fan_first_x_layers": [
+		"3"
+	],
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"pressure_advance": [
+		"0.019"
+	],
+	"compatible_printers": [
+		"Qidi Q2C 0.6 nozzle"
+	]
+}

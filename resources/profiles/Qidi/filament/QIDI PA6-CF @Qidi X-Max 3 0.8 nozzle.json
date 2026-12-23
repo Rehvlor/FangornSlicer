@@ -1,0 +1,29 @@
+{
+	"type": "filament",
+	"name": "QIDI PA6-CF @Qidi X-Max 3 0.8 nozzle",
+	"inherits": "QIDI PA6-CF@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "Pqry58dCpFRpWUMD",
+	"instantiation": "true",
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"nozzle_temperature_initial_layer": [
+		"290"
+	],
+	"nozzle_temperature": [
+		"290"
+	],
+	"pressure_advance": [
+		"0.01"
+	],
+	"slow_down_layer_time": [
+		"8"
+	],
+	"compatible_printers": [
+		"Qidi X-Max 3 0.8 nozzle"
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"type": "filament",
+	"name": "QIDI PLA Silk @Qidi X-Max 3 0.6 nozzle",
+	"inherits": "QIDI PLA Silk@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "5jQje9UWRygZJwCD",
+	"instantiation": "true",
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"nozzle_temperature_initial_layer": [
+		"230"
+	],
+	"nozzle_temperature": [
+		"230"
+	],
+	"pressure_advance": [
+		"0.016"
+	],
+	"compatible_printers": [
+		"Qidi X-Max 3 0.6 nozzle"
+	]
+}

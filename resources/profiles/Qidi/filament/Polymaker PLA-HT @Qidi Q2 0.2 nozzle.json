@@ -1,0 +1,26 @@
+{
+	"type": "filament",
+	"name": "Polymaker PLA-HT @Qidi Q2 0.2 nozzle",
+	"inherits": "Polymaker PLA-HT@X-Plus 5-Series",
+	"from": "system",
+	"setting_id": "gNeW8XmT5uLXiKmt",
+	"instantiation": "true",
+	"close_additional_fan_first_x_layers": [
+		"3"
+	],
+	"filament_preheat_temperature_delta": [
+		"0"
+	],
+	"filament_flush_temp_fast": [
+		"0"
+	],
+	"filament_max_volumetric_speed": [
+		"2"
+	],
+	"pressure_advance": [
+		"0.062"
+	],
+	"compatible_printers": [
+		"Qidi Q2 0.2 nozzle"
+	]
+}

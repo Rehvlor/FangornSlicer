@@ -330,7 +330,7 @@ TEST_CASE("Native command icons resolve to shipped SVGs", "[ActionSource][SpeedD
                               Expected{"import_file", "menu_open"},
                               Expected{"help_open_config_folder", "open_project"},
                               Expected{"help_check_updates", "refresh"},
-                              Expected{"help_about", "OrcaSlicer_gradient_circle"},
+                              Expected{"help_about", "FangornSlicer_gradient_circle"},
                               Expected{"go_to_tab", ""}}) {
         INFO(e.key);
         const std::unique_ptr<AppAction> action = speed_dial_action(e.key);

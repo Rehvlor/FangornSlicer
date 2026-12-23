@@ -8,7 +8,7 @@
 // ---------------------------------------------------------------------------
 // VoiceOver / Voice Control accessibility for custom-drawn controls.
 //
-// OrcaSlicer renders its dialog controls with a plain wxNSView (backed by wxWindow),
+// FangornSlicer renders its dialog controls with a plain wxNSView (backed by wxWindow),
 // which assistive technologies neither name nor identify. The NSAccessibility
 // attributes of those views are configured through AppKit's instance-scoped setters
 // (setAccessibilityRole:, setAccessibilityTitle:, setAccessibilityEnabled:,

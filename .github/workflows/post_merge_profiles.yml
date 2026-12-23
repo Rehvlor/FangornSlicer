@@ -91,8 +91,8 @@ env:
   TOOL_REPO: ${{ github.repository }}
   TOOL_ASSET: generate_system_cache_Linux_Ubuntu2404_nightly
   # Where per-vendor ZIP assets are published; OrcaCloud's OTA reads this repo.
-  PROFILES_OWNER: OrcaSlicer
-  PROFILES_REPO: orcaslicer-profiles
+  PROFILES_OWNER: FangornSlicer
+  PROFILES_REPO: fangornslicer-profiles
 
 jobs:
   publish_profile_caches:
@@ -109,7 +109,7 @@ jobs:
         with:
           # Enough history to reach github.event.before for the changed-vendor
           # diff on a normal push; deeper pushes fall back to HEAD^..HEAD in the
-          # step below. fetch-depth: 0 would clone all of OrcaSlicer's history.
+          # step below. fetch-depth: 0 would clone all of FangornSlicer's history.
           fetch-depth: 50
 
       - name: Resolve changed vendors

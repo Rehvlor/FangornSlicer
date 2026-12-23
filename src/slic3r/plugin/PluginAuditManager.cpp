@@ -899,9 +899,9 @@ std::vector<std::string> PluginAuditManager::default_denied_filenames()
 bool PluginAuditManager::is_denied_filename(const boost::filesystem::path& candidate) const
 {
     // Match on the base name alone, with no path resolution.  Traversal is handled for free,
-    // because filename() of data_dir()/plugins/../OrcaSlicer.conf is already "OrcaSlicer.conf",
+    // because filename() of data_dir()/plugins/../FangornSlicer.conf is already "FangornSlicer.conf",
     // and the prefix rule covers the .bak/.tmp companions that hold the same secrets plus Windows
-    // alternate data streams ("OrcaSlicer.conf:stream").  A plugin that launders a denied file
+    // alternate data streams ("FangornSlicer.conf:stream").  A plugin that launders a denied file
     // through a symlink, a hardlink, a subprocess, or a Windows 8.3 short name is out of scope
     // (see the design doc): this blocks direct access, not an actively evasive plugin.
     const std::string filename = candidate.filename().string();
@@ -962,7 +962,7 @@ bool PluginAuditManager::is_denied_path_keyword(const boost::filesystem::path& c
     const fs::path canon = canonical_for_comparison(candidate);
 
     // The app's data folder can itself sit below a component named like one of the keywords
-    // without being one: Flatpak keeps it under <home>/.var/app/<app-id>/config/OrcaSlicer, and
+    // without being one: Flatpak keeps it under <home>/.var/app/<app-id>/config/FangornSlicer, and
     // the sandbox's home layout is not ours to change.  A keyword above data_dir() therefore says
     // nothing about what a plugin may reach inside it, so inside data_dir() the keywords apply to
     // the suffix below data_dir() only.  Everywhere else -- resources_dir() with the bundled
@@ -2838,10 +2838,10 @@ wxString audit_message(AuditEventCategory category, const wxString& plugin_name,
     case AuditEventCategory::Threading:
         return wxString::Format(_L("Plugin \"%s\" is requesting permission to create a thread."), plugin_name);
     case AuditEventCategory::Tools:
-        // TRN %s is the plugin's name. "OrcaSlicer's tools" are the commands AI agents call (MCP tools).
-        return wxString::Format(_L("Plugin \"%s\" asks to call OrcaSlicer's tools, as AI agents do. With them it can change your "
+        // TRN %s is the plugin's name. "FangornSlicer's tools" are the commands AI agents call (MCP tools).
+        return wxString::Format(_L("Plugin \"%s\" asks to call FangornSlicer's tools, as AI agents do. With them it can change your "
                                    "project, presets and files, run post-processing scripts and other programs, work in "
-                                   "OrcaSlicer's window while you use it, and answer dialogs, permission requests included, "
+                                   "FangornSlicer's window while you use it, and answer dialogs, permission requests included, "
                                    "so it can also give itself any other permission.\n\n"
                                    "Allow it only for a plugin you trust."),
                                 plugin_name);
@@ -4691,7 +4691,7 @@ void PluginAuditManager::install_hook()
     // Categorical denies on top of the exact-name list above: a path a plugin reaches must not
     // have a "secret", "cert"(ificate), or "conf"(ig) component below data_dir() -- or anywhere
     // in the path outside data_dir(), whose own location may legitimately contain one (Flatpak
-    // keeps it under .../config/OrcaSlicer). This holds regardless of which allowed root the
+    // keeps it under .../config/FangornSlicer). This holds regardless of which allowed root the
     // path happens to sit inside. default_denied_path_keywords() is the single source of this
     // list; the tests seed from it too.
     for (const auto& keyword : default_denied_path_keywords())

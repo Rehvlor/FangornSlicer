@@ -624,7 +624,7 @@ and sketch_edit_failed_replace and action_pick_replay each replay their exported
 Prepare, so each then shows the Design tab again in `reset_view()`'s camera (`CadGui.show_design()`): replace to press
 New Design on the tab's ribbon, and the two replays to start where their live session ran: a Design tab action, such
 as the pick action_pick_replay replays, runs only on that tab. confirm_refused_add presses Commit to Plate by its
-label in assembly mode, the mode the folder keeps while no one picks another from the button's list. A Speed Dial pick names its action with its source, OrcaSlicer, so an action
+label in assembly mode, the mode the folder keeps while no one picks another from the button's list. A Speed Dial pick names its action with its source, FangornSlicer, so an action
 of the same title that a plugin left in the folder adds is not taken. The dial closes when another window takes the
 focus, as it does for a person, and on a desktop the sweep's apps share, another test's app opening a dialog or
 starting takes it: `checks.dial_pick()` then opens the dial again and picks again, until the pick is taken or 90 s

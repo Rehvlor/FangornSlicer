@@ -1,6 +1,6 @@
 # MCP harness
 
-`orca_mcp.py` launches OrcaSlicer with its MCP server and talks to it, from a shell or from
+`orca_mcp.py` launches FangornSlicer with its MCP server and talks to it, from a shell or from
 Python. It uses only the standard library. `docs/HLSD/mcp-server.md` covers the server, and
 `docs/HLSD/mcp-tools.md` its commands.
 
@@ -8,7 +8,7 @@ Python. It uses only the standard library. `docs/HLSD/mcp-server.md` covers the 
 
 | Command | What it does |
 |---|---|
-| `launch [--headless [kwin\|gnome-shell] \| --xvfb] [--cad] [--unrestricted-scripts] [--printer "<model>@<nozzle>"] [--vendor V] [--filament F] [--datadir DIR] [--port N] [--bin PATH] [--print-config] [-- app args]` | Start OrcaSlicer with `--mcp`, wait until it is ready, print the session |
+| `launch [--headless [kwin\|gnome-shell] \| --xvfb] [--cad] [--unrestricted-scripts] [--printer "<model>@<nozzle>"] [--vendor V] [--filament F] [--datadir DIR] [--port N] [--bin PATH] [--print-config] [-- app args]` | Start FangornSlicer with `--mcp`, wait until it is ready, print the session |
 | `call TOOL ['<json args>'] [--wait]` | Call a tool and print its JSON result; `--wait` follows a returned job to its result |
 | `tools` | List the tools, with the first line of each description |
 | `widgets ['<json args>']` | Print the `widget_list` tree |
@@ -17,7 +17,7 @@ Python. It uses only the standard library. `docs/HLSD/mcp-server.md` covers the 
 | `stop` | Stop the app and its private display, and remove the session |
 
 `launch` creates a fresh temporary datadir unless you pass `--datadir`. It seeds the datadir with
-an `OrcaSlicer.conf` that has a finished setup wizard and one printer and filament (by default the
+an `FangornSlicer.conf` that has a finished setup wizard and one printer and filament (by default the
 Custom vendor's Generic Klipper Printer 0.4 nozzle with Generic PLA, so a first start copies no other vendor's
 profiles; `--vendor V --printer "<model>@<nozzle>"` seeds another, its preset named as the vendor's profiles name
 it, with `--filament` or the model's first default filament), with update checks and daily tips turned off, and with the Orca Cloud login kept
@@ -29,7 +29,7 @@ screen, and the tests' views and screenshots all have one size; the tests that s
 the same 1600×900. `--cad` starts the app with
 `--cad`, which turns the Design (CAD) tab on for that run, and with it its commands, and
 `--unrestricted-scripts` starts it with `--unrestricted-scripts`, which lets Python scripts
-(`script_run`) run unrestricted for that run. Neither writes the datadir's `OrcaSlicer.conf`, and a later
+(`script_run`) run unrestricted for that run. Neither writes the datadir's `FangornSlicer.conf`, and a later
 launch without them has the settings the datadir holds. The token comes from
 `ORCA_MCP_TOKEN` or is generated, and it reaches the app through the environment, not the command
 line. On Linux, `launch` also sets `SSL_CERT_FILE`, so a fresh datadir doesn't prompt for a CA
@@ -38,10 +38,10 @@ with Yes, as it waits for the app to be ready: an unattended launch has no perso
 to the prompt to restore unsaved items, which opens when the last app on the datadir was ended with a project
 unsaved, so a launch always starts on an empty project. On
 Windows, it gives the instance its own WebView2 profile in the datadir, apart from the one
-your own OrcaSlicer uses, and finds `build-clang\src\Release\orca-slicer.exe` as well; run the
+your own FangornSlicer uses, and finds `build-clang\src\Release\fangorn-slicer.exe` as well; run the
 commands as `python tools/mcp/orca_mcp.py …`. On macOS, it finds the app bundle's binary under
 `build/arm64`, `build/x86_64`, `build/universal` or `build`: the bundle the CMake target builds in
-`src/Release`, or the one `build_release_macos.sh` assembles in `OrcaSlicer`. The app opens on the
+`src/Release`, or the one `build_release_macos.sh` assembles in `FangornSlicer`. The app opens on the
 desktop and takes focus while it starts, and needs no CA-bundle setting.
 
 On Linux, `--headless` and `--xvfb` keep the app off your desktop, on a private screen of
@@ -103,7 +103,7 @@ rounds a reply's numbers for an agent to read (4 decimals, or 3 significant digi
 unchanged. With `ORCA_MCP_CALL_LOG` set to a file, every call appends a JSON line with its tool, its
 time in milliseconds and whether it succeeded, which shows where a test spends its time.
 
-To drive an OrcaSlicer that is already running with the MCP server on (`--mcp`, or "MCP server"
+To drive an FangornSlicer that is already running with the MCP server on (`--mcp`, or "MCP server"
 under AI features in Preferences), attach to it through its datadir instead of a port and token:
 
 ```python
@@ -114,9 +114,9 @@ orca.call_command("construct_helix", radius=10, pitch=3, height=30)
 ```
 
 `from_datadir()` reads the port and token from `<datadir>/mcp/server.json`, which the server writes
-when it starts. Without a datadir it takes `default_datadir()`: `%APPDATA%\OrcaSlicer` on Windows,
-`~/Library/Application Support/OrcaSlicer` on macOS, `$XDG_CONFIG_HOME/OrcaSlicer` (or
-`~/.config/OrcaSlicer`) on Linux. A portable install keeps its datadir in `data_dir` beside the
+when it starts. Without a datadir it takes `default_datadir()`: `%APPDATA%\FangornSlicer` on Windows,
+`~/Library/Application Support/FangornSlicer` on macOS, `$XDG_CONFIG_HOME/FangornSlicer` (or
+`~/.config/FangornSlicer`) on Linux. A portable install keeps its datadir in `data_dir` beside the
 binary (beside the `.app` on macOS) and is found only when that datadir is given, or the binary as
 `from_datadir(exe=...)`; a symlink to the binary is resolved on Linux, as the app resolves its own,
 and taken as it is on Windows, as the app takes it. On macOS it is taken as it is, as the stdio
@@ -136,7 +136,7 @@ Design commands with what each does, and `tool_describe {tool}` gives one's manu
 ## The skill's list of actions
 
 `gen_skill_reference.py <skills-checkout> [--check]` writes
-`skills/orcaslicer-mcp-skills/references/actions.md` in a checkout of the orcaslicer-mcp-skills repository:
+`skills/fangornslicer-mcp-skills/references/actions.md` in a checkout of the fangornslicer-mcp-skills repository:
 the commands' Speed Dial actions section by section, from the command reference
 `tests/data/command_catalog.json` (`docs/HLSD/mcp-server.md`, "Making a feature reachable"), and before them
 what the reference says of particular commands: the Design commands with one form, which needs its value,
@@ -167,21 +167,21 @@ tools/mcp/orca_mcp.py run-replay tools/mcp/smoke_test.json --out /tmp/orca-smoke
 tools/mcp/orca_mcp.py stop
 ```
 
-Without the harness, `orca-slicer --datadir DIR --run tools/mcp/smoke_test.json
+Without the harness, `fangorn-slicer --datadir DIR --run tools/mcp/smoke_test.json
 --outputdir /tmp/orca-smoke` runs the replay and exits. On Linux, set `SSL_CERT_FILE` (for
 example to `/etc/ssl/certs/ca-certificates.crt`) as the harness does; otherwise a prompt for the CA
 bundle blocks startup before the replay can run. The exit code is 0 when it passes, 1
 when a step fails and 2 when the replay is invalid, cannot be read or is neither a `.json` nor a `.py`
 file. The run leaves `result.json` and the screenshots in the `--outputdir` folder, or without it in a
 new `orca_action_replay/replay-<timestamp>` folder in the temporary folder (`%TEMP%` on Windows,
-`<tmp>/orcaslicer_<uid>` elsewhere). Files that a step or a script saves without a path go to the
+`<tmp>/fangornslicer_<uid>` elsewhere). Files that a step or a script saves without a path go to the
 `--outputdir` folder too, or without it to `<datadir>/automation/out`. A `--run` launch is never handed to a window that is already open, whatever
 the single-instance preference says, and it is refused with an action or `--downward-check`, which start
 no GUI.
 
 A `.py` file given to `--run` runs as a Python script (`script_run`) instead, exiting 0 when it
 finishes and 1 when it raises, is cancelled or runs out of time; its traceback goes to the log. A
-script's own file access is held to OrcaSlicer's folders, and it starts no programs or threads and reaches
+script's own file access is held to FangornSlicer's folders, and it starts no programs or threads and reaches
 no network, unless scripts run unrestricted: start the app with `--unrestricted-scripts` for one run (as
 `orca_mcp.py launch --unrestricted-scripts` does), or a person turns the setting on in Preferences. No tool
 can turn either on.
@@ -277,7 +277,7 @@ it cancels one a rule gave a path.
 ## The sweep
 
 `run_sweep.py` runs every sweep test, the `test_*.py` files `sweep.json` lists, on several jobs at once, each job's
-tests in one app on one data folder. It exits 0 when all of them pass and no OrcaSlicer crash report appeared
+tests in one app on one data folder. It exits 0 when all of them pass and no FangornSlicer crash report appeared
 (macOS). How it shares apps and folders, orders the tests, runs a failed test again alone and keeps folders, and the
 keys of a `sweep.json` entry, are in `TESTS.md`, "How the sweep decides".
 

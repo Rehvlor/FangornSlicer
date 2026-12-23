@@ -441,7 +441,7 @@ TEST_CASE("a dialog whose answer was queued as it opened does not hold the call"
             std::this_thread::sleep_for(250ms);
             std::atomic<bool> answered{false};
             h.ui.post([&] { answered = true; });
-            h.modal_loop(answered, json::array({{{"title", "Orca Slicer info"}}}));
+            h.modal_loop(answered, json::array({{{"title", "Fangorn Slicer info"}}}));
             return json();
         });
         return ToolResult::ok({{"closed", true}});
@@ -1651,7 +1651,7 @@ TEST_CASE("a job refused at shutdown after it registered ends its journal entry"
 
     const ToolResult r = core.call(*registry.find("dialog_answer"), args_of_mib(65));
     REQUIRE(r.is_error);
-    CHECK(r.message == "OrcaSlicer is shutting down");
+    CHECK(r.message == "FangornSlicer is shutting down");
     // An entry left running would hold its 65 MiB against the cap, so the next call, not it, would go.
     journal.end(journal.begin("settings_set", {{"values", {{"wall_loops", 3}}}}), ToolResult::ok());
     CHECK(journal.to_replay("s")["steps"].size() == 1);
@@ -1786,7 +1786,7 @@ TEST_CASE("tool_call is journaled as the tool it calls", "[Mcp]")
     api.input_schema = {{"type", "object"}, {"properties", {{"tool", {{"type", "string"}}}, {"args", {{"type", "object"}}}}}};
     h.registry.add(api);
     h.start();
-    McpProtocol protocol(h.registry, *h.core, ServerInfo{"orcaslicer", "OrcaSlicer", "9.9.9", ""});
+    McpProtocol protocol(h.registry, *h.core, ServerInfo{"fangornslicer", "FangornSlicer", "9.9.9", ""});
     const PostReply reply = protocol.handle_post(PostRequest{json{{"jsonrpc", "2.0"}, {"id", 1}, {"method", "tools/call"},
         {"params", {{"name", "tool_call"}, {"arguments", {{"tool", "settings_set"}, {"args", {{"values", {{"wall_loops", 3}}}}}}}}}}.dump()});
     CHECK(json::parse(reply.body)["result"].value("isError", false) == false);
@@ -1947,7 +1947,7 @@ TEST_CASE("a plugin's calls and its jobs' child calls are refused while it may n
     allowed = false;
     const ToolResult inline_call = h.core->call_plugin(*h.registry.find("look"), json::object(), "measure");
     CHECK(inline_call.is_error);
-    CHECK(inline_call.message.find("not allowed to call OrcaSlicer's tools") != std::string::npos);
+    CHECK(inline_call.message.find("not allowed to call FangornSlicer's tools") != std::string::npos);
     CHECK(inline_call.data.value("code", "") == "tools_not_allowed");
     const ToolResult job_call = h.core->call_plugin(*h.registry.find("make"), json::object(), "measure");
     CHECK(job_call.is_error);

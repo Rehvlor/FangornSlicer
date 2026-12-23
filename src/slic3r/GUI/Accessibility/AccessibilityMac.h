@@ -13,7 +13,7 @@ namespace GUI {
 
 // macOS accessibility (VoiceOver / Voice Control) for custom-drawn and native widgets.
 //
-// OrcaSlicer draws many controls with a plain NSView (backed by wxWindow), which
+// FangornSlicer draws many controls with a plain NSView (backed by wxWindow), which
 // assistive technologies neither name nor identify. This module configures the
 // NSAccessibility metadata those views need so VoiceOver can focus, name and activate
 // them and Voice Control can target them. The C++ API below is the only thing the rest

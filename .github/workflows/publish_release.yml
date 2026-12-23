@@ -98,10 +98,10 @@ jobs:
         run: |
           # Windows_V* (not Windows_*) keeps the MSIX Store artifact out: the msstore job sends it to the Store, not GitHub releases.
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --dir artifacts \
-            -p 'OrcaSlicer_Windows_V*' \
-            -p 'OrcaSlicer_Mac_universal_*' \
-            -p 'OrcaSlicer_Linux_ubuntu_*' \
-            -p 'OrcaSlicer-Linux-flatpak_*' \
+            -p 'FangornSlicer_Windows_V*' \
+            -p 'FangornSlicer_Mac_universal_*' \
+            -p 'FangornSlicer_Linux_ubuntu_*' \
+            -p 'FangornSlicer-Linux-flatpak_*' \
             -p 'PDB'
           echo "Downloaded artifact folders:"
           ls -1 artifacts
@@ -116,12 +116,12 @@ jobs:
           # -type f is required (some artifact *folders* are named "*.flatpak").
 
           # Windows installers (x64 + arm64): the .exe inside each installer
-          # artifact, NOT the orca-slicer.exe in the portable app folder. CPack
+          # artifact, NOT the fangorn-slicer.exe in the portable app folder. CPack
           # now bakes the arch into the filename (…_x64.exe / …_arm64.exe), so
           # copy them straight through.
-          find artifacts -type f -name '*.exe' -path '*OrcaSlicer_Windows_V*' ! -path '*_portable*' -exec cp -v {} upload/ \;
+          find artifacts -type f -name '*.exe' -path '*FangornSlicer_Windows_V*' ! -path '*_portable*' -exec cp -v {} upload/ \;
           # macOS universal DMG (profile-validator DMG isn't downloaded).
-          find artifacts -type f -name '*.dmg' -path '*OrcaSlicer_Mac_universal_*' -exec cp -v {} upload/ \;
+          find artifacts -type f -name '*.dmg' -path '*FangornSlicer_Mac_universal_*' -exec cp -v {} upload/ \;
           # Linux AppImage.
           find artifacts -type f -name '*.AppImage' -exec cp -v {} upload/ \;
           # Flatpak bundles (x86_64 + aarch64).
@@ -131,7 +131,7 @@ jobs:
 
           # Portable Windows builds (x64 + arm64) are unzipped folder artifacts;
           # re-zip each to its released filename (these stay .zip on the release).
-          mapfile -t portable_dirs < <(find artifacts -maxdepth 1 -type d -name 'OrcaSlicer_Windows_*_portable')
+          mapfile -t portable_dirs < <(find artifacts -maxdepth 1 -type d -name 'FangornSlicer_Windows_*_portable')
           if [ ${#portable_dirs[@]} -eq 0 ]; then
             echo "::warning::Windows portable artifact not found."
           fi
@@ -233,7 +233,7 @@ jobs:
       actions: read   # download artifacts from another run
     steps:
       - name: Download MSIX packages from build run
-        run: gh run download $env:RUN_ID --repo $env:GITHUB_REPOSITORY --dir artifacts -p 'OrcaSlicer_Windows_MSIX_*'
+        run: gh run download $env:RUN_ID --repo $env:GITHUB_REPOSITORY --dir artifacts -p 'FangornSlicer_Windows_MSIX_*'
 
       - name: Bundle the packages
         run: |
@@ -248,7 +248,7 @@ jobs:
           $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" |
             Sort-Object { [version]$_.Directory.Parent.Name } -Descending |
             Select-Object -First 1 -ExpandProperty FullName
-          & $makeappx bundle /d bundle_in /p OrcaSlicer.msixbundle /o
+          & $makeappx bundle /d bundle_in /p FangornSlicer.msixbundle /o
           if ($LASTEXITCODE -ne 0) { throw "makeappx bundle failed with exit code $LASTEXITCODE" }
 
       - name: Install the Microsoft Store CLI
@@ -265,4 +265,4 @@ jobs:
           if (-not $env:PRODUCT_ID) { throw "MSSTORE_PRODUCT_ID repo variable is not set." }
           $PSNativeCommandUseErrorActionPreference = $true
           msstore reconfigure --tenantId $env:TENANT_ID --sellerId $env:SELLER_ID --clientId $env:CLIENT_ID --clientSecret $env:CLIENT_SECRET
-          msstore publish OrcaSlicer.msixbundle -id $env:PRODUCT_ID
+          msstore publish FangornSlicer.msixbundle -id $env:PRODUCT_ID

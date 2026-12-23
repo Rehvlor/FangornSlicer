@@ -421,7 +421,7 @@ void check_page_reply(const PageReply& r, std::chrono::seconds timeout, bool act
     case PageReply::State::Failed: throw ToolFailure("The page could not run the request: " + r.error);
     case PageReply::State::NoAnswer:
         if (ctx.cancelled())
-            throw ToolFailure("Cancelled: OrcaSlicer is closing or the replay or script was stopped");
+            throw ToolFailure("Cancelled: FangornSlicer is closing or the replay or script was stopped");
         throw ToolFailure("The page did not answer within " + std::to_string(timeout.count()) + " s" +
                           (acting ? ", so the outcome is unknown: the action may have run, or may still run once the page is free. Call "
                                     "widget_list before trying again (timeout_s waits longer)" :
@@ -661,7 +661,7 @@ std::string watch_id()
 // (before.watch), `page`: whether what the page lists changed by then (changed), the lines it lists
 // that it did not (added) and those it no longer does (removed), as widget_list writes them, partial
 // when a configuration frame could not be compared (then changed only when a line was found), and how
-// many messages the page itself sent OrcaSlicer during the action (posted). A change after that is the
+// many messages the page itself sent FangornSlicer during the action (posted). A change after that is the
 // next snapshot's to show.
 json observe_page(AutomationRuntime& runtime, ToolContext& ctx, const WebTarget& t, const PageBefore& before, const json& reply)
 {
@@ -907,7 +907,7 @@ void end_web_press(AutomationRuntime& runtime, ToolContext& ctx, const std::opti
 ToolResult web_click(AutomationRuntime& runtime, ToolContext& ctx, const json& args)
 {
     if (args.contains("popup_item"))
-        throw ToolFailure("popup_item is for the menus OrcaSlicer opens; a page's own menu is part of the page, so call widget_list after "
+        throw ToolFailure("popup_item is for the menus FangornSlicer opens; a page's own menu is part of the page, so call widget_list after "
                           "the click");
     const auto timeout = web_timeout(args);
     WebTarget  t       = resolve_web(runtime, ctx, args["target"], timeout);
@@ -948,7 +948,7 @@ ToolResult web_input(AutomationRuntime& runtime, ToolContext& ctx, const json& a
 ToolResult web_keys(AutomationRuntime& runtime, ToolContext& ctx, const json& args, WebTarget t)
 {
     if (args.contains("popup_item"))
-        throw ToolFailure("popup_item is for the menus OrcaSlicer opens; a page's own menu is part of the page, so call widget_list after "
+        throw ToolFailure("popup_item is for the menus FangornSlicer opens; a page's own menu is part of the page, so call widget_list after "
                           "the keys");
     const std::string keys = arg_string(args, "keys"), text = arg_string(args, "text");
     json              a{{"text", text}};
@@ -974,7 +974,7 @@ ToolResult web_mouse(AutomationRuntime& runtime, ToolContext& ctx, const json& a
     if (args.contains("at") || args.contains("canvas"))
         throw ToolFailure("A page element's gesture takes x/y from its top left, not at or canvas");
     if (args.contains("popup_item"))
-        throw ToolFailure("popup_item is for the menus OrcaSlicer opens; a page's own menu is part of the page");
+        throw ToolFailure("popup_item is for the menus FangornSlicer opens; a page's own menu is part of the page");
     const auto timeout = web_timeout(args);
     WebTarget  t;
     if (joins) {
@@ -1170,7 +1170,7 @@ void register_gui_tools(CommandCatalog& catalog)
         "dialog (with dialogs, those still open under it, which need an answer), navigated (with url) when it changed the "
         "page, or dialogs when it opened another. Otherwise page says what changed within 300 ms: changed (false when its "
         "lines are as before), the `widget_list` lines added and removed, partial when a plugin configuration frame could "
-        "not be compared, and posted, how many messages the page sent OrcaSlicer.",
+        "not be compared, and posted, how many messages the page sent FangornSlicer.",
         object_schema({{"target", kTargetSchema},
                        {"button", enum_prop({"left", "right", "middle"}, "Default left.")},
                        {"double", prop("boolean", "Double click.")},
@@ -1437,7 +1437,7 @@ void register_gui_tools(CommandCatalog& catalog)
                 // The canvases are in the main window, which takes no input while a dialog is open.
                 guard_target(runtime, wxGetApp().mainframe);
                 try {
-                    ui_plater(); // refuses while OrcaSlicer starts or closes
+                    ui_plater(); // refuses while FangornSlicer starts or closes
                     const std::string name   = arg_string(args, "canvas", "current");
                     GLCanvas3D*       canvas = name == "current" ? shown_canvas() : canvas_by_name(name);
                     if (canvas == nullptr || !canvas->get_wxglcanvas()->IsShownOnScreen())
@@ -1782,13 +1782,13 @@ void register_gui_tools(CommandCatalog& catalog)
 
     NativeCommand eval = recover_input_tool(
         "webview_run_javascript", L("Run JavaScript in a web view"),
-        "Evaluate JavaScript in one of OrcaSlicer's web views (Home, the device page, dialogs, plugin windows). Prefer "
+        "Evaluate JavaScript in one of FangornSlicer's web views (Home, the device page, dialogs, plugin windows). Prefer "
         "`widget_list` and the input tools (`widget_click`, `widget_set_value`, `keyboard_press`, `mouse_gesture`), which see and drive pages as they do widgets. The code runs in the target's page: "
         "a web view's (kind webview in `widget_list`), or a page element's, with the element as `el`; without a target, in "
         "the topmost dialog's web view, else in the only shown one. While a modal dialog is open, only its pages run "
         "code. Reply: result, the value of the last expression (JSON values come back parsed), and url; `closed: true` when "
         "the code closed its dialog, `navigated: true` when it changed the page, dialogs when it opened another. Messages "
-        "the page posts to OrcaSlicer reach it once the code has returned. It runs through eval, which a page whose "
+        "the page posts to FangornSlicer reach it once the code has returned. It runs through eval, which a page whose "
         "Content-Security-Policy forbids it may refuse (`widget_list` and the input tools still work there).",
         object_schema({{"code", prop("string", "JavaScript statements, run through eval: the last expression's value is the "
                                                "result. No top-level return or await; a Promise or a DOM node comes back as {}.")},

@@ -84,7 +84,7 @@ struct NativeCommand
     // what it runs may be. The client sees both in the arguments, and the label would ask on every call. Nor is
     // recording_encode, which deletes only a recording this session made, once its MP4 has replaced it, nor a command
     // whose deletion has undo (object_delete, plate_delete). A command made from menu items is neither read_only nor
-    // destructive. open_world: it can reach outside OrcaSlicer (a printer, the cloud account, the network, or anything
+    // destructive. open_world: it can reach outside FangornSlicer (a printer, the cloud account, the network, or anything
     // the computer allows), including through what it runs: of the commands made from menu items, printer_send, preset_sync,
     // filament_sync_ams, app_check_for_updates, app_open_web_page and plugin_refresh; and plugin_enable and plugin_reload,
     // which run a plugin's code and download a cloud plugin, and plugin_uninstall, whose Unsubscribe reaches the account.

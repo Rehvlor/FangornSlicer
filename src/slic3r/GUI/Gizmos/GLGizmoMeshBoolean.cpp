@@ -51,7 +51,7 @@ namespace GUI {
 
 namespace {
 
-const ColorRGBA LIST_A_COLOR{0.0f, 150.0f / 255.0f, 136.0f / 255.0f, 1.0f};
+const ColorRGBA LIST_A_COLOR{25.f / 255.f, 118.f / 255.f, 210.f / 255.f, 1.0f};
 const ColorRGBA LIST_B_COLOR{1.0f, 0.55f, 0.0f, 1.0f};
 
 bool contains(const std::vector<ObjectID> &list, const ObjectID &id) { return std::find(list.begin(), list.end(), id) != list.end(); }

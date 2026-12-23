@@ -31,12 +31,12 @@ def gate(arch, status="completed", conclusion="success", priority=False):
 
 
 def build(arch, status="in_progress"):
-    return job(f"build_macos_arch ({arch}) / Build Deps / Build OrcaSlicer / Build OrcaSlicer",
+    return job(f"build_macos_arch ({arch}) / Build Deps / Build FangornSlicer / Build FangornSlicer",
                status, None if status != "completed" else "success")
 
 
 CHECK_CACHE = job("build_macos_arch (arm64) / Check Cache", labels=("ubuntu-24.04",))
-UNIVERSAL_DONE = job("Build macOS Universal / Build OrcaSlicer")
+UNIVERSAL_DONE = job("Build macOS Universal / Build FangornSlicer")
 TESTS_DONE = job("macOS arm64 / Unit Tests")
 WORKFLOWS = ["build_all.yml", "build_optional.yml"]
 PUSH = {"id": 1, "event": "push", "head_branch": "main", "status": "in_progress"}
@@ -104,7 +104,7 @@ class RunDemandTest(unittest.TestCase):
     def test_universal_build_and_tests_count_once_queued(self):
         built = [gate("arm64"), gate("x86_64"), build("arm64", "completed"), build("x86_64", "completed")]
         self.assertEqual(admission.run_demand(PR, built), 0)
-        queued = [job("Build macOS Universal / Build OrcaSlicer", "queued", None),
+        queued = [job("Build macOS Universal / Build FangornSlicer", "queued", None),
                   job("macOS arm64 / Unit Tests", "in_progress", None)]
         self.assertEqual(admission.run_demand(PR, built + queued), 2)
 
@@ -257,7 +257,7 @@ class MeasureTest(unittest.TestCase):
 
     def test_no_nightly_reserve_in_a_fork(self):
         due = datetime.datetime(2026, 10, 10, 2, 10, tzinfo=UTC)
-        total, _ = admission.measure(FakeApi({}), "fork/OrcaSlicer", ["build_all.yml"], 99, due)
+        total, _ = admission.measure(FakeApi({}), "fork/FangornSlicer", ["build_all.yml"], 99, due)
         self.assertEqual(total, 0)
 
     def test_counts_a_run_in_both_lists_once(self):

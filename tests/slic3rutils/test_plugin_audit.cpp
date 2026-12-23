@@ -819,14 +819,14 @@ TEST_CASE("Plugin audit denies host-managed filenames anywhere", "[audit]")
 
     SECTION("matching is case-insensitive on every platform")
     {
-        CHECK(mgr.is_denied_filename(fs::path("orcaslicer.conf")));
-        CHECK(mgr.is_denied_filename(fs::path("ORCASLICER.CONF")));
+        CHECK(mgr.is_denied_filename(fs::path("fangornslicer.conf")));
+        CHECK(mgr.is_denied_filename(fs::path("FANGORNSLICER.CONF")));
         CHECK(mgr.is_denied_filename(fs::path("ORCA_REFRESH_TOKEN.SEC")));
     }
 
     SECTION("an unrelated name that merely shares a stem is not denied")
     {
-        // The prefix is the full registered name ("OrcaSlicer.conf"), not the stem "OrcaSlicer",
+        // The prefix is the full registered name ("FangornSlicer.conf"), not the stem "FangornSlicer",
         // so a sibling file with a different extension/suffix stays allowed.
         CHECK_FALSE(mgr.is_denied_filename(fs::path(data_dir()) / (SLIC3R_APP_KEY "_other.txt")));
         CHECK_FALSE(mgr.is_denied_filename(fs::path(data_dir()) / (SLIC3R_APP_KEY ".json")));
@@ -950,7 +950,7 @@ TEST_CASE("Plugin audit does not constrain non-plugin code", "[audit]")
     seed_denied_names();
 
     PluginAuditManager& mgr = PluginAuditManager::instance();
-    mgr.clear_current_plugin(); // no plugin context: this is OrcaSlicer's own C++/internal Python
+    mgr.clear_current_plugin(); // no plugin context: this is FangornSlicer's own C++/internal Python
 
     const fs::path conf = fs::path(data_dir()) / (SLIC3R_APP_KEY ".conf");
 
@@ -1073,11 +1073,11 @@ TEST_CASE("Plugin audit keyword check keeps non-Latin path names intact", "[audi
 
 TEST_CASE("Plugin audit checks denied keywords below data_dir, not in the directories above it", "[PluginAudit]")
 {
-    // Flatpak keeps the app's data folder under <home>/.var/app/<app-id>/config/OrcaSlicer, so
+    // Flatpak keeps the app's data folder under <home>/.var/app/<app-id>/config/FangornSlicer, so
     // data_dir() itself has a "config" component. That ancestor describes the sandbox's layout,
     // not what the folder holds, and must not hard-deny every path inside it.
     ScopedDataDir data_dir_guard("plugin-audit-data-dir-keyword");
-    const fs::path flatpak_data_dir = data_dir_guard.dir / "config" / "OrcaSlicer";
+    const fs::path flatpak_data_dir = data_dir_guard.dir / "config" / "FangornSlicer";
     set_data_dir(flatpak_data_dir.string());
 
     seed_denied_names();
@@ -1345,10 +1345,10 @@ namespace {
 const char* const AUDIT_PLUGIN_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Audit Plugin"
 # description = "Plugin audit hook fixture"
-# author = "OrcaSlicer"
+# author = "FangornSlicer"
 # version = "1.0"
 # type = "script"
 # ///
@@ -1359,10 +1359,10 @@ const char* const AUDIT_PLUGIN_SOURCE = R"PY(# /// script
 const char* const LOADABLE_PLUGIN_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Loadable Plugin"
 # description = "Plugin audit hook fixture"
-# author = "OrcaSlicer"
+# author = "FangornSlicer"
 # version = "1.0"
 # type = "script"
 # ///
@@ -1387,10 +1387,10 @@ class EchoPackage(orca.base):
 const char* const BROKEN_AUDIT_PLUGIN_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Broken Audit Plugin"
 # description = "Plugin audit load-failure fixture"
-# author = "OrcaSlicer"
+# author = "FangornSlicer"
 # version = "1.0"
 # type = "script"
 # ///

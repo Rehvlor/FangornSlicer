@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Authenticode-signs the Windows binaries OrcaSlicer ships, or checks that they are signed.
+    Authenticode-signs the Windows binaries FangornSlicer ships, or checks that they are signed.
 
 .DESCRIPTION
     Signs with Jsign (https://github.com/ebourg/jsign) and the release key in Google Cloud KMS. The
@@ -41,7 +41,7 @@
     Check the signatures instead of signing.
 
 .EXAMPLE
-    scripts\sign_windows.ps1 -Path build\OrcaSlicer, build\src\Release\OrcaSlicer_profile_validator.exe
+    scripts\sign_windows.ps1 -Path build\FangornSlicer, build\src\Release\FangornSlicer_profile_validator.exe
 #>
 param(
     [Parameter(Mandatory)] [string[]] $Path,
@@ -180,7 +180,7 @@ try {
     & $java -jar $jsign --storetype GOOGLECLOUD --keystore $keyRing --alias $key `
         --storepass env:ORCA_SIGN_TOKEN --certfile $certFile --alg SHA-256 `
         --tsaurl $TimestampUrls --tsmode RFC3161 --tsretries 5 --tsretrywait 15 `
-        --name OrcaSlicer --url https://www.orcaslicer.com "@$list"
+        --name FangornSlicer --url https://www.orcaslicer.com "@$list"
     if ($LASTEXITCODE -ne 0) {
         throw "Jsign failed with exit code $LASTEXITCODE."
     }

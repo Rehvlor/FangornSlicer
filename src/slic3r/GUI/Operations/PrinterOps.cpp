@@ -238,7 +238,7 @@ std::optional<PrinterStatus> printer_status(MachineObject* printer)
         return std::nullopt;
     PrinterStatus status;
     status.name = printer->get_dev_name();
-    // The app's preset bundle, which a unit test, with no app of OrcaSlicer's, has none of.
+    // The app's preset bundle, which a unit test, with no app of FangornSlicer's, has none of.
     const GUI_App* app       = dynamic_cast<const GUI_App*>(wxTheApp);
     status.model             = printer_model_name(*printer, app != nullptr ? app->preset_bundle : nullptr);
     status.printer_type      = printer->printer_type;

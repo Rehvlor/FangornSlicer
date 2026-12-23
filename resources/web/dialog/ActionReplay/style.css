@@ -8,7 +8,7 @@
   --sr-btn-bg: var(--btn-bg, #ffffff);
   --sr-btn-border: var(--btn-border, #cccccc);
   --sr-btn-hover: var(--btn-hover, #f0f0f0);
-  --sr-accent-tint: var(--plugin-source-mine-bg, rgba(0, 150, 136, 0.12));
+  --sr-accent-tint: var(--plugin-source-mine-bg, rgba(25, 118, 210, 0.12));
 }
 
 * { box-sizing: border-box; }

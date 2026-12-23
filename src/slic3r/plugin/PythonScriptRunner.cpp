@@ -547,7 +547,7 @@ _CELLS_TOOL = 4
 def claim_cells(code, starts, emit):
     monitoring = sys.monitoring
     try:
-        monitoring.use_tool_id(_CELLS_TOOL, "OrcaSlicer Run Script")
+        monitoring.use_tool_id(_CELLS_TOOL, "FangornSlicer Run Script")
     except ValueError:
         return False
     current = [-1]
@@ -1260,7 +1260,7 @@ void host_python_session(const PythonSessionRequest& request, PythonSession& ses
         session.push_event(std::move(done));
     };
     if (!PythonInterpreter::instance().is_initialized()) {
-        refuse("unavailable", "Python is not available in this OrcaSlicer");
+        refuse("unavailable", "Python is not available in this FangornSlicer");
         return;
     }
     PythonRuntimeLease lease = PythonInterpreter::instance().acquire_runtime_lease();

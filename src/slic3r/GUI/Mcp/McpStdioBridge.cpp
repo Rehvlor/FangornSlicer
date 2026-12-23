@@ -309,14 +309,14 @@ std::string string_member(const json& obj, const char* key)
 
 // The reply this build's server would give to `line`, for any request but tools/call: the other
 // methods only read the tool catalog and the server's details, and the server keeps no session, so
-// the reply is the same whether or not OrcaSlicer runs.
+// the reply is the same whether or not FangornSlicer runs.
 PostReply answer_offline(const std::string& line, const std::map<std::string, std::string>& headers,
                          const std::function<const CommandCatalog&()>& catalog)
 {
     // A tool needs the app, so the bridge never brings a tools/call here.
     struct NoApp final : ToolCaller
     {
-        ToolResult call(const NativeCommand&, const json&, const json&) override { return ToolResult::error("OrcaSlicer is not running."); }
+        ToolResult call(const NativeCommand&, const json&, const json&) override { return ToolResult::error("FangornSlicer is not running."); }
     };
     static NoApp       caller;
     // Made on the first request answered here, the only time `catalog` is called: this process never starts
@@ -446,13 +446,13 @@ int run_stdio_bridge(int argc, char** argv, const std::function<const CommandCat
         return alive(*e) ? e : std::nullopt;
     };
 
-    // While no instance answers, every request but tools/call is answered offline, so OrcaSlicer is
+    // While no instance answers, every request but tools/call is answered offline, so FangornSlicer is
     // started only when the agent calls a tool.
     std::optional<Endpoint> endpoint = resolve();
     std::string             failure;
     std::string             negotiated;
     const std::string       exe = self_executable(argv);
-    // Finds the running instance or, when none answers, starts OrcaSlicer and waits for its server.
+    // Finds the running instance or, when none answers, starts FangornSlicer and waits for its server.
     // A start that failed is not tried again, so a stuck or refused start never makes every tool call
     // another launch and another wait: its reason answers each call until an instance is found, and
     // once that instance quits, a tool call starts the app again.
@@ -464,15 +464,15 @@ int run_stdio_bridge(int argc, char** argv, const std::function<const CommandCat
         if (!failure.empty())
             return false;
         if (!launch_app(exe, datadir_arg, port_arg))
-            failure = "OrcaSlicer is running without the MCP server, or could not be started. Turn on \"MCP server\" under "
-                      "AI features in OrcaSlicer's Preferences (or start it with --mcp) and reconnect.";
+            failure = "FangornSlicer is running without the MCP server, or could not be started. Turn on \"MCP server\" under "
+                      "AI features in FangornSlicer's Preferences (or start it with --mcp) and reconnect.";
         else
             for (int i = 0; i < 120 && !endpoint; ++i) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(500));
                 endpoint = resolve();
             }
         if (!endpoint && failure.empty())
-            failure = "OrcaSlicer did not start its MCP server within 60 seconds.";
+            failure = "FangornSlicer did not start its MCP server within 60 seconds.";
         // An app still not ready after the wait gets the call anyway, which then says what holds it.
         if (endpoint)
             wait_ready(*endpoint, negotiated, std::chrono::seconds(120));
@@ -533,9 +533,9 @@ int run_stdio_bridge(int argc, char** argv, const std::function<const CommandCat
                     endpoint = fresh;
             if (is_request)
                 write_line(error_reply(msg["id"], -32603,
-                                       sent ? "OrcaSlicer did not reply; the call may have run. Check with app_state before "
+                                       sent ? "FangornSlicer did not reply; the call may have run. Check with app_state before "
                                               "repeating it."
-                                            : "OrcaSlicer's MCP server is not reachable.")
+                                            : "FangornSlicer's MCP server is not reachable.")
                                .dump());
             continue;
         }

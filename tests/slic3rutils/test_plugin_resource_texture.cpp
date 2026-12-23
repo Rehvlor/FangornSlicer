@@ -125,7 +125,7 @@ std::string make_resource_texture_source(const std::string& display_name,
         + "# requires-python = \">=3.12\"\n"
         + "# dependencies = []\n"
         + "#\n"
-        + "# [tool.orcaslicer.plugin]\n"
+        + "# [tool.fangornslicer.plugin]\n"
         + "# name = \"" + display_name + "\"\n"
         + "# description = \"Resource texture pack fixture.\"\n"
         + "# author = \"tests\"\n"

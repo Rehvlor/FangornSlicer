@@ -54,7 +54,7 @@ public:
     const std::string& token() const { return m_token; }
     // Where the token in use comes from: "file" or "ORCA_MCP_TOKEN".
     const std::string& token_source() const { return m_token_source; }
-    // The last open() could not listen because another OrcaSlicer window that shares the configuration folder
+    // The last open() could not listen because another FangornSlicer window that shares the configuration folder
     // serves on the port. Cleared when the endpoint opens or close() runs.
     bool port_held_by_other_window() const { return m_port_held_by_other; }
     // {serving} and, while serving, {port, url, token_source, token_file, discovery_file, discovery_error?}.

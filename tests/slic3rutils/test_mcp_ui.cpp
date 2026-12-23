@@ -100,9 +100,9 @@ TEST_CASE("snapshot text shows depth, ref, kind, label, class and state", "[Mcp]
     text.value    = "0.2";
     text.focused  = true;
     text.x = 10, text.y = 20, text.w = 80, text.h = 24;
-    const std::string out = format_snapshot({node("w1", "window", "OrcaSlicer", 0), button, check, text}, 0);
+    const std::string out = format_snapshot({node("w1", "window", "FangornSlicer", 0), button, check, text}, 0);
     CHECK(out ==
-          "[w1] window \"OrcaSlicer\"\n"
+          "[w1] window \"FangornSlicer\"\n"
           "  [w2] button \"Slice plate\" (Button)\n"
           "  [w3] checkbox \"Auto arrange\" (wxCheckBox) [checked] [disabled]\n"
           "    [w4] text = \"0.2\" (TextInput) [focused] @10,20 80x24\n");

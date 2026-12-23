@@ -1191,7 +1191,7 @@ public:
     static void start(Callback done);
 
 private:
-    static constexpr wchar_t WINDOW_CLASS[]    = L"OrcaSlicerColorSampler";
+    static constexpr wchar_t WINDOW_CLASS[]    = L"FangornSlicerColorSampler";
     static constexpr int     LOUPE_SIZE        = 64;         // Side of the square loupe at 96 DPI
     static constexpr int     LOUPE_CELLS       = 9;          // Screen pixels per side; odd, so one sits in the middle
     static constexpr double  SLOW_SPEED        = 0.2;        // Cursor speed while Shift is held

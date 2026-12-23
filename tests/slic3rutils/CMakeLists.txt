@@ -116,7 +116,7 @@ endif ()
 
 set_property(TARGET ${_TEST_NAME}_tests PROPERTY FOLDER "tests")
 
-orcaslicer_copy_test_dlls(${_TEST_NAME}_tests)
+fangornslicer_copy_test_dlls(${_TEST_NAME}_tests)
 
 if (WIN32)
     add_custom_command(TARGET ${_TEST_NAME}_tests POST_BUILD
@@ -178,7 +178,7 @@ if (ORCA_BUNDLED_UV_EXECUTABLE)
     )
 endif()
 
-orcaslicer_discover_tests(${_TEST_NAME}_tests)
+fangornslicer_discover_tests(${_TEST_NAME}_tests)
 
 # Native curve interaction tests also belong to the normal build and CI test artifact.
 add_subdirectory(curve_editor_gui)

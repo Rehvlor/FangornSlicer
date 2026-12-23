@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fingerprint a slice sweep's G-code, and list the slices that differ between two sweeps.
 
-`OrcaSlicer_profile_validator -s -o <dir>` slices a small scene through every shipped
+`FangornSlicer_profile_validator -s -o <dir>` slices a small scene through every shipped
 printer preset and saves one G-code file per slice. A few lines in those files change
 without the print changing:
 
@@ -15,7 +15,7 @@ files and reports the slices whose G-code changed. Slice with ORCA_SOURCE_DATE_E
 so custom G-code that prints the time or calls random() repeats too. A slice whose output
 cannot repeat yet (fuzzy skin, random infill rotation) is listed as not compared.
 
-    ORCA_SOURCE_DATE_EPOCH=1000000000 OrcaSlicer_profile_validator -p resources/profiles -s -o base
+    ORCA_SOURCE_DATE_EPOCH=1000000000 FangornSlicer_profile_validator -p resources/profiles -s -o base
     python3 scripts/gcode_fingerprint.py fingerprint base -o base.tsv
     python3 scripts/gcode_fingerprint.py compare base.tsv head.tsv
 
@@ -218,7 +218,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
 
     fingerprint = commands.add_parser("fingerprint", help="hash every .gcode file in a folder")
-    fingerprint.add_argument("gcode_dir", help="folder written by OrcaSlicer_profile_validator -s -o")
+    fingerprint.add_argument("gcode_dir", help="folder written by FangornSlicer_profile_validator -s -o")
     fingerprint.add_argument("-o", "--output", help="fingerprint file to write (default: standard output)")
 
     comparison = commands.add_parser("compare", help="list the slices that differ between two fingerprint files")

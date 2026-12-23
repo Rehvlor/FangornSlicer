@@ -1,14 +1,14 @@
 # Profile library
 
-The profile library is a small JSON file, compiled from OrcaSlicer's system profiles, that tells
+The profile library is a small JSON file, compiled from FangornSlicer's system profiles, that tells
 other software which filament products exist and which of them fit each printer model. A printer
 or a cloud service that only knows a spool's `filament_id` and a printer's `model_id` can use it
 to show the spool's brand and product name, to offer the filaments that fit the printer, and to
 fill in a filament's nozzle temperature range when it records the filament in a printer's slot,
-without shipping OrcaSlicer's profiles. Its first readers are OrcaSonar, the printer-side agent,
+without shipping FangornSlicer's profiles. Its first readers are OrcaSonar, the printer-side agent,
 and OrcaCloud.
 
-The "fits this printer" lists come from the rule OrcaSlicer's AMS tray dialog uses
+The "fits this printer" lists come from the rule FangornSlicer's AMS tray dialog uses
 (`PresetBundle::get_filament_presets_for_printer`), so the library and the app never disagree on
 which filaments a printer takes.
 
@@ -19,9 +19,9 @@ There are two files, one per channel, each built from one profiles tree:
 | Channel | Built from | File |
 |---|---|---|
 | `nightly` | `main` | `profile-library_nightly.json.gz` |
-| `release` | the latest stable OrcaSlicer release tag (GitHub's latest release, which skips drafts and pre-releases) | `profile-library_release.json.gz` |
+| `release` | the latest stable FangornSlicer release tag (GitHub's latest release, which skips drafts and pre-releases) | `profile-library_release.json.gz` |
 
-Both live as assets of one GitHub release, `profile-library`, in `OrcaSlicer/orcaslicer-profiles`,
+Both live as assets of one GitHub release, `profile-library`, in `FangornSlicer/fangornslicer-profiles`,
 beside the schema (`profile-library.schema.json`, from `scripts/profile_library.schema.json`) and
 the shared test fixture (`profile-library-fixture.json`, from
 `scripts/tests/profile_library_fixture.json`). Each upload replaces the asset of the same name, so
@@ -62,15 +62,15 @@ same data gives the same bytes. Readers must not depend on key order.
 | Field | Meaning |
 |---|---|
 | `schema` | The format version, `orca.profile_library.v1`. It changes only for a change old readers would misread. |
-| `version` | The OrcaSlicer version without its suffix, then the UTC minute the file was published: `<major>.<minor>.<patch>_<yyyymmddHHMM>`. Within a channel it only ever increases, so a reader compares the 12-digit stamp to tell whether a file is newer. |
+| `version` | The FangornSlicer version without its suffix, then the UTC minute the file was published: `<major>.<minor>.<patch>_<yyyymmddHHMM>`. Within a channel it only ever increases, so a reader compares the 12-digit stamp to tell whether a file is newer. |
 | `channel` | `nightly` or `release`. |
-| `source.orca_version` | The full OrcaSlicer version of the profiles, such as `2.6.0-dev`. |
-| `source.commit` | The OrcaSlicer commit the profiles were read from. For `release`, the tag's commit. |
+| `source.orca_version` | The full FangornSlicer version of the profiles, such as `2.6.0-dev`. |
+| `source.commit` | The FangornSlicer commit the profiles were read from. For `release`, the tag's commit. |
 | `source.data_hash` | `sha256:` and the SHA-256 of the file without `version` and `source`, serialized as compact JSON with sorted keys in UTF-8. Two files with equal hashes carry the same data. |
 | `source.bundles` | Each profile bundle's id and version. |
 | `source.tag` | `release` only: the stable release tag the profiles were read at. Two stable releases on one commit therefore still differ. |
 | `filaments` | Every filament product the library knows, keyed by `filament_id` (`docs/HLSD/filament_id.md`), each with `vendor`, `name` and `type`, and a nozzle temperature range. Only the products in the current profiles of the file's own source are listed. |
-| `filaments.*.nozzle_temp_min`, `filaments.*.nozzle_temp_max` | The product's nozzle temperature range, in whole °C: the first values of `nozzle_temperature_range_low` and `nozzle_temperature_range_high` in the product's Orca Filament Library preset that names no printer, so a vendor's tuned copy of a library product does not set it. A product without such a preset takes them from the preset its name comes from, the first system preset with its `filament_id` in the order OrcaSlicer lists filament presets (names starting `Generic ` first, then by name). Where the profile states no range, these are OrcaSlicer's defaults, 190 and 240, as OrcaSlicer's own slot dialog sends them. Both are present or both are absent: they are left out when either value is zero, or the minimum is above the maximum. They carry the names OPCP gives a slot's range, so a reader copies them into a slot write as they are. A printer's own preset for the product may give another range; the library keeps one per product. |
+| `filaments.*.nozzle_temp_min`, `filaments.*.nozzle_temp_max` | The product's nozzle temperature range, in whole °C: the first values of `nozzle_temperature_range_low` and `nozzle_temperature_range_high` in the product's Orca Filament Library preset that names no printer, so a vendor's tuned copy of a library product does not set it. A product without such a preset takes them from the preset its name comes from, the first system preset with its `filament_id` in the order FangornSlicer lists filament presets (names starting `Generic ` first, then by name). Where the profile states no range, these are FangornSlicer's defaults, 190 and 240, as FangornSlicer's own slot dialog sends them. Both are present or both are absent: they are left out when either value is zero, or the minimum is above the maximum. They carry the names OPCP gives a slot's range, so a reader copies them into a slot write as they are. A printer's own preset for the product may give another range; the library keeps one per product. |
 | `universal_filaments` | Products that fit every printer model: the Orca Filament Library products, generic and branded, that name no printer. They are listed once instead of in every model. |
 | `printer_models` | Printer models, keyed by model name. |
 | `printer_models.*.vendor` | The display name of the model's profile bundle, such as `Bambulab`. |
@@ -112,7 +112,7 @@ create, and models no printer preset uses, are not in the library.
 
 ## How the files are built and published
 
-`OrcaSlicer_profile_validator --export-library <file>` loads a profiles tree the way the app does
+`FangornSlicer_profile_validator --export-library <file>` loads a profiles tree the way the app does
 and writes, for every system printer preset, the filaments the dialog's rule gives it. A bundle that
 fails to load stops the export, where the app would skip it, so no file is published without a whole
 bundle's printers or filaments.

@@ -3,14 +3,14 @@
 ## Purpose and scope
 
 Fangorn CAD Design draws 3D parts from measures that stay editable. It is a program of its own, installed
-apart from OrcaSlicer, and it also works alone, writing STL, 3MF and STEP. When it is installed, OrcaSlicer has a
+apart from FangornSlicer, and it also works alone, writing STL, 3MF and STEP. When it is installed, FangornSlicer has a
 tab for it next to the Project tab, in builds with `SLIC3R_CAD` on Windows: the program's window is shown inside
 the tab, and the tab connects it to the project and the plate. Without it the tab and the *Open in Fangorn CAD
 Design* menu item are not there. In the code and the files the tab is called *parametric*.
 
-OrcaSlicer holds none of the drawing: no geometry kernel, no page. It keeps the drawing in the project, puts
+FangornSlicer holds none of the drawing: no geometry kernel, no page. It keeps the drawing in the project, puts
 the solids the program sends on the plate, and sends it objects of the plate. The program is not part of
-OrcaSlicer's source and is not linked to it: the two are separate processes that exchange messages.
+FangornSlicer's source and is not linked to it: the two are separate processes that exchange messages.
 
 It is separate from the [Design tab](design-tab.md), an experimental CAD environment behind a preference.
 
@@ -24,8 +24,8 @@ It is separate from the [Design tab](design-tab.md), an experimental CAD environ
 
 The installer of the program writes its folder to `Software\Fangorn\CAD Design\InstallPath`, for the user
 (`HKEY_CURRENT_USER`) or for everyone (`HKEY_LOCAL_MACHINE`); the panel looks there for `FangornCAD.exe`. The
-program is started the first time the tab is shown, not with OrcaSlicer, and it is asked to end, and ended if it
-does not, when OrcaSlicer closes. If it ends on its own the panel says so and offers to open it again; the drawing
+program is started the first time the tab is shown, not with FangornSlicer, and it is asked to end, and ended if it
+does not, when FangornSlicer closes. If it ends on its own the panel says so and offers to open it again; the drawing
 is still in the project.
 
 ## Link

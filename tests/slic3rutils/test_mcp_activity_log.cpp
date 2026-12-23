@@ -866,7 +866,7 @@ TEST_CASE("a script that ended other than by raising is worded by the pane, a Ru
 {
     Log t;
     t.log.call_ended(t.start(command("script_run"), {{"code", "x"}}, "", "j1", {{"source", "agent"}}),
-                     ToolResult::ok({{"status", "unavailable"}, {"message", "Python is not available in this OrcaSlicer"}}));
+                     ToolResult::ok({{"status", "unavailable"}, {"message", "Python is not available in this FangornSlicer"}}));
     t.log.call_ended(t.start(command("script_run"), {{"code", "x"}}, "", "j2", {{"source", "agent"}}),
                      ToolResult::ok({{"status", "timed_out"}, {"message", "The script ran longer than its 60 s budget"}}));
     t.log.work_started({{"work", "console"}, {"code", "while True: pass"}});
@@ -1001,7 +1001,7 @@ TEST_CASE("a script refused with a message is worded by the pane", "[Mcp][Activi
     t.log.call_ended(t.start(command("script_run"), {{"code", "x"}}, "", "j1", {{"source", "agent"}}),
                      ToolResult::ok({{"status", "refused"}, {"message", "Python is shutting down"}}));
     t.log.work_started({{"work", "console"}, {"code", "x"}});
-    t.log.work_ended("refused", "Scripts can't run while OrcaSlicer is starting or closing.", json());
+    t.log.work_ended("refused", "Scripts can't run while FangornSlicer is starting or closing.", json());
     const std::vector<json> e = t.entries();
     REQUIRE(e.size() == 2);
     CHECK(e[0]["failure"] == json{{"script", "refused"}});

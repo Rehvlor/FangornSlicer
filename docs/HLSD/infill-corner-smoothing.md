@@ -9,7 +9,7 @@ every pattern; the fills only call it on their paths before clipping and before
 `multiline_fill()` copies them.
 
 The design is shaped by how firmware plans speed. Klipper, Marlin 2 with
-junction deviation and OrcaSlicer's estimator limit the speed at the junction of
+junction deviation and FangornSlicer's estimator limit the speed at the junction of
 two moves by how much the path turns there, and by the length of the moves for
 the centripetal part. A curve is printed as straight moves, so its speed depends
 on how it is cut into moves as much as on its shape, and the cut decides the size

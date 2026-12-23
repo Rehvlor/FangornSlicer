@@ -34,6 +34,10 @@
 
 #include "GUI_Init.hpp"
 #include "slic3r/GUI/GLShadersManager.hpp"
+#include "slic3r/GUI/GUI_App.hpp"
+#include "slic3r/GUI/NotificationManager.hpp"
+#include "slic3r/GUI/Plater.hpp"
+#include "slic3r/Utils/GpuSelection.hpp"
 
 #ifdef __APPLE__
 #include "../Utils/MacDarkMode.hpp"
@@ -316,6 +320,21 @@ bool OpenGLManager::init_gl(bool popup_error)
                 message += "\n";
                 message += _L("Please upgrade your graphics card driver.");
                 wxMessageBox(message, _L("Unsupported OpenGL version"), wxOK | wxICON_ERROR);
+            }
+        }
+
+        // The processor draws although the computer has a graphics card: its driver gives no usable OpenGL.
+        if (GpuSelection::is_software_renderer(s_gl_info.get_renderer())) {
+            const std::vector<std::string> gpus = GpuSelection::hardware_gpus();
+            BOOST_LOG_TRIVIAL(warning) << "Software OpenGL renderer: " << s_gl_info.get_renderer();
+            if (!gpus.empty()) {
+                // TRN %1% is the name of the graphics card.
+                const std::string text = format(_u8L("The 3D view is drawn by the processor, not by the graphics card %1%, which makes it slow. Update the graphics card driver."), gpus.front());
+                wxGetApp().CallAfter([text] {
+                    if (Plater* plater = wxGetApp().plater())
+                        plater->get_notification_manager()->push_notification(NotificationType::CustomNotification,
+                                                                              NotificationManager::NotificationLevel::WarningNotificationLevel, text);
+                });
             }
         }
 

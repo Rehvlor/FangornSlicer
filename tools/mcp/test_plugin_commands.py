@@ -2,7 +2,7 @@
 person's pick of Refresh Plugins runs a refresh of its own, and that the Plugins window shows the rows plugin_list gives.
 Its design is the test_plugin_commands entry of tools/mcp/test-entries/commands.md.
 
-It launches OrcaSlicer itself on a fresh data folder, signed in to nothing, and works only on the fixture plugins of
+It launches FangornSlicer itself on a fresh data folder, signed in to nothing, and works only on the fixture plugins of
 tests/plugins, which it installs itself: mcp_tools_fixture from a copy of its .py file outside the plugins folder, and
 then, once uninstalled, side-loaded again; mcp_web_fixture side-loaded, its folder copied into the plugins folder, for
 plugin_refresh to find. Nothing is installed from the network, and no plugin that came from the cloud is touched. The
@@ -214,7 +214,7 @@ def run(orca, datadir, scratch):
     orca.call("widget_set_value", target={"web": "Search actions"}, value="Refresh Plugins", submit=False, timeout_s=30)
     since = newest_job()
     clicked = time.monotonic()
-    picked = orca.call("widget_click", target={"web": "Refresh Plugins from Orcaslicer", "kind": "button"}, timeout_s=30)
+    picked = orca.call("widget_click", target={"web": "Refresh Plugins from Fangornslicer", "kind": "button"}, timeout_s=30)
     took = time.monotonic() - clicked
     # The pick runs the menu item's form in place (MenuItems::refresh_plugins()), which starts the refresh off the UI
     # thread and returns, its end told by the notification; the call's form, plugin_refresh, would run as a job and

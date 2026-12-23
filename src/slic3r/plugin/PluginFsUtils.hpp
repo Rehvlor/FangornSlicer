@@ -56,7 +56,7 @@ struct PluginPermissions
     // the cloud refresh token), which stay blocked. Stored as a JSON boolean; a missing or
     // non-boolean value reads as false. This is a Python audit-hook policy, not an OS sandbox.
     bool full_access = false;
-    // Calling OrcaSlicer's tools through orca.host.tools is a yes/no grant, with the reach of an AI
+    // Calling FangornSlicer's tools through orca.host.tools is a yes/no grant, with the reach of an AI
     // agent's calls, dialogs and permission requests included. Stored as a JSON boolean; a missing
     // or non-boolean value reads as false.
     bool tools = false;
@@ -169,7 +169,7 @@ std::vector<std::string> collect_printer_asset_files(const std::string& dir, con
 // Process-wide mutex serializing every in-process read and read-modify-write of a plugin's
 // .install_state.json sidecar. Hold it across the read and the matching write so two writers
 // cannot overwrite each other's grants, and around standalone reads so a reader cannot observe a
-// state while another thread is replacing it. It is not a file lock: another OrcaSlicer process
+// state while another thread is replacing it. It is not a file lock: another FangornSlicer process
 // writing the same sidecar is not serialized.
 //
 // Lock order: install-state mutex -> PluginManager::m_mutex. Code that already holds the manager

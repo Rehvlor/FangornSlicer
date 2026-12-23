@@ -60,7 +60,7 @@ std::optional<fs::path> find_ffmpeg(std::string& err)
         if (const fs::path p = fs::path(dir) / "ffmpeg"; fs::is_regular_file(p, ec))
             return p;
 #endif
-    err = "ffmpeg was not found. Install it (a build with libx265) or set ORCA_FFMPEG to its path, then restart OrcaSlicer";
+    err = "ffmpeg was not found. Install it (a build with libx265) or set ORCA_FFMPEG to its path, then restart FangornSlicer";
     return std::nullopt;
 }
 

@@ -8,32 +8,32 @@
   --code-fg: var(--orca-fg, #262e30);
   --code-muted: var(--orca-muted, #6b7478);
   --code-rule: var(--border, #dcdfe1);
-  --code-accent: var(--orca-accent, #009688);
-  --code-accent-tint: var(--plugin-source-mine-bg, rgba(0, 150, 136, 0.12));
+  --code-accent: var(--orca-accent, #1976D2);
+  --code-accent-tint: var(--plugin-source-mine-bg, rgba(25, 118, 210, 0.12));
   --code-gutter: #f6f7f8;
-  --code-selection: rgba(0, 150, 136, 0.22);
+  --code-selection: rgba(25, 118, 210, 0.22);
   --code-font: "Cascadia Code", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
-  --code-key: #00796b;
+  --code-key: #1565c0;
   --code-string: #8a4b08;
   --code-number: #6639ba;
   --code-punct: #8a9397;
   --code-comment: #7d8589;
   --code-keyword: #1f5f99;
-  --code-builtin: #00796b;
+  --code-builtin: #1565c0;
   --code-pop-bg: var(--ctx-bg, #ffffff);
   --code-pop-border: var(--ctx-border, #cccccc);
   --code-pop-shadow: 0 6px 20px rgba(20, 30, 35, 0.16);
 }
 :root[data-orca-theme="dark"] {
   --code-gutter: #28282c;
-  --code-selection: rgba(0, 150, 136, 0.35);
-  --code-key: #4db6ac;
+  --code-selection: rgba(25, 118, 210, 0.35);
+  --code-key: #64B5F6;
   --code-string: #d9a35f;
   --code-number: #b79af0;
   --code-punct: #7f858b;
   --code-comment: #858a90;
   --code-keyword: #7cb4f0;
-  --code-builtin: #4db6ac;
+  --code-builtin: #64B5F6;
   --code-pop-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 

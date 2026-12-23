@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-OrcaSlicer — open-source C++17 3D slicer. wxWidgets GUI, CMake build system.
+FangornSlicer — open-source C++17 3D slicer. wxWidgets GUI, CMake build system.
 
 ## Build Commands
 
@@ -48,7 +48,7 @@ The MCP sweep's tests (`tools/mcp/run_sweep.py`) are designed top down: [tools/m
 
 ## Key Entry Points
 
-- App startup: `src/OrcaSlicer.cpp`
+- App startup: `src/FangornSlicer.cpp`
 - Slicing pipeline: `src/libslic3r/Print.cpp`
 - All print/printer/material settings: `src/libslic3r/PrintConfig.cpp`
 - GUI: `src/slic3r/GUI/`
@@ -80,7 +80,7 @@ Before opening a pull request or posting on GitHub, read [CONTRIBUTING.md](CONTR
 
 ## Localization & translations
 
-Catalogs live in `localization/i18n/<lang>/OrcaSlicer_<lang>.po`; the template is `OrcaSlicer.pot`.
+Catalogs live in `localization/i18n/<lang>/FangornSlicer_<lang>.po`; the template is `FangornSlicer.pot`.
 See the [Localization guide](https://github.com/OrcaSlicer/OrcaSlicer_WIKI/blob/main/developer_reference/localization_guide.md) for the human-facing version of these principles.
 
 ### Writing translatable strings in the source
@@ -120,5 +120,5 @@ See `.claude/skills/orca-translations/references/source-audit.md` for the full c
 ### Verifying
 
 - `scripts/run_gettext.bat --full` (Windows) regenerates the template, merges every catalog and compiles the `.mo` files. It must exit 0.
-- Or check a single catalog with `msgfmt --check-format --check-header -o <out>.mo localization/i18n/<lang>/OrcaSlicer_<lang>.po`. Without `--check-header`, msgfmt skips the placeholder check in plural forms.
+- Or check a single catalog with `msgfmt --check-format --check-header -o <out>.mo localization/i18n/<lang>/FangornSlicer_<lang>.po`. Without `--check-header`, msgfmt skips the placeholder check in plural forms.
 - Fuzzy entries are not shown to users. If you correct one, clear its `fuzzy` flag, otherwise the fix never ships.

@@ -1,7 +1,7 @@
 # Design-tab scripts
 
 Everything here supports the parametric Design tab (`src/libslic3r/CAD/`,
-`src/slic3r/GUI/CAD/`). Nothing here is needed to build or run OrcaSlicer — these
+`src/slic3r/GUI/CAD/`). Nothing here is needed to build or run FangornSlicer — these
 are the development and verification tools for that one feature. The kernel's own unit
 tests are not here: they are part of `libslic3r_tests` and run under `ctest` like any
 other suite.
@@ -10,7 +10,7 @@ other suite.
 
 Three checks drive the Design tab through the app's MCP server, with the same Design commands an
 agent calls, and compare what the app reports with arithmetic. Each needs a running
-OrcaSlicer with the MCP server on (`--mcp`, or "MCP server" under AI features in
+FangornSlicer with the MCP server on (`--mcp`, or "MCP server" under AI features in
 Preferences) and the CAD feature on (Preferences > Features, which takes effect after a restart).
 `tools/mcp/orca_mcp.py launch --cad` starts one with both. A check finds the app through
 its data directory, where the server writes its port and token: the one passed to the check,

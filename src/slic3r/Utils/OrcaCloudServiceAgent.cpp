@@ -110,7 +110,7 @@ constexpr const char* ORCA_PLUGINS_BASE        = "/api/v1/plugins";
 constexpr const char* ORCA_PLUGIN_DOWNLOAD_URL = "/api/v1/plugins/download";
 constexpr const char* ORCA_CLOUD_PRINTER       = "/api/v1/printers";
 
-constexpr const char* ORCA_CLOUD_LOGIN_PATH = "/orcaslicer-login";
+constexpr const char* ORCA_CLOUD_LOGIN_PATH = "/fangornslicer-login";
 
 // Gateway endpoint that mints a one-time web-session handoff token for the signed-in desktop
 // user. The cloud pane reloads the returned token into the webview (see build_web_session_*).
@@ -121,7 +121,7 @@ constexpr const char* CONFIG_ORCA_AUTH_URL  = "orca_auth_url";
 constexpr const char* CONFIG_ORCA_CLOUD_URL = "orca_cloud_url";
 constexpr const char* CONFIG_ORCA_PUB_KEY   = "orca_pub_key";
 
-constexpr const char* SECRET_STORE_SERVICE = "OrcaSlicer/Auth";
+constexpr const char* SECRET_STORE_SERVICE = "FangornSlicer/Auth";
 constexpr const char* SECRET_STORE_USER    = "orca_refresh_token";
 constexpr std::chrono::seconds TOKEN_REFRESH_SKEW{900}; // 15 minutes
 

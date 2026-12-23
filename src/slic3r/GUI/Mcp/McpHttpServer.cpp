@@ -279,7 +279,7 @@ struct McpHttpServer::Impl::Session : std::enable_shared_from_this<McpHttpServer
         response = {};
         response.version(11);
         response.result(http::status(status));
-        response.set(http::field::server, "OrcaSlicer-MCP");
+        response.set(http::field::server, "FangornSlicer-MCP");
         response.set(http::field::cache_control, "no-store");
         if (status == 405)
             response.set(http::field::allow, "POST");

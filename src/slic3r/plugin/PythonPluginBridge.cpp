@@ -274,7 +274,7 @@ std::vector<CapturedCapability> PythonPluginBridge::finalize_plugin_capture(cons
     capabilities.reserve(classes.size());
 
     // Phase 3: instantiate each registered capability class and convert it to the common
-    // C++ interface used by the rest of OrcaSlicer.
+    // C++ interface used by the rest of FangornSlicer.
     for (auto& cls : classes) {
         try {
             py::object instance = cls();
@@ -399,7 +399,7 @@ void PythonPluginBridge::clear_pending_captures()
 
 void bind_python_api(pybind11::module_& m)
 {
-    m.doc() = "OrcaSlicer plugin API";
+    m.doc() = "FangornSlicer plugin API";
 
     py::enum_<PluginCapabilityType>(m, "PluginType", "Available plugin capability groups")
         .value("PrinterConnection", PluginCapabilityType::PrinterConnection)
@@ -549,10 +549,10 @@ void bind_python_api(pybind11::module_& m)
                       "For ProjectDirtyChanged, True when the project now has unsaved changes.");
 
     py::class_<PluginContext>(m, "PluginContext",
-                              "Holds the OrcaSlicer version. No OrcaSlicer call passes one to a plugin; slicing steps\n"
+                              "Holds the FangornSlicer version. No FangornSlicer call passes one to a plugin; slicing steps\n"
                               "read the version from SlicingPipelineContext.orca_version.")
         .def(py::init<>())
-        .def_readwrite("orca_version", &PluginContext::orca_version, "The OrcaSlicer version string.");
+        .def_readwrite("orca_version", &PluginContext::orca_version, "The FangornSlicer version string.");
 
     py::class_<ExecutionResult>(m, "ExecutionResult",
                                 "Outcome a capability's execute() returns: a PluginResult status, a message for the\n"
@@ -661,7 +661,7 @@ void bind_python_api(pybind11::module_& m)
         "@orca.plugin, and override register_capabilities().")
         .def(py::init<>())
         .def("register_capabilities", &PyPluginPackage::register_capabilities,
-             "Called once while OrcaSlicer loads the plugin, after its module is imported. Call\n"
+             "Called once while FangornSlicer loads the plugin, after its module is imported. Call\n"
              "orca.register_capability() for each capability class, and orca.request_permissions() and\n"
              "orca.register_operation() as needed. Raising an exception fails the plugin load. The default\n"
              "registers nothing.");
@@ -700,9 +700,9 @@ void bind_python_api(pybind11::module_& m)
             BOOST_LOG_TRIVIAL(debug) << "Registered Python plugin capability class for key " << g_active_plugin_key;
         },
         py::arg("capability_class"),
-        R"pbdoc(Register a capability class while OrcaSlicer loads your module, normally from register_capabilities().
+        R"pbdoc(Register a capability class while FangornSlicer loads your module, normally from register_capabilities().
 
-Pass the class, not an instance: OrcaSlicer creates one instance with no arguments after
+Pass the class, not an instance: FangornSlicer creates one instance with no arguments after
 register_capabilities() returns. The class must derive from a capability base such as
 orca.script.ScriptPluginCapabilityBase. Raises ValueError outside plugin loading or for a class that is
 not a capability.)pbdoc");
@@ -743,7 +743,7 @@ not a capability.)pbdoc");
         // handler by keyword alone.
         py::arg("name"), py::arg("description"), py::arg("schema") = py::none(), py::arg("handler") = py::none(),
         py::arg("changes") = true,
-        R"pbdoc(Offer an operation to AI agents and scripts while OrcaSlicer loads your module.
+        R"pbdoc(Offer an operation to AI agents and scripts while FangornSlicer loads your module.
 
 It is reached as "plugin.<plugin>.<name>" through tool_call and orca.host.tools.call once the plugin
 has loaded. handler, which is required, is called as handler(args) with the arguments as a dict,
@@ -853,7 +853,7 @@ after schema, or as handler= on its own. changes=False marks an operation that o
         py::arg("fs_delete") = std::vector<std::string>{},
         // Last, so a call that passes the earlier arguments by position keeps its meaning.
         py::arg("tools") = false,
-        R"pbdoc(Request permissions while OrcaSlicer loads your module.
+        R"pbdoc(Request permissions while FangornSlicer loads your module.
 
 Each bucket takes the target strings the plugin expects the corresponding audit event to
 report: filesystem paths for fs_read and fs_readwrite, URLs for network_http, socket addresses
@@ -900,7 +900,7 @@ every path, query and port on that host and also authorizes raw socket events fo
 presents one request to the user after register_capabilities() returns and before any capability
 instance is created. Denying the request aborts the plugin load.
 
-tools=True asks to call OrcaSlicer's tools through orca.host.tools, as an AI agent calls them: change
+tools=True asks to call FangornSlicer's tools through orca.host.tools, as an AI agent calls them: change
 the project, presets and files, work in the window and answer its dialogs, permission requests
 included. A plugin that calls the tools without this grant is asked at that call (unless its
 install state exists but cannot be read), which raises orca.host.tools.ToolError with

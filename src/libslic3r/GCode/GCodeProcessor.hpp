@@ -1431,7 +1431,7 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
         enum class EProducer
         {
             Unknown,
-            OrcaSlicer,
+            FangornSlicer,
             Slic3rPE,
             Slic3r,
             SuperSlicer,

@@ -1,8 +1,8 @@
 # MCP Server
 
-The MCP server lets an AI agent drive a running OrcaSlicer through the Model Context Protocol. A developer's agent
+The MCP server lets an AI agent drive a running FangornSlicer through the Model Context Protocol. A developer's agent
 reproduces a GitHub issue: it loads the files, picks presets, changes settings, clicks through the GUI, slices, takes
-screenshots before and after a fix and saves the steps as a replay. A user drives OrcaSlicer from Claude Code, Codex,
+screenshots before and after a fix and saves the steps as a replay. A user drives FangornSlicer from Claude Code, Codex,
 Cursor or Claude Desktop. The server is off by default.
 
 This document is the server's architecture and the principles its commands are built on. The commands themselves,
@@ -33,7 +33,7 @@ its manual. The Design tab, whose commands run on the same server, is in [design
 ## Architecture
 
 ```
- MCP client ──HTTP──▶ McpEndpoint ◀──HTTP── orca-slicer --mcp-stdio ◀── stdio client
+ MCP client ──HTTP──▶ McpEndpoint ◀──HTTP── fangorn-slicer --mcp-stdio ◀── stdio client
                       (HTTP server, protocol, token, discovery file)
                            │
                            ▼
@@ -104,7 +104,7 @@ protocol and HTTP transport, the replay model, the stdio bridge and the token) i
 9. **It costs nothing until used.** The runtime and the endpoint start on first use, and the GUI instruments, which
    cost every frame, are on only while something drives the GUI.
 10. **Input stays inside the app.** Input goes in as wx events, never through the OS or the window manager, so no
-    command needs OrcaSlicer in front and the app never takes the keyboard from the person's other app.
+    command needs FangornSlicer in front and the app never takes the keyboard from the person's other app.
 
 ## Transport
 
@@ -286,7 +286,7 @@ paging shape in the server instructions), since every session loads the whole li
 across the tools (mcp-tools.md, Naming). A name that misses is answered with the closest names, or with why the
 catalog left it out (the CAD feature off at startup). Lists page as `{items, offset, total}`, and defaults are sized
 so the bare call fits a client's reply cap. Numbers reach a client rounded, since a double's last digits are noise
-that costs tokens; a call asks for them whole with `_meta` `"orcaslicer/exact_numbers": true`. Paths are absolute,
+that costs tokens; a call asks for them whole with `_meta` `"fangornslicer/exact_numbers": true`. Paths are absolute,
 since a relative one would resolve against the GUI's working directory, and travel as UTF-8.
 
 ### Design tab: the Design commands
@@ -455,9 +455,9 @@ plugin, but a script has no install state to hold a grant, so it is never asked.
 under the plugin's identity and grants.
 
 **The setting.** One switch, `python_scripts_unrestricted`, off by default, decides how scripts are judged. Off, a
-script's own code is held to OrcaSlicer's folders and denied programs, threads and the network; on, it may do what
+script's own code is held to FangornSlicer's folders and denied programs, threads and the network; on, it may do what
 the audit allows any plugin. The audit is a Python audit hook, not a sandbox: the tools a script calls run
-OrcaSlicer's own code and are not judged. Only a person changes the switch, in a dialog no tool reaches, and
+FangornSlicer's own code and are not judged. Only a person changes the switch, in a dialog no tool reaches, and
 `app_state.python.scripts_unrestricted` tells an agent what its script may do.
 
 The Run Script panel is a dock pane where a person runs a file, a `# %%` cell or a console line in a live session,
@@ -468,8 +468,8 @@ stopped run ends.
 ## Plugins and the tools
 
 A plugin's code calls the commands through `orca.host.tools` only with the tools permission or full access, asked for
-at load or when it first calls, as its other permissions are ("Calling OrcaSlicer's tools" in
-[plugin-permissions.md](plugin-permissions.md)). The tools run OrcaSlicer's own code, which the plugin audit doesn't
+at load or when it first calls, as its other permissions are ("Calling FangornSlicer's tools" in
+[plugin-permissions.md](plugin-permissions.md)). The tools run FangornSlicer's own code, which the plugin audit doesn't
 judge, so a plugin's other grants bound its Python code and not what it asks the tools to do, and each call is logged
 with the plugin's key. A call runs as a job owned by the plugin, never journaled, so the session tools are scoped to the
 plugin, and what its calls leave behind ends when it unloads or loses the permission, from which moment its calls are
@@ -488,12 +488,12 @@ It masks what captions mask, and fails closed where masking can't be complete. T
 
 ## stdio bridge
 
-`orca-slicer --mcp-stdio [--datadir DIR] [--mcp-port N]` serves clients that speak only stdio. It forwards each
-message to the instance the discovery file names, and starts OrcaSlicer only for a tool call, so a session
+`fangorn-slicer --mcp-stdio [--datadir DIR] [--mcp-port N]` serves clients that speak only stdio. It forwards each
+message to the instance the discovery file names, and starts FangornSlicer only for a tool call, so a session
 registered user-wide that never calls a tool never opens the app. Until an instance answers, it answers the handshake,
 `tools/list` and the rest itself from the same command catalog, with the server's exact replies, which needs a
 catalog built without the runtime, so registering a command never reads app state. A tool call with nothing
-answering starts `orca-slicer --mcp` and waits for it to be ready. If a running instance without MCP takes that
+answering starts `fangorn-slicer --mcp` and waits for it to be ready. If a running instance without MCP takes that
 launch over, each tool call says to turn the server on in Preferences, and a failed start is not tried again, so a
 stuck start never makes every call another launch. A request that could not be sent, or was refused because the
 token changed, is sent once more; one that lost its reply is never sent again, since it may have run. Every request
@@ -547,9 +547,9 @@ A Design command is an entry of `scripts/CAD/tool_atlas.json` instead:
 A flag turns its setting on for the run and never writes the configuration. AppConfig holds `mcp_enabled` (off) and
 `mcp_port` (13619). Preferences › General › AI features turns the server on, shows its port and address, and copies
 the setup for an agent (Claude Code, Codex, opencode and others). HTTP is the default, since its URL stays the same
-whichever build runs and nothing runs on the agent's side; the cost is that OrcaSlicer must be running with the
+whichever build runs and nothing runs on the agent's side; the cost is that FangornSlicer must be running with the
 server on, and a registration holds the token, so a new token or port means copying the setup again. Stdio suits an
-agent that should open OrcaSlicer on demand, and its setup names this executable, so it breaks when the program
+agent that should open FangornSlicer on demand, and its setup names this executable, so it breaks when the program
 moves. `--run` beside a slicing action, where no GUI starts, is refused rather than left unrun.
 
 ## Testing

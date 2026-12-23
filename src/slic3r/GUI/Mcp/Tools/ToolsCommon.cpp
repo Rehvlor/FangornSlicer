@@ -206,7 +206,7 @@ std::string undrawn_window([[maybe_unused]] ToolContext& ctx)
     } catch (const ToolFailure&) {
         return {};
     }
-    return "OrcaSlicer's window is not being drawn, as while the display is off; turn the display on and try again";
+    return "FangornSlicer's window is not being drawn, as while the display is off; turn the display on and try again";
 #else
     return {};
 #endif
@@ -215,10 +215,10 @@ std::string undrawn_window([[maybe_unused]] ToolContext& ctx)
 Plater& ui_plater()
 {
     if (wxTheApp == nullptr || wxGetApp().is_closing())
-        throw ToolFailure("OrcaSlicer is shutting down");
+        throw ToolFailure("FangornSlicer is shutting down");
     Plater* plater = wxGetApp().plater();
     if (plater == nullptr || wxGetApp().mainframe == nullptr)
-        throw ToolFailure("OrcaSlicer is still starting; app_wait {for:\"ready\"} first");
+        throw ToolFailure("FangornSlicer is still starting; app_wait {for:\"ready\"} first");
     return *plater;
 }
 
@@ -311,7 +311,7 @@ json poll_ui(ToolContext& ctx, const std::function<json()>& poll, std::chrono::m
     if (!v.is_null())
         return v;
     if (ctx.cancelled())
-        throw ToolFailure("Cancelled: OrcaSlicer is closing or the replay or script was stopped");
+        throw ToolFailure("Cancelled: FangornSlicer is closing or the replay or script was stopped");
     const std::string undrawn = undrawn_window(ctx);
     throw ToolFailure("Timed out waiting for " + what + (undrawn.empty() ? "" : ": " + undrawn));
 }

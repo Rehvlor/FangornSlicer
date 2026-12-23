@@ -52,9 +52,9 @@ jobs:
             exit 1
           fi
           tar -xf flatpak-test-asset.tar
-          # Recreate the stable module symlink so /run/build/OrcaSlicer resolves.
-          d=$(ls -d .flatpak-builder/build/OrcaSlicer-* | tail -1)
-          ln -sfn "$(basename "$d")" .flatpak-builder/build/OrcaSlicer
+          # Recreate the stable module symlink so /run/build/FangornSlicer resolves.
+          d=$(ls -d .flatpak-builder/build/FangornSlicer-* | tail -1)
+          ln -sfn "$(basename "$d")" .flatpak-builder/build/FangornSlicer
           # The runtime + SDK + the llvm extension the app metadata references,
           # which `flatpak build` mounts; best-effort, the image may have them.
           flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -70,7 +70,7 @@ jobs:
             --env=DISPLAY="$DISPLAY" --env=GDK_BACKEND=x11 \
             --bind-mount=/run/build="$PWD/.flatpak-builder/build" \
             flatpak_app \
-            bash -c 'cd /run/build/OrcaSlicer && status=0
+            bash -c 'cd /run/build/FangornSlicer && status=0
               env -u DISPLAY scripts/run_unit_tests.sh build_flatpak/tests || status=$?
               ctest --test-dir build_flatpak/tests/slic3rutils/curve_editor_gui -L RequiresDisplay \
                 --no-tests=error --output-junit "$(pwd)/ctest_results_display.xml" --output-on-failure || status=1
@@ -79,7 +79,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          d=$(ls -d .flatpak-builder/build/OrcaSlicer-* 2>/dev/null | tail -1 || true)
+          d=$(ls -d .flatpak-builder/build/FangornSlicer-* 2>/dev/null | tail -1 || true)
           for f in ctest_results.xml ctest_results_display.xml; do
             [ -n "$d" ] && [ -f "$d/$f" ] && cp "$d/$f" "$f" || true
           done

@@ -103,7 +103,7 @@ private:
     size_t slot(int64_t qx, int64_t qy, int64_t qz) const
     {
         // Unsigned multiplies: the signed versions overflowed on nearly every key, which is undefined
-        // behaviour. The resulting bits are identical on every target OrcaSlicer builds for.
+        // behaviour. The resulting bits are identical on every target FangornSlicer builds for.
         //
         // A stronger 64-bit finalizer was tried and measured no faster - the probing that shows up in a
         // profile is subdivide's parallel mark count, spread over every core, not long probe chains.

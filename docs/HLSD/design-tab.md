@@ -45,7 +45,7 @@ Two consequences follow from deriving rather than storing:
 
 ## Geometry kernel and dependency surface
 
-The kernel is OCCT, which OrcaSlicer **already** links — `Format/STEP.cpp` and `Format/svg.cpp`
+The kernel is OCCT, which FangornSlicer **already** links — `Format/STEP.cpp` and `Format/svg.cpp`
 use it upstream. The Design tab adds no third-party dependency; it adds three toolkits to the
 list `deps/OCCT/OCCT.cmake` builds:
 
@@ -77,7 +77,7 @@ replaces the platform file's temporary heap with a bump allocator. The upstream 
 every expression node of a solve and frees them all at the end, which is slow on the Windows
 heap. On Windows the bump allocator solves the same sketches two to four times faster.
 
-OrcaSlicer is AGPL-3.0. GPLv3 §13 permits combining a GPLv3 work with an AGPLv3 work and
+FangornSlicer is AGPL-3.0. GPLv3 §13 permits combining a GPLv3 work with an AGPLv3 work and
 AGPLv3 §13 grants the converse, so the combined work is distributable under AGPL-3.0 with the
 solver's GPLv3 terms preserved.
 

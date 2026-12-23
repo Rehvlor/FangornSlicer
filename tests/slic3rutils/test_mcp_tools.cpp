@@ -76,7 +76,7 @@ namespace {
 class IdleAction final : public Slic3r::GUI::AppAction
 {
 public:
-    IdleAction(const char* prefix, const char* name) : AppAction(prefix, name, "orca", "OrcaSlicer") {}
+    IdleAction(const char* prefix, const char* name) : AppAction(prefix, name, "orca", "FangornSlicer") {}
 
     Slic3r::GUI::AppActionRunResult run(const json& /*args*/) const override { return {}; }
 };
@@ -118,7 +118,7 @@ TEST_CASE("setting values serialize the way their options read them back", "[Mcp
     parsed.deserialize(to_config_string(json(scripts), "post_process"));
     CHECK(parsed.values == scripts);
 
-    // Points as [x, y] pairs, or already in OrcaSlicer's "XxY" form.
+    // Points as [x, y] pairs, or already in FangornSlicer's "XxY" form.
     const json area = json::array({json::array({0, 0}), json::array({220.5, 0}), "220x220", json::array({0, 220})});
     Slic3r::ConfigOptionPoints points;
     REQUIRE(points.deserialize(to_config_string(area, "printable_area")));
@@ -126,7 +126,7 @@ TEST_CASE("setting values serialize the way their options read them back", "[Mcp
     CHECK(points.values[1] == Slic3r::Vec2d(220.5, 0));
     CHECK(points.values[2] == Slic3r::Vec2d(220, 220));
     CHECK(to_config_string(json::array({10, 20}), "bed_mesh_min") == "10x20");
-    // A string is already in OrcaSlicer's format, list options included.
+    // A string is already in FangornSlicer's format, list options included.
     CHECK(to_config_string(json("a.py;b.py"), "post_process") == "a.py;b.py");
 
     CHECK_THROWS_AS(to_config_string(json::object()), ToolFailure);
@@ -471,8 +471,8 @@ TEST_CASE("action_run says where an action it cannot find is", "[Mcp][SpeedDial]
                 CHECK_THAT(why, Catch::Matchers::ContainsSubstring("tool_call {\"tool\": \"solid_shell\"}"));
                 CHECK(code == "wrong_mode");
             } else {
-                CHECK(why == id + " is a Design tab action, and the CAD feature was off when OrcaSlicer started: a person "
-                                  "turns it on in Preferences > Features and restarts OrcaSlicer, or starts it with "
+                CHECK(why == id + " is a Design tab action, and the CAD feature was off when FangornSlicer started: a person "
+                                  "turns it on in Preferences > Features and restarts FangornSlicer, or starts it with "
                                   "--cad");
                 CHECK(code == "design_unavailable");
             }
@@ -486,8 +486,8 @@ TEST_CASE("action_run says where an action it cannot find is", "[Mcp][SpeedDial]
                        Catch::Matchers::ContainsSubstring("tool_call {\"tool\": \"sketch_pattern\", \"args\": {\"type\": \"linear\"}}"));
         else
             CHECK(refusal(folded, catalog, cad).first == folded + " is a Design tab action, and the CAD feature was off when "
-                                                                  "OrcaSlicer started: a person turns it on in Preferences > "
-                                                                  "Features and restarts OrcaSlicer, or starts it with --cad");
+                                                                  "FangornSlicer started: a person turns it on in Preferences > "
+                                                                  "Features and restarts FangornSlicer, or starts it with --cad");
         // A Design command with no Speed Dial action is refused as any unknown action is.
         CHECK_THAT(refusal("orca_command:design_describe:orca", catalog, cad).first, Catch::Matchers::ContainsSubstring("action_list"));
     }
@@ -1401,7 +1401,7 @@ TEST_CASE("window_set's reply lists the fields the window changed, with a note o
     // The window held still, but its 3D view never drew at its size: the note says so, not the window manager.
     WindowSettling undrawn;
     undrawn.held    = true;
-    undrawn.undrawn = "OrcaSlicer's window is not being drawn";
+    undrawn.undrawn = "FangornSlicer's window is not being drawn";
     reply           = {{"size", {800, 600}}, {"state", "normal"}};
     add_window_notes(sized, undrawn, reply);
     CHECK_FALSE(reply.contains("adjusted"));

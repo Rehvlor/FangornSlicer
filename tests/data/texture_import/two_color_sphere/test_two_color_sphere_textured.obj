@@ -1,4 +1,4 @@
-# test model for OrcaSlicer tex2color
+# test model for FangornSlicer tex2color
 mtllib test_two_color_sphere_textured.mtl
 v 0.000000 0.000000 20.000000
 v 7.653669 0.000000 18.477591

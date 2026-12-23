@@ -4373,7 +4373,7 @@ DesignPanel::DesignPanel(wxWindow* parent)
     // over a wxGLCanvas is a platform argument (it is a native window on GTK and does not
     // reliably stack over GL), and the banner's job is to be unmissable, not to be clever.
     m_sketch_banner = new wxPanel(view_col, wxID_ANY);
-    m_sketch_banner->SetBackgroundColour(wxColour(0, 122, 116));   // Orca teal: not a plate colour
+    m_sketch_banner->SetBackgroundColour(wxColour(21, 101, 192));  // the accent blue: not a plate colour
     m_sketch_banner_txt = new wxStaticText(m_sketch_banner, wxID_ANY, wxString());
     m_sketch_banner_txt->SetForegroundColour(*wxWHITE);
     {
@@ -6539,7 +6539,7 @@ int DesignPanel::offer_selection_kind() const
         // Constrain, Delete — but nothing ever RETURNED those kinds, so all thirteen were
         // unreachable from the menu and the sketch-editing vocabulary did not exist in the one
         // place this app tells users to look. A user comparing against Onshape reported exactly
-        // that about constraints (OrcaSlicer PR #15238).
+        // that about constraints (FangornSlicer PR #15238).
         const int n = m_viewport ? m_viewport->sketch_selection_count() : 0;
         if (n >= 2) return int(OfferSel::Sk2Ent);
         if (n == 1) {
@@ -7851,7 +7851,7 @@ void DesignPanel::load_recipe(const std::string& blob)
         // Carry the kernel's reason. deserialize_recipe distinguishes three cases that matter
         // very differently to the person reading this — saved by a NEWER build, saved by an
         // OLDER one, or genuinely unreadable — and one sentence for all three would leave the
-        // user unable to tell "update OrcaSlicer" from "your file is damaged". The generic
+        // user unable to tell "update FangornSlicer" from "your file is damaged". The generic
         // sentence is only for a failure that set no reason.
         set_status(StatusKind::Error, m_doc.error.empty()
                    ? _L("Could not restore the CAD model from this project")

@@ -249,7 +249,7 @@ protected:
     virtual void on_start(wxCommandEvent& event);
 
     RadioGroup* m_rbType;
-    // ORCA: use standard OrcaSlicer ComboBox instead of BitmapComboBox
+    // ORCA: use standard FangornSlicer ComboBox instead of BitmapComboBox
     ComboBox* m_rbPattern;
     Plater* m_plater;
     std::unique_ptr<CalibFilamentSelector> m_filament;

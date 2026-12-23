@@ -741,7 +741,7 @@ bool install_plugin(const boost::filesystem::path& filepath,
         if (ext == ".py" && plugin_descriptor.name.empty())
             // TRN %1% is the name of a TOML table, %2% an example of the comment block that holds it.
             return fail(GUI::format(_u8L("The plugin has no name. Its PEP 723 block needs a %1% table with a name, as in:\n%2%"),
-                                    "[tool.orcaslicer.plugin]", "# /// script\n# [tool.orcaslicer.plugin]\n# name = \"My Plugin\"\n# ///"));
+                                    "[tool.fangornslicer.plugin]", "# /// script\n# [tool.fangornslicer.plugin]\n# name = \"My Plugin\"\n# ///"));
     }
 
     const fs::path final_dir = is_cloud_install ? plugin_root / cloud_uuid : local_plugin_install_dir(source_path);

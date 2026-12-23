@@ -10,7 +10,7 @@
 // operation has to preserve and the only one that predicts whether the GUI can build a solid
 // out of the result.
 #include <TopoDS_Face.hxx>
-#include <catch2/catch_all.hpp>   // mainline OrcaSlicer ships Catch2 v3 (v2 was catch2/catch.hpp)
+#include <catch2/catch_all.hpp>   // mainline FangornSlicer ships Catch2 v3 (v2 was catch2/catch.hpp)
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers.hpp>

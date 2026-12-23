@@ -1,7 +1,7 @@
 // PaintCLI.hpp — CLI paint-inspection primitives.
 //
 // Backs the --inspect-paint CLI action. Reads the per-facet enforcer /
-// blocker / extruder / fuzzy-skin state that OrcaSlicer stores on every
+// blocker / extruder / fuzzy-skin state that FangornSlicer stores on every
 // ModelVolume (supports, seam, MMU color, fuzzy-skin) and emits a
 // structured JSON summary — facet count, surface area, and mesh-local
 // bounding box per state — so CI / scripted / AI tooling can reason

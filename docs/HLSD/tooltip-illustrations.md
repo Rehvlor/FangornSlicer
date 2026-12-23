@@ -83,7 +83,7 @@ The animation restarts when its tooltip opens, rather than running off a free-ru
 short loops of one setting going from one value to another, and joining one halfway through shows the
 end of a change the user never saw the start of.
 
-Which frame is drawn is measured on a real clock, not `ImGui::GetTime()`. Nothing in OrcaSlicer ever sets
+Which frame is drawn is measured on a real clock, not `ImGui::GetTime()`. Nothing in FangornSlicer ever sets
 `io.DeltaTime`, so it keeps imgui's default of 1/60 per frame and imgui's clock counts frames rather
 than seconds. On a canvas that renders only when asked, that is not a clock at all: an animation driven
 by it crawls while the canvas is idle and races while a moving mouse is rendering it flat out.

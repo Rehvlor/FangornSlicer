@@ -7,7 +7,7 @@ are installed again at once, the reply names them, and a restart shows the same.
 then or after a restart.
 Its design is the test_install_filaments entry of tools/mcp/test-entries/commands.md.
 
-It launches OrcaSlicer itself, twice, on a fresh data folder seeded with one printer, the Bambu Lab X1 Carbon 0.4 nozzle,
+It launches FangornSlicer itself, twice, on a fresh data folder seeded with one printer, the Bambu Lab X1 Carbon 0.4 nozzle,
 and one filament, Bambu PLA Basic @BBL X1C, in slot 1; the restart shows that a filament installed stays installed. Each
 launch is stopped on every path out, and nothing but a launch of this test is stopped. It needs no network, signs in to
 nothing and connects to no printer.

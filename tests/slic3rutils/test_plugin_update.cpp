@@ -67,7 +67,7 @@ std::string cloud_plugin_source(const std::string& version, bool slow = false)
     std::string source = "# /// script\n"
                          "# requires-python = \">=3.12\"\n"
                          "#\n"
-                         "# [tool.orcaslicer.plugin]\n"
+                         "# [tool.fangornslicer.plugin]\n"
                          "# name = \"Cloud Update Plugin\"\n"
                          "# version = \"" +
                          version +

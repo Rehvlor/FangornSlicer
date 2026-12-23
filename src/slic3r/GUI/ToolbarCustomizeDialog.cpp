@@ -470,7 +470,7 @@ private:
     void style_row(const Row& row)
     {
         const bool     selected = is_selected(row_key(row.model)) || is_selected(highlight_key(row.model));
-        const wxColour bg       = StateColor::darkModeColorFor(wxColour(selected ? "#BFE1DE" : "#FFFFFF"));
+        const wxColour bg       = StateColor::darkModeColorFor(wxColour(selected ? "#BBDEFB" : "#FFFFFF"));
         row.panel->SetBackgroundColour(bg);
         for (wxWindow* child : row.panel->GetChildren())
             child->SetBackgroundColour(bg);
@@ -806,7 +806,7 @@ private:
             wxPaintDC dc(row);
             if (key != m_hovered)
                 return;
-            dc.SetPen(wxPen(StateColor::darkModeColorFor(wxColour("#009688")), FromDIP(1)));
+            dc.SetPen(wxPen(StateColor::darkModeColorFor(wxColour("#1976D2")), FromDIP(1)));
             dc.SetBrush(*wxTRANSPARENT_BRUSH);
             dc.DrawRectangle(row->GetClientRect());
         });

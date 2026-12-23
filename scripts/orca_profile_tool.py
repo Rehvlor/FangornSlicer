@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Every maintenance job for the OrcaSlicer system profile tree, in one tool.
+Every maintenance job for the FangornSlicer system profile tree, in one tool.
 
 usage: python scripts/orca_profile_tool.py <command> [options]
 
@@ -3854,7 +3854,7 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog="orca_profile_tool.py", allow_abbrev=False,
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        description="Every maintenance job for the OrcaSlicer system profile tree.\n"
+        description="Every maintenance job for the FangornSlicer system profile tree.\n"
                     "\n"
                     "The ids it writes are pure functions of the profile's own\n"
                     "identity, so it never invents one: it writes the id the rules\n"

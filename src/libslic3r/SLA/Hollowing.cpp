@@ -92,7 +92,7 @@ static InteriorPtr generate_interior_verbose(const TriangleMesh & mesh,
     // Built with SLIC3R_OPENVDB=OFF: hollowing is unavailable. Callers treat
     // an empty InteriorPtr as "no interior" and skip the hollowing step.
     (void) mesh; (void) ctl; (void) min_thickness; (void) voxel_scale; (void) closing_dist;
-    BOOST_LOG_TRIVIAL(warning) << "Hollowing skipped: OrcaSlicer was built without OpenVDB";
+    BOOST_LOG_TRIVIAL(warning) << "Hollowing skipped: FangornSlicer was built without OpenVDB";
     return {};
 #else
     double offset = voxel_scale * min_thickness;

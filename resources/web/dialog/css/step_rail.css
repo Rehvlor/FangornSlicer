@@ -8,7 +8,7 @@
   --sr-fg: var(--orca-fg, #262e30);
   --sr-muted: var(--orca-muted, #6b7478);
   --sr-rule: var(--border, #dcdfe1);
-  --sr-accent: var(--orca-accent, #009688);
+  --sr-accent: var(--orca-accent, #1976D2);
   --sr-accent-fg: var(--orca-accent-fg, #ffffff);
   --sr-pass: var(--plugin-status-ok, #137333);
   --sr-fail: var(--plugin-status-danger, #b42318);
@@ -16,8 +16,8 @@
   --sr-warn: var(--plugin-status-warn, #a15c00);
   --sr-warn-bg: var(--plugin-status-warn-bg, rgba(199, 122, 22, 0.12));
   --sr-hover: var(--row-hover, #f7f9fb);
-  --sr-ring: rgba(0, 150, 136, 0.25);
-  --sr-ring-soft: rgba(0, 150, 136, 0.1);
+  --sr-ring: rgba(25, 118, 210, 0.25);
+  --sr-ring-soft: rgba(25, 118, 210, 0.1);
   --sr-mono: var(--code-font);
   --sr-dot: 20px;
 }

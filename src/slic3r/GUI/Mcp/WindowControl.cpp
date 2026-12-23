@@ -131,7 +131,7 @@ WaylandFrame wayland_frame(const wxTopLevelWindow& window)
 // The decorations wx takes off a window's size before it gives the size to GTK, which wx keeps to itself.
 // On Wayland wx measures them, as the whole allocation less the content, only for a window GTK decorates
 // while the compositor would rather not (gdk_wayland_display_prefers_ssd() false, as on Mutter); for every
-// other window it counts none, even one GTK decorates on KWin, as OrcaSlicer's main window with its own
+// other window it counts none, even one GTK decorates on KWin, as FangornSlicer's main window with its own
 // title bar.
 wxSize wx_decorations(const wxTopLevelWindow& window, const WaylandFrame& frame)
 {

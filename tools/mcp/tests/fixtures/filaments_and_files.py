@@ -4,7 +4,7 @@
                 code="import filaments_and_files\nresult = filaments_and_files.write_zip(args)",
                 args={"name": "cubes.zip", "cubes": {"a.stl": 10}})
 
-A script's own files are held to OrcaSlicer's configuration folder unless scripts run unrestricted, so the files go in
+A script's own files are held to FangornSlicer's configuration folder unless scripts run unrestricted, so the files go in
 <datadir>/mcp/filaments_and_files/, which every run of the sweep has to itself. Each function returns what it did as a
 dict, which the run's result keeps.
 """

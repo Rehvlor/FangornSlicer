@@ -61,7 +61,7 @@ AutomationRuntime& PersonContext::runtime()
 {
     auto* app = dynamic_cast<GUI_App*>(wxTheApp);
     if (app == nullptr || app->is_closing())
-        throw ToolFailure("OrcaSlicer is closing");
+        throw ToolFailure("FangornSlicer is closing");
     AutomationRuntime* s = app->automation();
     if (s == nullptr)
         throw ToolFailure("The automation runtime could not start");
@@ -90,7 +90,7 @@ ToolResult PersonContext::submit(const std::string& key, const nlohmann::json& a
         });
     });
     if (job.empty()) {
-        const std::string why = *refusal ? (*refusal)->message : std::string("OrcaSlicer is closing");
+        const std::string why = *refusal ? (*refusal)->message : std::string("FangornSlicer is closing");
         ToolResult        failed = ToolResult::error(why);
         failed.notice            = std::make_shared<const AppActionRunResult>(AppActionRunResult{AppActionRunResult::Level::Error, from_u8(why), false});
         return failed;

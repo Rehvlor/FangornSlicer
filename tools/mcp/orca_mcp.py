@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Drive OrcaSlicer's MCP server from Python or a shell, for development and tests.
+"""Drive FangornSlicer's MCP server from Python or a shell, for development and tests.
 
 Standard library only. Two halves:
 
 * ``OrcaMcp``: a minimal client for the server's HTTP endpoint (``call(tool, **args)``), which
-  ``OrcaMcp.from_datadir()`` attaches to an OrcaSlicer already running with the server on.
-* A command line that launches OrcaSlicer for an agent or a test and talks to it::
+  ``OrcaMcp.from_datadir()`` attaches to an FangornSlicer already running with the server on.
+* A command line that launches FangornSlicer for an agent or a test and talks to it::
 
     tools/mcp/orca_mcp.py launch --headless         # fresh datadir on a private headless desktop (Linux), wait until ready
     tools/mcp/orca_mcp.py launch --xvfb             # on a private Xvfb display, for a Linux machine without a desktop
@@ -78,7 +78,7 @@ class McpError(RuntimeError):
 
 
 def default_datadir(exe=None):
-    """The datadir OrcaSlicer uses without --datadir, as McpStdioBridge.cpp's default_datadir() picks it.
+    """The datadir FangornSlicer uses without --datadir, as McpStdioBridge.cpp's default_datadir() picks it.
 
     A portable install keeps it in data_dir beside the binary `exe` (beside the .app on macOS), which
     is looked for only when `exe` is given; otherwise it is the platform's configuration folder. On
@@ -90,7 +90,7 @@ def default_datadir(exe=None):
     if exe:
         exe = os.path.abspath(exe) if sys.platform in ("win32", "darwin") else os.path.realpath(exe)
         folder = os.path.dirname(exe)
-        if sys.platform == "darwin":  # <folder>/OrcaSlicer.app/Contents/MacOS/<exe>
+        if sys.platform == "darwin":  # <folder>/FangornSlicer.app/Contents/MacOS/<exe>
             for _ in range(3):
                 folder = os.path.dirname(folder)
         portable = os.path.join(folder, "data_dir")
@@ -102,7 +102,7 @@ def default_datadir(exe=None):
         base = os.path.join(os.path.expanduser("~"), "Library", "Application Support")
     else:
         base = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
-    return os.path.join(base, "OrcaSlicer")
+    return os.path.join(base, "FangornSlicer")
 
 
 class OrcaMcp:
@@ -118,20 +118,20 @@ class OrcaMcp:
 
     @classmethod
     def from_datadir(cls, datadir=None, exe=None):
-        """A client of the OrcaSlicer already running on `datadir` (default: default_datadir(exe)).
+        """A client of the FangornSlicer already running on `datadir` (default: default_datadir(exe)).
 
         Its MCP server writes its port and token to <datadir>/mcp/server.json when it starts. Raises
         McpError when that file is missing, or when a ping to the port it names fails: nothing listens
-        there any more, or something else does (another server, or an OrcaSlicer with another token),
+        there any more, or something else does (another server, or an FangornSlicer with another token),
         with the failure as the error's cause."""
         path = os.path.join(datadir or default_datadir(exe), "mcp", "server.json")
-        advice = "start OrcaSlicer with --mcp (or turn on \"MCP server\" under AI features in its Preferences)"
+        advice = "start FangornSlicer with --mcp (or turn on \"MCP server\" under AI features in its Preferences)"
         try:
             with open(path, encoding="utf-8") as f:
                 info = json.load(f)
             port, token = int(info["port"]), info.get("token", "")
         except FileNotFoundError:
-            raise McpError(f"{path} does not exist, so no OrcaSlicer serves MCP on that datadir; {advice}") from None
+            raise McpError(f"{path} does not exist, so no FangornSlicer serves MCP on that datadir; {advice}") from None
         except (OSError, ValueError, KeyError, TypeError) as e:
             raise McpError(f"cannot read the port from {path} ({e}); {advice}") from None
         client = cls(port, token)
@@ -140,7 +140,7 @@ class OrcaMcp:
         try:
             client.request("ping", timeout=10)
         except Exception as e:
-            raise McpError(f"OrcaSlicer's MCP server does not answer on port {port}, which {path} names ({e}); "
+            raise McpError(f"FangornSlicer's MCP server does not answer on port {port}, which {path} names ({e}); "
                            f"{advice}") from e
         return client
 
@@ -180,7 +180,7 @@ class OrcaMcp:
         try:
             params = {"name": tool, "arguments": args or {}}
             if self.exact_numbers:
-                params["_meta"] = {"orcaslicer/exact_numbers": True}
+                params["_meta"] = {"fangornslicer/exact_numbers": True}
             result = self.request("tools/call", params, timeout=timeout)
             return result
         finally:
@@ -275,16 +275,16 @@ def find_binary(explicit):
         # architecture first.
         arches = sorted(("arm64", "x86_64"), key=lambda a: a != platform.machine()) + ["universal"]
         for tree in [os.path.join("build", a) for a in arches] + ["build"]:
-            for bundle in (os.path.join("src", "Release", "OrcaSlicer.app"), os.path.join("OrcaSlicer", "OrcaSlicer.app")):
-                candidates.append(os.path.join(repo, tree, bundle, "Contents", "MacOS", "OrcaSlicer"))
+            for bundle in (os.path.join("src", "Release", "FangornSlicer.app"), os.path.join("FangornSlicer", "FangornSlicer.app")):
+                candidates.append(os.path.join(repo, tree, bundle, "Contents", "MacOS", "FangornSlicer"))
     # build_win.bat names a clang-cl tree build-clang.
-    candidates += [os.path.join(repo, tree, "src", "Release", "orca-slicer" + exe) for tree in ("build", "build-clang")]
-    candidates += [os.path.join(repo, "build", "package", "bin", "orca-slicer"),
-                   shutil.which("orca-slicer") or ""]
+    candidates += [os.path.join(repo, tree, "src", "Release", "fangorn-slicer" + exe) for tree in ("build", "build-clang")]
+    candidates += [os.path.join(repo, "build", "package", "bin", "fangorn-slicer"),
+                   shutil.which("fangorn-slicer") or ""]
     for c in candidates:
         if c and os.path.exists(c):
             return os.path.abspath(c)
-    sys.exit("orca-slicer not found; pass --bin")
+    sys.exit("fangorn-slicer not found; pass --bin")
 
 
 def write_conf(conf, data):
@@ -341,7 +341,7 @@ def vendor_printer(vendor, model, nozzle, filament=None, profiles=PROFILES):
 
 
 def seed_datadir(datadir, printer):
-    """Seed a fresh datadir's OrcaSlicer.conf, and return True; a datadir that has one keeps it, and gets False.
+    """Seed a fresh datadir's FangornSlicer.conf, and return True; a datadir that has one keeps it, and gets False.
 
     A fresh datadir keeps the Orca Cloud login in its own token file (use_encrypted_token_file), not in the
     system's secret store, so the instance starts signed out and never reads the person's login: on macOS
@@ -349,7 +349,7 @@ def seed_datadir(datadir, printer):
     opens WINDOW_SIZE at the top left of the work area: the app trims a saved window to the work area, so one
     placed over the macOS menu bar would open that much shorter."""
     os.makedirs(datadir, exist_ok=True)
-    conf = os.path.join(datadir, "OrcaSlicer.conf")
+    conf = os.path.join(datadir, "FangornSlicer.conf")
     if os.path.exists(conf):
         return False
     x, y = work_area_origin()
@@ -674,7 +674,7 @@ def park_pointer(display, width, height):
 
 
 def app_env(env, datadir, display_env=None):
-    """Adds to `env` what OrcaSlicer needs to start unattended with `datadir`: the variables of the
+    """Adds to `env` what FangornSlicer needs to start unattended with `datadir`: the variables of the
     private display start_display() gave (None removes one), the CA bundle on Linux and a WebView2
     profile of its own on Windows."""
     for key, value in (display_env or {}).items():
@@ -689,7 +689,7 @@ def app_env(env, datadir, display_env=None):
                 env.setdefault("SSL_CERT_FILE", bundle)
                 break
     if os.name == "nt":
-        # The WebView2 profile otherwise lives in %LOCALAPPDATA%\OrcaSlicer, shared with the user's own OrcaSlicer.
+        # The WebView2 profile otherwise lives in %LOCALAPPDATA%\FangornSlicer, shared with the user's own FangornSlicer.
         env.setdefault("WEBVIEW2_USER_DATA_FOLDER", os.path.join(datadir, "webview2"))
     return env
 
@@ -767,11 +767,11 @@ def launch(args):
 
     client = OrcaMcp(args.port, token)
     if not wait_ready(client, args.timeout):
-        sys.exit(f"OrcaSlicer did not become ready in {args.timeout} s; see {log.name}")
+        sys.exit(f"FangornSlicer did not become ready in {args.timeout} s; see {log.name}")
     # A seeded datadir has a finished setup, so the Setup Wizard opens on it only when the printer's profiles are
     # missing: the app could not copy them, as on Windows below a path too long for them (MAX_PATH).
     if any(d.get("class", "").endswith("GuideFrame") for d in client.call("app_state").get("dialogs") or []):
-        sys.exit(f"OrcaSlicer opened its Setup Wizard: the datadir's printer profiles are missing. On Windows a datadir "
+        sys.exit(f"FangornSlicer opened its Setup Wizard: the datadir's printer profiles are missing. On Windows a datadir "
                  f"path of more than about 150 characters keeps the app from copying them (this one has {len(datadir)}); "
                  f"see {log.name}")
     if seeded:
@@ -779,8 +779,8 @@ def launch(args):
     url = f"http://127.0.0.1:{args.port}/mcp"
     print(json.dumps({**session, "url": url}, indent=2))
     if args.print_config:
-        print(f"\nclaude mcp add --transport http orcaslicer {url} --header \"Authorization: Bearer {token}\"")
-        print(f"codex mcp add orcaslicer --url {url} --bearer-token-env-var ORCA_MCP_TOKEN   # export ORCA_MCP_TOKEN={token}")
+        print(f"\nclaude mcp add --transport http fangornslicer {url} --header \"Authorization: Bearer {token}\"")
+        print(f"codex mcp add fangornslicer --url {url} --bearer-token-env-var ORCA_MCP_TOKEN   # export ORCA_MCP_TOKEN={token}")
 
 
 def session_client():
@@ -805,7 +805,7 @@ def stop(_args):
         except OSError:  # already gone
             pass
         if not wait_pid_gone(s["pid"], STOP_TIMEOUT_S):
-            print(f"OrcaSlicer (pid {s['pid']}) still runs {STOP_TIMEOUT_S} s after its stop", file=sys.stderr)
+            print(f"FangornSlicer (pid {s['pid']}) still runs {STOP_TIMEOUT_S} s after its stop", file=sys.stderr)
     else:
         # The app goes first and is given time to close before its display does.
         stop_group(s["pid"], timeout=STOP_TIMEOUT_S)
@@ -818,7 +818,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p = sub.add_parser("launch", help="start OrcaSlicer with the MCP server")
+    p = sub.add_parser("launch", help="start FangornSlicer with the MCP server")
     p.add_argument("--bin")
     p.add_argument("--datadir", help="data directory (default: a fresh temporary one)")
     p.add_argument("--port", type=int, default=DEFAULT_PORT)
@@ -842,7 +842,7 @@ def main():
                    help="start the app with --unrestricted-scripts: Python scripts (script_run) unrestricted for this run")
     p.add_argument("--timeout", type=int, default=120)
     p.add_argument("--print-config", action="store_true", help="print client setup commands")
-    p.add_argument("extra", nargs="*", help="extra orca-slicer arguments after --")
+    p.add_argument("extra", nargs="*", help="extra fangorn-slicer arguments after --")
 
     sub.add_parser("stop", help="stop the launched instance")
 

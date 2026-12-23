@@ -344,8 +344,8 @@ class SchemaTest(unittest.TestCase):
             self.assertIsNone(re.search(pattern, matching[0] + "\n"), pattern)
 
 
-VALIDATOR_JOB = "build_linux (aarch64, ubuntu-24.04-arm) / Build Deps / Build OrcaSlicer / Build OrcaSlicer"
-SELF_HOSTED_JOB = "build_linux (orca-lnx-server) / Build Deps / Build OrcaSlicer / Build OrcaSlicer"
+VALIDATOR_JOB = "build_linux (aarch64, ubuntu-24.04-arm) / Build Deps / Build FangornSlicer / Build FangornSlicer"
+SELF_HOSTED_JOB = "build_linux (orca-lnx-server) / Build Deps / Build FangornSlicer / Build FangornSlicer"
 
 
 def build_run(run_id, sha, event="push", branch="main", head_repo=pl.SOURCE_REPO, conclusion="success"):
@@ -390,7 +390,7 @@ class ResolveTest(unittest.TestCase):
         self.assertTrue(pl.eligible(build_run(1, "a", event="schedule"), jobs, False)[0])
         self.assertTrue(pl.eligible(build_run(1, "a", event="workflow_dispatch"), jobs, False)[0], "a manual Build all")
         self.assertFalse(pl.eligible(build_run(1, "a", event="pull_request"), jobs, False)[0])
-        self.assertFalse(pl.eligible(build_run(1, "a", head_repo="someone/OrcaSlicer"), jobs, False)[0])
+        self.assertFalse(pl.eligible(build_run(1, "a", head_repo="someone/FangornSlicer"), jobs, False)[0])
         self.assertFalse(pl.eligible(build_run(1, "a", conclusion="failure"), jobs, False)[0])
         self.assertFalse(pl.eligible(build_run(1, "a", branch="release/v2.5.4"), jobs, False)[0])
 
@@ -416,7 +416,7 @@ class ResolveTest(unittest.TestCase):
 
     def test_by_hand_the_newest_eligible_run_is_used(self):
         api = FakeApi({6: build_run(6, "older"), 7: build_run(7, "deps", event="workflow_dispatch"),
-                       8: build_run(8, "fork", head_repo="someone/OrcaSlicer")},
+                       8: build_run(8, "fork", head_repo="someone/FangornSlicer")},
                       {6: build_jobs(), 7: build_jobs(validator=None), 8: build_jobs()}, {6: validator_artifact("older")})
         self.assertEqual(pl.resolve(api, "workflow_dispatch", None, False)["run_id"], 6)
 
@@ -440,7 +440,7 @@ class ResolveTest(unittest.TestCase):
         self.assertTrue(woken("schedule"))
         self.assertTrue(woken("workflow_dispatch"))
         self.assertFalse(woken("pull_request"))
-        self.assertFalse(woken("push", repo="someone/OrcaSlicer"))
+        self.assertFalse(woken("push", repo="someone/FangornSlicer"))
 
 
 class WorkflowInputsTest(unittest.TestCase):
@@ -455,7 +455,7 @@ class WorkflowInputsTest(unittest.TestCase):
         self.assertFalse(pl.validator_supports_export("  -s [ --slice ]  Slice a two-colour cube"))
 
     def test_the_orca_version_comes_from_version_inc(self):
-        self.assertEqual(pl.orca_version('set(SLIC3R_APP_NAME "OrcaSlicer")\nset(SoftFever_VERSION "2.6.0-dev")\n'), "2.6.0-dev")
+        self.assertEqual(pl.orca_version('set(SLIC3R_APP_NAME "FangornSlicer")\nset(SoftFever_VERSION "2.6.0-dev")\n'), "2.6.0-dev")
         with self.assertRaises(pl.LibraryError):
             pl.orca_version("set(OTHER 1)\n")
 

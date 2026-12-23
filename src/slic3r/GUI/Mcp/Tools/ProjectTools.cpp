@@ -424,7 +424,7 @@ void register_project_tools(CommandCatalog& catalog)
         "registered first); with `save_as: true` alone, as Save Project As does, always through the file dialog. With path, "
         "it saves a .3mf there without the file dialog, and the file becomes the project's (reply: path, bytes); a name "
         "ending in .gcode.3mf is refused (`project_export` writes that). Either way the save can still open a dialog "
-        "(`blocked_by_dialog`): a warning when settings name a plugin OrcaSlicer cannot identify, or an error when the file "
+        "(`blocked_by_dialog`): a warning when settings name a plugin FangornSlicer cannot identify, or an error when the file "
         "cannot be written. A save that writes nothing, its file dialog or that warning cancelled or the write failed, "
         "fails with `project_not_saved`, and a file already there stays as it was.",
         object_schema({{"path", prop("string", "Absolute .3mf path.")},

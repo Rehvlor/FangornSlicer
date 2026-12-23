@@ -123,18 +123,18 @@ std::string mode_note(const DesignTool& t, bool no_arguments = false)
 // catalog holds the Design commands only when the feature was on at startup (the preference, or the command
 // line's --cad), and the main window creates the Design page only then too (its panel is built on first use),
 // so turning the feature on takes a restart.
-const char* const kCadOffNote = "tool_call runs no Design command now: they need the CAD feature on when OrcaSlicer "
+const char* const kCadOffNote = "tool_call runs no Design command now: they need the CAD feature on when FangornSlicer "
                                 "started, in Preferences > Features or with --cad. A person turns it on there if it is "
-                                "off and restarts OrcaSlicer, or starts it with --cad.";
+                                "off and restarts FangornSlicer, or starts it with --cad.";
 
 // Why a catalog built without the Design commands leaves them out, after "Unknown tool: <key>; " or an action's
 // "<key> is a Design tab action, and " (unknown_action()): in the editor the CAD feature was off at startup; the
 // G-code viewer has no Design tab whatever the preference says.
-const char* const kCadOffAtStartup = "the CAD feature was off when OrcaSlicer started: a person turns it on in "
-                                     "Preferences > Features and restarts OrcaSlicer, or starts it with --cad";
-const char* const kNoDesignInViewer = "the G-code viewer has no Design tab: a person opens the project in OrcaSlicer's editor";
+const char* const kCadOffAtStartup = "the CAD feature was off when FangornSlicer started: a person turns it on in "
+                                     "Preferences > Features and restarts FangornSlicer, or starts it with --cad";
+const char* const kNoDesignInViewer = "the G-code viewer has no Design tab: a person opens the project in FangornSlicer's editor";
 // design_gate()'s refusal while the CAD feature is off in a run that started with it on.
-const char* const kCadOffNow = "The CAD feature is off; enable it in Preferences > Features and restart OrcaSlicer";
+const char* const kCadOffNow = "The CAD feature is off; enable it in Preferences > Features and restart FangornSlicer";
 
 // The details of a ToolFailure a silent form passes on, with invalid_argument as their code where they name no cause,
 // as a plain exception a silent form throws reads (run_guarded(), add_feature()).
@@ -810,13 +810,13 @@ ToolFailure no_design_tab()
     if (!wxGetApp().is_enable_cad_feature())
         return ToolFailure(kCadOffNow, {{"code", "design_unavailable"}});
     return ToolFailure("The Design tab isn't available in this window yet; retry, and if it stays unavailable restart "
-                       "OrcaSlicer (turning the CAD feature on takes effect after a restart)",
+                       "FangornSlicer (turning the CAD feature on takes effect after a restart)",
                        {{"code", "design_unavailable"}});
 }
 
 ToolFailure no_design_view()
 {
-    return ToolFailure("The Design view is not built in this window; restart OrcaSlicer if it stays so",
+    return ToolFailure("The Design view is not built in this window; restart FangornSlicer if it stays so",
                        {{"code", "design_unavailable"}});
 }
 

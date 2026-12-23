@@ -16,7 +16,7 @@
 namespace {
 
 // Converts narrow boost paths as UTF-8 for the whole run, as the app does from startup
-// (boost::nowide::nowide_filesystem() in OrcaSlicer.cpp). The plugin and script code relies on
+// (boost::nowide::nowide_filesystem() in FangornSlicer.cpp). The plugin and script code relies on
 // it, and without it Windows reads a path in the ANSI code page, which a machine set to UTF-8
 // hides and a non-ASCII path on any other breaks.
 class AppPathConversion final : public Catch::EventListenerBase

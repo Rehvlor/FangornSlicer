@@ -598,7 +598,7 @@ RefreshRun::Ticket start_plugin_refresh(std::function<void(const std::string& er
         try {
             // A run that waited for others must not begin on an app that is closing, whose plugins are being unloaded.
             if (wxTheApp == nullptr || wxGetApp().is_closing())
-                throw std::runtime_error("OrcaSlicer is closing.");
+                throw std::runtime_error("FangornSlicer is closing.");
             refresh_plugin_metadata_blocking(/*fetch_cloud=*/true);
         } catch (const std::exception& ex) {
             if (finished)

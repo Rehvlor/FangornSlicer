@@ -682,12 +682,12 @@ bool read_toml_array_items(const std::string& line, std::vector<std::string>& it
 }
 
 // Parse PEP 723 TOML subset for dependencies, requires-python, and
-// [tool.orcaslicer.plugin] identity fields.
+// [tool.fangornslicer.plugin] identity fields.
 //
 //   requires-python = ">=3.12"
 //   dependencies = ["pkg>=1.0", ]
 //
-//   [tool.orcaslicer.plugin]
+//   [tool.fangornslicer.plugin]
 //   id = "my-plugin"
 //   name = "My Plugin"
 //   description = "Does things."
@@ -731,9 +731,9 @@ bool parse_pep723_toml(const std::string& toml_content,
 
         // TOML section header.
         if (trimmed[0] == '[') {
-            if (trimmed == "[tool.orcaslicer.plugin]") {
+            if (trimmed == "[tool.fangornslicer.plugin]") {
                 section = TomlSection::OrcaPlugin;
-            } else if (trimmed == "[tool.orcaslicer.plugin.settings]") {
+            } else if (trimmed == "[tool.fangornslicer.plugin.settings]") {
                 // Legacy table, superseded by PluginConfig. Recognized so its keys are ignored
                 // rather than falling through to Root, where a stray dependencies/requires-python
                 // key inside it would be parsed as package metadata.
@@ -1398,7 +1398,7 @@ bool read_python_plugin_metadata(const boost::filesystem::path& py_path, PluginD
         // requires-python is stored but not validated against the bundled Python here.
         (void) requires_python;
 
-        // Populate identity fields from the PEP 723 [tool.orcaslicer.plugin] section.
+        // Populate identity fields from the PEP 723 [tool.fangornslicer.plugin] section.
         // Cloud metadata overrides these when available; they serve as the local
         // source of truth for side-loaded .py plugins and as fallback values.
         if (!pep_name.empty())            descriptor.name       = sanitize_plugin_name(pep_name);

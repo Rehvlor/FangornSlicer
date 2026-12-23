@@ -27,7 +27,7 @@ namespace Mcp {
 
 class ModalTracker;
 
-// Web pages as the GUI tools see them. Every wxWebView of OrcaSlicer - its dialogs and tabs, sign-in
+// Web pages as the GUI tools see them. Every wxWebView of FangornSlicer - its dialogs and tabs, sign-in
 // pages, plugin dialogs, windows, pages and dock panels - is read and driven through the page agent
 // (resources/web/mcp/page_agent.js), which a call installs in the page when it is not there yet. No
 // host loads it, so it reaches every web view on every port; scripts go through

@@ -1598,7 +1598,7 @@ std::vector<Preference> preference_rows()
     language.key        = "language";
     language.label      = "Language";
     language.choices    = {};
-    language.refused    = "%1%: changing the language restarts OrcaSlicer.";
+    language.refused    = "%1%: changing the language restarts FangornSlicer.";
     Preference downloads = arrange;
     downloads.tab        = "files";
     downloads.section    = "Files";
@@ -1622,7 +1622,7 @@ TEST_CASE("a write of several preferences is checked whole before any is written
     std::optional<Refusal> refused = check_preferences(table, {{"auto_arrange", true}, {"language", "de"}});
     CHECK(code_of(refused) == "preference_refused");
     REQUIRE(refused);
-    CHECK(refused->english() == "language: changing the language restarts OrcaSlicer.");
+    CHECK(refused->english() == "language: changing the language restarts FangornSlicer.");
     CHECK(refused->names == std::vector<std::string>{"language"});
     refused = check_preferences(table, {{"language", "de"}, {"opengl_fps_cap", 60}});
     CHECK(code_of(refused) == "preference_refused");

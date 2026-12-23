@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-The preset plugin API lets Python plugins update the presets OrcaSlicer is using,
+The preset plugin API lets Python plugins update the presets FangornSlicer is using,
 so users do not have to perform every routine setting change by hand. It covers
 process, printer, and filament presets. All three use one staged update lifecycle;
 the way a target is selected is specific to the preset type.

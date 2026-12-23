@@ -1,6 +1,6 @@
 # Printer agents
 
-Printer agents isolate printer-specific communication from the rest of OrcaSlicer. The GUI and
+Printer agents isolate printer-specific communication from the rest of FangornSlicer. The GUI and
 `DeviceManager` operate on a shared set of printer operations and device state; a selected printer
 agent implements those operations for a particular printer ecosystem. The agent boundary allows
 Bambu, Moonraker-based printers, built-in integrations, and Python-provided integrations to use the

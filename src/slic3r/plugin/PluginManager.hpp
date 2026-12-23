@@ -217,7 +217,7 @@ public:
     // Must not be called while already holding install_state_mutex(); the lock is not recursive.
     bool get_install_state(const std::string& plugin_key, PluginInstallState& install_state);
 
-    // Whether the plugin may call OrcaSlicer's tools now: its sidecar reads and grants the tools
+    // Whether the plugin may call FangornSlicer's tools now: its sidecar reads and grants the tools
     // (PluginPermissions::tools true) or full access. Read on every call, so a grant changed in the
     // Plugins dialog applies to the next check. Same locking rule as get_install_state().
     bool plugin_may_call_tools(const std::string& plugin_key);

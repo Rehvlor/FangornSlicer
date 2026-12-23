@@ -5,7 +5,7 @@
                              [--tag TAG] [--current FILE] --out OUT.json
     profile_library.py stamp --in FOLDED.json [--recorded VERSION] [--now YYYYmmddHHMM] --out OUT[.gz]
 
-`fold` turns `OrcaSlicer_profile_validator --export-library` output into the published format,
+`fold` turns `FangornSlicer_profile_validator --export-library` output into the published format,
 checks that the result decodes back to exactly the per-model, per-nozzle answers it came from, and
 prints `changed=true|false` against the channel's current file. The folded file has no `version`:
 `stamp` sets it, just before a publish, to a value above the one recorded for the channel, and writes
@@ -184,7 +184,7 @@ def base_version(orca_version):
     """2.6.0 from 2.6.0-dev or 2.6.0+build."""
     match = re.match(r"^(\d+\.\d+\.\d+)", orca_version)
     if not match:
-        raise LibraryError("not an OrcaSlicer version: %r" % orca_version)
+        raise LibraryError("not an FangornSlicer version: %r" % orca_version)
     return match.group(1)
 
 
@@ -325,7 +325,7 @@ def model_list(nightly, release):
 # slot, so no check made earlier can go stale while the step waits for the slot.
 
 SOURCE_REPO = "OrcaSlicer/OrcaSlicer"
-PROFILES_REPO = "OrcaSlicer/orcaslicer-profiles"
+PROFILES_REPO = "FangornSlicer/fangornslicer-profiles"
 RELEASE_NAME = "profile-library"
 ASSETS = {"nightly": "profile-library_nightly.json.gz", "release": "profile-library_release.json.gz"}
 SCHEMA_ASSET = "profile-library.schema.json"
@@ -374,7 +374,7 @@ def eligible(run, jobs, self_hosted):
     if run.get("conclusion") != "success":
         return False, "did not succeed"
     prefix = validator_job_prefix(self_hosted)
-    job = next((j for j in jobs if j.get("name", "").startswith(prefix) and j["name"].endswith("/ Build OrcaSlicer")), None)
+    job = next((j for j in jobs if j.get("name", "").startswith(prefix) and j["name"].endswith("/ Build FangornSlicer")), None)
     if job is None or job.get("conclusion") != "success":
         return False, "built no Linux validator (a build-deps-only run builds none)"
     return True, ""
@@ -447,7 +447,7 @@ def tooling_same(git_dir, other_ref):
     return result.returncode == 0
 
 
-DESCRIPTION_HEADER = ("Written by OrcaSlicer's .github/workflows/profile_library.yml "
+DESCRIPTION_HEADER = ("Written by FangornSlicer's .github/workflows/profile_library.yml "
                       "(docs/HLSD/profile-library.md). The lines below record what it last published.")
 
 
@@ -804,7 +804,7 @@ def build_parser():
     p.add_argument("--self-hosted", default="", help="the SELF_HOSTED repository variable")
     p.set_defaults(func=cmd_resolve)
 
-    p = sub.add_parser("latest-tag", help="the latest stable OrcaSlicer release's tag (GH_TOKEN)")
+    p = sub.add_parser("latest-tag", help="the latest stable FangornSlicer release's tag (GH_TOKEN)")
     p.set_defaults(func=cmd_latest_tag)
 
     p = sub.add_parser("orca-version", help="SoftFever_VERSION from a version.inc")

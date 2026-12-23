@@ -165,7 +165,7 @@ std::string source_label(const json& entry)
     if (source == "run_script")
         return _u8L("Run Script");
     if (source == "command_line")
-        // TRN Agent Activity pane: a replay or script OrcaSlicer was started with (--run).
+        // TRN Agent Activity pane: a replay or script FangornSlicer was started with (--run).
         return _u8L("Command line");
     if (source == "plugin") {
         const std::string key = Mcp::arg_string(entry, "plugin");

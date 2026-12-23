@@ -32,7 +32,7 @@ constexpr int kUnsupportedProto = -32022;
 
 constexpr const char* kMetaVersion = "io.modelcontextprotocol/protocolVersion";
 // The _meta key of a tools/call that asks for the reply's numbers whole: true.
-constexpr const char* kExactNumbers = "orcaslicer/exact_numbers";
+constexpr const char* kExactNumbers = "fangornslicer/exact_numbers";
 constexpr const char* kMetaServer  = "io.modelcontextprotocol/serverInfo";
 // How long a modern client may cache the tool list and discovery result. The catalog is fixed for
 // the life of the process, so the value only bounds how long a stale client survives a restart into

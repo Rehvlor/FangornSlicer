@@ -7,7 +7,7 @@
 # the header, so a tree that regenerates cmake_pch.cxx gets back a header stamped
 # with the old file's time, and every compile that uses it fails. The build system
 # already rebuilds the header when an input changes. This covers the dependencies,
-# such as wxWidgets; PrecompiledHeader.cmake does the same for OrcaSlicer's targets.
+# such as wxWidgets; PrecompiledHeader.cmake does the same for FangornSlicer's targets.
 foreach (_lang C CXX)
     if (CMAKE_${_lang}_COMPILER_ID STREQUAL "Clang" AND
         CMAKE_${_lang}_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")

@@ -612,7 +612,7 @@ bool PythonInterpreter::run_uv(const std::vector<std::string>& args, std::chrono
 #endif
 #ifdef _WIN32
             // uv.exe (and the python.exe it spawns) are console-subsystem programs.
-            // OrcaSlicer is a GUI app with no console of its own, so without this flag
+            // FangornSlicer is a GUI app with no console of its own, so without this flag
             // Windows allocates a fresh console window for the child that flashes on
             // screen during startup plugin loading. Matches ProcessRunner/MediaPlayCtrl.
             process::windows::create_no_window,
@@ -779,7 +779,7 @@ bool PythonInterpreter::initialize()
         BOOST_LOG_TRIVIAL(debug) << "Python home set successfully";
 
         // Set program name
-        status = PyConfig_SetBytesString(&config, &config.program_name, "OrcaSlicer");
+        status = PyConfig_SetBytesString(&config, &config.program_name, "FangornSlicer");
         if (PyStatus_Exception(status)) {
             m_last_error = status.err_msg ? status.err_msg : "Failed to set program name";
             BOOST_LOG_TRIVIAL(error) << "Failed to set program name: " << m_last_error;

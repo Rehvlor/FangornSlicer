@@ -19,7 +19,7 @@ struct GeometryImportOptions {
     bool keep_names = true;
     bool sort_names = false;
     bool load_as_assembly = true;
-    // AMF only: load the objects as separate objects, as OrcaSlicer did before; the assembly choice is then unused.
+    // AMF only: load the objects as separate objects, as FangornSlicer did before; the assembly choice is then unused.
     bool separate_objects = false;
     // STEP only: Orca's Split compound choice; without it a multi-body compound loses its body names.
     bool split_compound = true;

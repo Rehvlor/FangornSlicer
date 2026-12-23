@@ -13,7 +13,7 @@ inline constexpr int kDefaultPort = 13619;
 // writes it; no tool and no command line option does.
 inline constexpr char kPythonUnrestrictedKey[] = "python_scripts_unrestricted";
 
-// The endpoint's and the run's settings from the command line. Paths are absolute: OrcaSlicer.cpp resolves them
+// The endpoint's and the run's settings from the command line. Paths are absolute: FangornSlicer.cpp resolves them
 // against the original working directory before the GUI changes it.
 struct McpLaunchOptions
 {

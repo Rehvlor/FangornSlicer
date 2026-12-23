@@ -1,10 +1,10 @@
 # /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "MCP Tools Fixture"
 # description = "Calls the MCP tools from a plugin and offers an operation, for tools/mcp/test_plugin_tools.py."
-# author = "OrcaSlicer contributors"
+# author = "FangornSlicer contributors"
 # version = "1.0.0"
 # ///
 """The plugin tools/mcp/test_plugin_tools.py drives to check a plugin's calls into the MCP tools.

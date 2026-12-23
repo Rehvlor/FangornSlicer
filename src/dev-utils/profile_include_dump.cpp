@@ -1,5 +1,5 @@
 // Prints what the profile `include` key contributes to one vendor's system
-// presets, so that the dump from OrcaSlicer and the one from BambuStudio can be
+// presets, so that the dump from FangornSlicer and the one from BambuStudio can be
 // diffed: the two copies of this file differ only in how they load the vendor.
 // For every preset whose values pass through an included template, from its
 // own file or an ancestor's, it prints the templates those files name, in the

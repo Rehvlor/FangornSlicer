@@ -240,7 +240,7 @@ TEST_CASE("start connects with username and password, a clean session and no Ori
     Inbox              inbox;
     OrcaMqttConnection connection;
     OrcaMqttConnection::Config config = lan_config(broker);
-    config.client_id         = "orcaslicer-lan-x";
+    config.client_id         = "fangornslicer-lan-x";
     config.keepalive_seconds = 42;
 
     REQUIRE(connection.start(config, inbox.message_handler(), inbox.state_handler()));
@@ -251,7 +251,7 @@ TEST_CASE("start connects with username and password, a clean session and no Ori
     const orca_mqtt_test::ConnectRecord connect = broker.last_connect();
     CHECK(connect.protocol_level == 4);
     CHECK(connect.clean_session);
-    CHECK(connect.client_id == "orcaslicer-lan-x");
+    CHECK(connect.client_id == "fangornslicer-lan-x");
     CHECK(connect.keepalive == 42);
     CHECK(connect.has_username);
     CHECK(connect.username == "orcasonar");
@@ -262,7 +262,7 @@ TEST_CASE("start connects with username and password, a clean session and no Ori
     CHECK_FALSE(upgrade.has("authorization"));
     CHECK_FALSE(upgrade.has("origin"));
     CHECK(upgrade.header("sec-websocket-protocol") == "mqtt");
-    CHECK(upgrade.header("user-agent") == "OrcaSlicer");
+    CHECK(upgrade.header("user-agent") == "FangornSlicer");
     CHECK(inbox.states().empty()); // the first outcome is start()'s return value
 }
 
@@ -290,7 +290,7 @@ TEST_CASE("start sends a username without a password and ignores a password with
     }
 }
 
-TEST_CASE("start with an empty client id connects as OrcaSlicer", "[OrcaMqtt]")
+TEST_CASE("start with an empty client id connects as FangornSlicer", "[OrcaMqtt]")
 {
     MockBroker         broker;
     Inbox              inbox;
@@ -299,7 +299,7 @@ TEST_CASE("start with an empty client id connects as OrcaSlicer", "[OrcaMqtt]")
     config.client_id = "";
 
     REQUIRE(connection.start(config, inbox.message_handler(), inbox.state_handler()));
-    CHECK(broker.last_connect().client_id == "OrcaSlicer");
+    CHECK(broker.last_connect().client_id == "FangornSlicer");
 }
 
 TEST_CASE("start sends a bearer on the upgrade and omits the CONNECT credentials", "[OrcaMqtt]")

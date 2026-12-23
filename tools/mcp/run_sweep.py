@@ -5,7 +5,7 @@ its tests one after another in one app on one data folder.
     tools/mcp/run_sweep.py [--bin PATH] [-j N] [--only NAME ...] [--skip NAME ...] [--out DIR] [--history FILE]
                            [--keep] [--headless | --xvfb | --wayland] [--first-port PORT] [--shuffle [SEED]] [--list]
 
-Exits 0 when every test passes and no OrcaSlicer crash report appeared. How the runner decides, from when it launches
+Exits 0 when every test passes and no FangornSlicer crash report appeared. How the runner decides, from when it launches
 a job's app again to the order the tests run in, the serial phase, a failed test run again alone and the folders it
 keeps, is in the repository's tools/mcp/TESTS.md, "How the sweep decides"; tools/mcp/README.md, "The sweep", says how
 to run it.
@@ -422,10 +422,10 @@ def missing(names, results):
 
 
 def crash_reports():
-    """The OrcaSlicer crash reports macOS keeps; an empty set elsewhere."""
+    """The FangornSlicer crash reports macOS keeps; an empty set elsewhere."""
     if sys.platform != "darwin":
         return set()
-    return set(glob.glob(os.path.join(os.path.expanduser("~/Library/Logs/DiagnosticReports"), "OrcaSlicer*")))
+    return set(glob.glob(os.path.join(os.path.expanduser("~/Library/Logs/DiagnosticReports"), "FangornSlicer*")))
 
 
 class Ports:
@@ -500,7 +500,7 @@ def session_problems(a, env, platform):
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--bin", help="orca-slicer binary (default: the one orca_mcp.py launch finds)")
+    ap.add_argument("--bin", help="fangorn-slicer binary (default: the one orca_mcp.py launch finds)")
     ap.add_argument("-j", "--jobs", type=jobs_count, default=min(6, max(1, (os.cpu_count() or 2) // 2)),
                     metavar="N", help="jobs to run at once, as a build's -j (default: %(default)s, half the cores "
                                       "up to six)")

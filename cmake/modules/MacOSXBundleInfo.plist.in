@@ -11,7 +11,7 @@
 	<key>CFBundleIconFile</key>
 	<string>${MACOSX_BUNDLE_ICON_FILE}</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.orcaslicer.OrcaSlicer</string>
+	<string>com.fangornslicer.FangornSlicer</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleLongVersionString</key>
@@ -32,10 +32,10 @@
     <array>
       <dict>
         <key>CFBundleURLName</key>
-        <string>OrcaSlicer Downloads</string>
+        <string>FangornSlicer Downloads</string>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>orcaslicer</string>
+          <string>fangornslicer</string>
         </array>
       </dict>
     </array>
@@ -65,7 +65,7 @@
 			<string>OBJ</string>
 			</array>
 			<key>CFBundleTypeIconFile</key>
-			<string>images/OrcaSlicer.icns</string>
+			<string>images/FangornSlicer.icns</string>
 			<key>CFBundleTypeName</key>
 			<string>STL</string>
 			<key>CFBundleTypeRole</key>
@@ -82,7 +82,7 @@
 			<string>AMF</string>
 			</array>
 			<key>CFBundleTypeIconFile</key>
-			<string>images/OrcaSlicer.icns</string>
+			<string>images/FangornSlicer.icns</string>
 			<key>CFBundleTypeName</key>
 			<string>AMF</string>
 			<key>CFBundleTypeRole</key>
@@ -99,7 +99,7 @@
 			<string>3MF</string>
 			</array>
 			<key>CFBundleTypeIconFile</key>
-			<string>images/OrcaSlicer.icns</string>
+			<string>images/FangornSlicer.icns</string>
 			<key>CFBundleTypeName</key>
 			<string>3MF</string>
 			<key>CFBundleTypeRole</key>
@@ -132,7 +132,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.orcaslicer.3mf</string>
+			<string>com.fangornslicer.3mf</string>
 			<key>UTTypeDescription</key>
 			<string>3MF Model</string>
 			<key>UTTypeConformsTo</key>
@@ -149,7 +149,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.orcaslicer.step</string>
+			<string>com.fangornslicer.step</string>
 			<key>UTTypeDescription</key>
 			<string>STEP Model</string>
 			<key>UTTypeConformsTo</key>
@@ -167,7 +167,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.orcaslicer.amf</string>
+			<string>com.fangornslicer.amf</string>
 			<key>UTTypeDescription</key>
 			<string>AMF Model</string>
 			<key>UTTypeConformsTo</key>
@@ -184,7 +184,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.orcaslicer.oltp</string>
+			<string>com.fangornslicer.oltp</string>
 			<key>UTTypeDescription</key>
 			<string>OLTP Model</string>
 			<key>UTTypeConformsTo</key>
@@ -201,7 +201,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.orcaslicer.gltf</string>
+			<string>com.fangornslicer.gltf</string>
 			<key>UTTypeDescription</key>
 			<string>glTF Model</string>
 			<key>UTTypeConformsTo</key>
@@ -218,7 +218,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.orcaslicer.glb</string>
+			<string>com.fangornslicer.glb</string>
 			<key>UTTypeDescription</key>
 			<string>glTF Binary Model</string>
 			<key>UTTypeConformsTo</key>
@@ -235,7 +235,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.orcaslicer.fbx</string>
+			<string>com.fangornslicer.fbx</string>
 			<key>UTTypeDescription</key>
 			<string>FBX Model</string>
 			<key>UTTypeConformsTo</key>
@@ -252,7 +252,7 @@
 		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>com.orcaslicer.drc</string>
+			<string>com.fangornslicer.drc</string>
 			<key>UTTypeDescription</key>
 			<string>Draco Model</string>
 			<key>UTTypeConformsTo</key>

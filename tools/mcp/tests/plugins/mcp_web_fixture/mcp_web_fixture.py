@@ -1,10 +1,10 @@
 # /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "MCP Web Fixture"
 # description = "Pages with every kind of control, for the MCP server's web page tests (tools/mcp/test_web_ui.py)."
-# author = "OrcaSlicer contributors"
+# author = "FangornSlicer contributors"
 # version = "1.0.0"
 # ///
 """The pages tools/mcp/test_web_ui.py drives through the MCP server's GUI tools.

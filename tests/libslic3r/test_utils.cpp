@@ -42,7 +42,7 @@ TEST_CASE("per_user_temp_dir composes a per-user temp root", "[utils]") {
         REQUIRE(per_user_temp_dir(base, "") == base);
     }
     SECTION("a non-empty id is appended at the top level") {
-        REQUIRE(per_user_temp_dir(base, "1000") == base + "/orcaslicer_1000");
+        REQUIRE(per_user_temp_dir(base, "1000") == base + "/fangornslicer_1000");
     }
     SECTION("distinct ids produce distinct roots") {
         REQUIRE(per_user_temp_dir(base, "1000") != per_user_temp_dir(base, "1001"));
@@ -76,7 +76,7 @@ TEST_CASE("per-user temp root is unchanged on Windows, isolated elsewhere", "[ut
     REQUIRE(root == base);
 #else
     REQUIRE(root != base);
-    REQUIRE_THAT(root, Catch::Matchers::StartsWith(base + "/orcaslicer_"));
+    REQUIRE_THAT(root, Catch::Matchers::StartsWith(base + "/fangornslicer_"));
 #endif
 }
 
@@ -267,7 +267,7 @@ TEST_CASE("resolve_cli_input_path leaves inputs that must not be completed uncha
 #endif
     // These are downloaded rather than opened, and completing one would produce a path, not a URL.
     SECTION("a custom open protocol URL") {
-        for (const std::string url : {"orcaslicer://open/?file=https://example.com/model.3mf",
+        for (const std::string url : {"fangornslicer://open/?file=https://example.com/model.3mf",
                                       "prusaslicer://open/?file=https://example.com/model.3mf",
                                       "bambustudio://open/?file=https://example.com/model.3mf",
                                       "cura://open/?file=https://example.com/model.3mf"})
@@ -575,19 +575,19 @@ TEST_CASE("extended_path turns a Windows path into its long-path form", "[Utils]
 TEST_CASE("xdg_config_dir follows XDG_CONFIG_HOME and falls back to ~/.config", "[utils]") {
     {
         ScopedEnvVar xdg("XDG_CONFIG_HOME", "/tmp/xdg-test");
-        CHECK(Slic3r::xdg_config_dir("OrcaSlicer") == "/tmp/xdg-test/OrcaSlicer");
+        CHECK(Slic3r::xdg_config_dir("FangornSlicer") == "/tmp/xdg-test/FangornSlicer");
     }
     {
         ScopedEnvVar xdg("XDG_CONFIG_HOME", "");
         ScopedEnvVar home("HOME", "/tmp/home-test");
-        CHECK(Slic3r::xdg_config_dir("OrcaSlicer") == "/tmp/home-test/.config/OrcaSlicer");
+        CHECK(Slic3r::xdg_config_dir("FangornSlicer") == "/tmp/home-test/.config/FangornSlicer");
     }
 }
 
 TEST_CASE("is_running_in_flatpak ignores an inherited FLATPAK_ID", "[utils]") {
     if (boost::filesystem::exists("/.flatpak-info"))
         SKIP("running inside a Flatpak sandbox");
-    ScopedEnvVar id("FLATPAK_ID", "com.orcaslicer.OrcaSlicer");
+    ScopedEnvVar id("FLATPAK_ID", "com.fangornslicer.FangornSlicer");
     CHECK_FALSE(Slic3r::is_running_in_flatpak());
 }
 

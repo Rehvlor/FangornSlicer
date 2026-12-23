@@ -179,7 +179,7 @@ void PrinterAgentPluginCapability::RegisterBindings(pybind11::module_& module)
 
     py::class_<PrinterAgentPluginCapability, PluginCapabilityInterface, PyPrinterAgentPluginCapabilityTrampoline, std::shared_ptr<PrinterAgentPluginCapability>>(
         printer_agent_module, "PrinterAgentBase",
-        "Base for a printer agent capability: the protocol OrcaSlicer uses to find printers, connect to them,\n"
+        "Base for a printer agent capability: the protocol FangornSlicer uses to find printers, connect to them,\n"
         "send them commands and start print jobs. A printer preset picks its agent by get_agent_info().id.\n"
         "\n"
         "Methods marked Required must be overridden: without one the host logs an error and gets the failure\n"
@@ -209,7 +209,7 @@ void PrinterAgentPluginCapability::RegisterBindings(pybind11::module_& module)
              "set_on_local_connect_fn() callable. Return 0 when the attempt started, a negative code otherwise.")
         .def("disconnect_printer", &PrinterAgentPluginCapability::disconnect_printer,
              "Required. Close the connection connect_printer() opened. Called when the user switches printers or\n"
-             "agents and when OrcaSlicer closes, which waits at most 3 seconds for it. Return 0 on success.")
+             "agents and when FangornSlicer closes, which waits at most 3 seconds for it. Return 0 on success.")
         .def("send_message", &PrinterAgentPluginCapability::send_message, py::arg("dev_id"), py::arg("json_str"),
              py::arg("qos"), py::arg("flag"),
              "Required. Send a command to a printer that is not in LAN-only mode, through the cloud.\n"
@@ -259,7 +259,7 @@ void PrinterAgentPluginCapability::RegisterBindings(pybind11::module_& module)
              "CoreXY. The default sends a relative G1 move (G0 after M83 for E), inverting Y and Z moves when\n"
              "is_core_xy is False, and returns -1 for any other axis.")
         .def("start_discovery", &PrinterAgentPluginCapability::start_discovery, py::arg("start"), py::arg("sending"),
-             "Required. Called with start=True when OrcaSlicer starts looking for printers and start=False when\n"
+             "Required. Called with start=True when FangornSlicer starts looking for printers and start=False when\n"
              "it stops; the host always passes sending=False. Report each printer found by calling the\n"
              "set_on_ssdp_msg_fn() callable with a JSON string holding dev_id, dev_name, dev_ip, dev_type,\n"
              "dev_signal, connect_type and bind_state, plus optional sec_link, ssdp_version and connection_name.\n"

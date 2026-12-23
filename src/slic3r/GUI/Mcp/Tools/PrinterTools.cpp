@@ -264,7 +264,7 @@ void register_printer_tools(CommandCatalog& catalog)
                                  {"installed_nozzles", model.installed_nozzles}});
             return ToolResult::ok(page(items, args, 100));
         });
-    list.description = "Every printer model OrcaSlicer ships or has installed, of every vendor, as the Printer Selection dialog "
+    list.description = "Every printer model FangornSlicer ships or has installed, of every vendor, as the Printer Selection dialog "
                        "lists them: each with its vendor (the vendor's id, \"BBL\"), model, nozzles and `installed_nozzles`, the "
                        "nozzles whose printer presets the printer selector offers. vendor keeps one vendor's models, and query "
                        "those whose name holds it. The first call after the shipped profiles change reads every vendor, which "
@@ -288,7 +288,7 @@ void register_printer_tools(CommandCatalog& catalog)
         {"install_printers"},
         mutate_tool("printer_install", L("Install printer models"),
                     "Install printer models, for good, as ticking them in the Printer Selection dialog and pressing Confirm "
-                    "does: a vendor's profiles are installed from the ones OrcaSlicer ships, the presets reloaded, and a printer "
+                    "does: a vendor's profiles are installed from the ones FangornSlicer ships, the presets reloaded, and a printer "
                     "newly added selected. The other installed models are kept, and the installed filaments but for what the "
                     "reload changes. A name no model has, a vendor or a nozzle a model lacks, is refused with the closest "
                     "names. " +

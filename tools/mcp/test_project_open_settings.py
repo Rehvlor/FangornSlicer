@@ -1,7 +1,7 @@
 """Checks that opening a project loads the settings it was saved with, whatever the load-behaviour preference says.
 Its design is the test_project_open_settings entry of tools/mcp/test-entries/windows_web.md.
 
-Launches OrcaSlicer on a fresh data folder, seeded with the default printer, whose Preferences say to load the
+Launches FangornSlicer on a fresh data folder, seeded with the default printer, whose Preferences say to load the
 geometry of a project only (project_load_behaviour load_geometry_only, which a person picks under Load behavior),
 imports a cube, sets the process's layer_height to 0.28, saves the project, starts a new one that drops the presets'
 changes, which gives back the 0.2 of 0.20mm Standard @MyKlipper, and opens the saved file as a project: the process
@@ -44,7 +44,7 @@ def main():
     try:
         # The preference a person sets under Preferences > Load behavior: a project's geometry only.
         seed_datadir(datadir, DEFAULT_PRINTER)
-        conf = os.path.join(datadir, "OrcaSlicer.conf")
+        conf = os.path.join(datadir, "FangornSlicer.conf")
         with open(conf, encoding="utf-8") as f:
             seeded = json.load(f)
         seeded["app"]["project_load_behaviour"] = "load_geometry_only"

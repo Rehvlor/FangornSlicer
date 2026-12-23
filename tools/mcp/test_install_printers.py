@@ -2,10 +2,10 @@
 which applies the printers through the same step, installs a model ticked in its page and keeps the others.
 Its design is the test_install_printers entry of tools/mcp/test-entries/commands.md.
 
-It launches OrcaSlicer itself, twice, on a fresh data folder seeded with one printer, the Bambu Lab X1 Carbon 0.4 nozzle,
+It launches FangornSlicer itself, twice, on a fresh data folder seeded with one printer, the Bambu Lab X1 Carbon 0.4 nozzle,
 and no cache/wizard_profile_data.json, so that the first printer_list_models builds that file; the restart shows that a
 printer installed stays installed. Each launch is stopped on every path out, and nothing but a launch of this test is
-stopped. What it installs comes from the profiles OrcaSlicer ships (the Goofoo Velo+ with its 0.4 nozzle, of a vendor
+stopped. What it installs comes from the profiles FangornSlicer ships (the Goofoo Velo+ with its 0.4 nozzle, of a vendor
 the folder has not installed); it needs no network, signs in to nothing and connects to no printer.
 
 The dialog is opened as a person opens it, with the button beside the sidebar's Printer title. Its Confirm installs every

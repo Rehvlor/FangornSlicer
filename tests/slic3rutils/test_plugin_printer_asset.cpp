@@ -89,7 +89,7 @@ std::string printer_asset_script_header(const std::string& display_name)
         + "# requires-python = \">=3.12\"\n"
         + "# dependencies = []\n"
         + "#\n"
-        + "# [tool.orcaslicer.plugin]\n"
+        + "# [tool.fangornslicer.plugin]\n"
         + "# name = \"" + display_name + "\"\n"
         + "# description = \"Printer asset pack fixture.\"\n"
         + "# author = \"tests\"\n"

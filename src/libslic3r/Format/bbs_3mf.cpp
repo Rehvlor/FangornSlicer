@@ -200,8 +200,9 @@ const std::string BBL_MODIFICATION_TAG              = "ModificationDate";
 const std::string BBL_CREATION_DATE_TAG             = "CreationDate";
 // Orca: BBL current version
 const std::string BBL_APPLICATION_TAG               = "Application";
-// OrcaSlicer version tag
-const std::string ORCASLICER_TAG                    = "OrcaSlicer";
+// FangornSlicer version tag
+// Kept as OrcaSlicer wrote it, so projects pass between the two programs.
+const std::string FANGORNSLICER_TAG                    = "OrcaSlicer";
 const std::string BBL_MAKERLAB_TAG                  = "MakerLab";
 const std::string BBL_MAKERLAB_VERSION_TAG          = "MakerLabVersion";
 
@@ -1192,10 +1193,10 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         bool m_load_restore = false;
         std::string m_backup_path;
         std::string m_origin_file;
-        // Semantic version of Orca Slicer, that generated this 3MF.
+        // Semantic version of Fangorn Slicer, that generated this 3MF.
         boost::optional<Semver> m_bambuslicer_generator_version;
-        // Semantic version from the OrcaSlicer metadata tag (if present).
-        boost::optional<Semver> m_orca_slicer_version;
+        // Semantic version from the FangornSlicer metadata tag (if present).
+        boost::optional<Semver> m_fangorn_slicer_version;
         unsigned int m_fdm_supports_painting_version = 0;
         unsigned int m_seam_painting_version         = 0;
         unsigned int m_mm_painting_version           = 0;
@@ -1298,7 +1299,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
 
         // A minimal published 3MF carries no slicer tags (any tag would make old receivers show
         // a baked-in, wrong "old version" popup on their geometry-only fallback), so it
-        // classifies as From_Other. It is still a fully structured OrcaSlicer file though:
+        // classifies as From_Other. It is still a fully structured FangornSlicer file though:
         // identified by its own metadata, it keeps BBS-grade geometry handling (no instance
         // splitting, no transform baking, no renaming) in this build. Old receivers without the
         // publish feature don't know the metadata and take their third-party geometry path.
@@ -1560,10 +1561,10 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         if (is_bbl_3mf) {
             *is_bbl_3mf = m_is_bbl_3mf;
         }
-        // If the OrcaSlicer tag is present, use it as file_version (ignoring the Bambu Application version).
+        // If the FangornSlicer tag is present, use it as file_version (ignoring the Bambu Application version).
         // Otherwise fall back to the version parsed from the Application tag.
-        if (m_orca_slicer_version) {
-            file_version = *m_orca_slicer_version;
+        if (m_fangorn_slicer_version) {
+            file_version = *m_fangorn_slicer_version;
             if (is_orca_3mf)
                 *is_orca_3mf = true;
         } else {
@@ -2189,7 +2190,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         lock.close();
 
         if (!m_is_bbl_3mf && !_is_published_3mf()) {
-            // if the 3mf was not produced by OrcaSlicer and there is more than one instance,
+            // if the 3mf was not produced by FangornSlicer and there is more than one instance,
             // split the object in as many objects as instances
             BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ":" << __LINE__ << boost::format(", found 3mf from other vendor, split as instance");
             for (const IdToModelObjectMap::value_type& object : m_objects) {
@@ -3811,7 +3812,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         }
 
         if (!m_is_bbl_3mf && !_is_published_3mf()) {
-            // if the 3mf was not produced by OrcaSlicer and there is only one object,
+            // if the 3mf was not produced by FangornSlicer and there is only one object,
             // set the object name to match the filename
             if (m_model->objects.size() == 1)
                 m_model->objects.front()->name = m_name;
@@ -4231,29 +4232,34 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                 m_is_bbl_3mf = true;
                 m_bambuslicer_generator_version = Semver::parse(m_curr_characters.substr(12));
             }
+            else if (boost::starts_with(m_curr_characters, "FangornSlicer-")) {
+                m_is_bbl_3mf = true;
+                m_bambuslicer_generator_version = Semver::parse(m_curr_characters.substr(14));
+            }
             else if (boost::starts_with(m_curr_characters, "OrcaSlicer-")) {
+                // Projects of OrcaSlicer, which Fangorn Slicer comes from.
                 m_is_bbl_3mf = true;
                 m_bambuslicer_generator_version = Semver::parse(m_curr_characters.substr(11));
             }
-        } else if (m_curr_metadata_name == ORCASLICER_TAG) {
-            // OrcaSlicer version tag (written from OrcaSlicer 2.3.2 onwards)
-            m_orca_slicer_version = Semver::parse(m_curr_characters);
-            if (m_orca_slicer_version) {
+        } else if (m_curr_metadata_name == FANGORNSLICER_TAG) {
+            // FangornSlicer version tag (written from FangornSlicer 2.3.2 onwards)
+            m_fangorn_slicer_version = Semver::parse(m_curr_characters);
+            if (m_fangorn_slicer_version) {
                 m_is_bbl_3mf = true;
             }
         //TODO: currently use version 0, no need to load&&save this string
         /*} else if (m_curr_metadata_name == BBS_FDM_SUPPORTS_PAINTING_VERSION) {
             m_fdm_supports_painting_version = (unsigned int) atoi(m_curr_characters.c_str());
             check_painting_version(m_fdm_supports_painting_version, FDM_SUPPORTS_PAINTING_VERSION,
-                _(L("The selected 3MF contains FDM supports painted object using a newer version of OrcaSlicer and is not compatible.")));
+                _(L("The selected 3MF contains FDM supports painted object using a newer version of FangornSlicer and is not compatible.")));
         } else if (m_curr_metadata_name == BBS_SEAM_PAINTING_VERSION) {
             m_seam_painting_version = (unsigned int) atoi(m_curr_characters.c_str());
             check_painting_version(m_seam_painting_version, SEAM_PAINTING_VERSION,
-                _(L("The selected 3MF contains seam painted object using a newer version of OrcaSlicer and is not compatible.")));
+                _(L("The selected 3MF contains seam painted object using a newer version of FangornSlicer and is not compatible.")));
         } else if (m_curr_metadata_name == BBS_MM_PAINTING_VERSION) {
             m_mm_painting_version = (unsigned int) atoi(m_curr_characters.c_str());
             check_painting_version(m_mm_painting_version, MM_PAINTING_VERSION,
-                _(L("The selected 3MF contains multi-material painted object using a newer version of OrcaSlicer and is not compatible.")));*/
+                _(L("The selected 3MF contains multi-material painted object using a newer version of FangornSlicer and is not compatible.")));*/
         } else if (m_curr_metadata_name == BBL_MODEL_ID_TAG) {
             m_model_id = xml_unescape(m_curr_characters);
         } else if (m_curr_metadata_name == BBL_MODEL_NAME_TAG) {
@@ -5649,7 +5655,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
             TriangleMesh triangle_mesh(std::move(its), volume_data.mesh_stats);
 
             if (!m_is_bbl_3mf && !_is_published_3mf()) {
-                // if the 3mf was not produced by OrcaSlicer and there is only one instance,
+                // if the 3mf was not produced by FangornSlicer and there is only one instance,
                 // bake the transformation into the geometry to allow the reload from disk command
                 // to work properly
                 if (object.instances.size() == 1) {
@@ -6573,7 +6579,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         }
 
         // Adds content types file ("[Content_Types].xml";).
-        // The content of this file is the same for each OrcaSlicer 3mf.
+        // The content of this file is the same for each FangornSlicer 3mf.
         if (!_add_content_types_file_to_archive(archive)) {
             return false;
         }
@@ -6856,7 +6862,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
 
             // Adds slic3r print config file ("Metadata/Slic3r_PE.config").
             // This file contains the content of FullPrintConfig / SLAFullPrintConfig.
-            // Omitted for minimal published 3MF: OrcaSlicer versions without the publish feature
+            // Omitted for minimal published 3MF: FangornSlicer versions without the publish feature
             // then fall back to importing the geometry only, and new versions read the published
             // payload from the model metadata instead.
             if (config != nullptr && !m_minimal_published) {
@@ -6982,7 +6988,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
         }
 
         // Adds relationships file ("_rels/.rels").
-        // The content of this file is the same for each OrcaSlicer 3mf.
+        // The content of this file is the same for each FangornSlicer 3mf.
         // The relationshis file contains a reference to the geometry file "3D/3dmodel.model", the name was chosen to be compatible with CURA.
         if (!_add_relationships_file_to_archive(archive, {}, {}, {}, temp_data, export_plate_idx, rels_thumbnail_written, rels_small_thumbnail_written)) {
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << ":" <<__LINE__ << boost::format(", _add_relationships_file_to_archive failed\n");
@@ -7358,7 +7364,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                 // Orca: Write the BambuStudio compatibility version string using SLIC3R_VERSION.
                 // A minimal published 3MF writes no slicer tags at all: any tag would route old
                 // receivers onto a geometry-only fallback whose baked-in popup misreports the
-                // file ("old OrcaSlicer version" / "BambuStudio"), while tag-less files classify
+                // file ("old FangornSlicer version" / "BambuStudio"), while tag-less files classify
                 // as From_Other and import the geometry silently.
                 if (m_minimal_published) {
                     // metadata_item_map is seeded from the input file's metadata_items above, so a
@@ -7368,7 +7374,7 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                     // and import the geometry silently instead of showing a baked-in "old version"
                     // popup, and no version marker survives to seed a later re-save.
                     metadata_item_map.erase(BBL_APPLICATION_TAG);
-                    metadata_item_map.erase(ORCASLICER_TAG);
+                    metadata_item_map.erase(FANGORNSLICER_TAG);
                     metadata_item_map.erase(BBS_3MF_VERSION);
                     metadata_item_map.erase(BBS_3MF_VERSION1);
                 } else {
@@ -7403,11 +7409,11 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
                 stream << " <" << METADATA_TAG << " name=\"" << item.first << "\">"
                        << xml_escape(item.second) << "</" << METADATA_TAG << ">\n";
                 if (item.first == BBL_APPLICATION_TAG && !m_minimal_published) {
-                    // The OrcaSlicer tag is only written for files that carry the Application
+                    // The FangornSlicer tag is only written for files that carry the Application
                     // tag, which a minimal published 3MF erases (see the map assignment above):
                     // the explicit !m_minimal_published guard keeps the tag-less guarantee from
                     // depending on that erase happening to run first.
-                    stream << " <" << METADATA_TAG << " name=\"" << ORCASLICER_TAG << "\">"
+                    stream << " <" << METADATA_TAG << " name=\"" << FANGORNSLICER_TAG << "\">"
                            << xml_escape(SoftFever_VERSION) << "</" << METADATA_TAG << ">\n";
                 }
             }
@@ -8883,7 +8889,7 @@ bool _BBS_3MF_Exporter::_add_model_config_file_to_archive(mz_zip_archive& archiv
         stream << "  <" << SLICE_HEADER_TAG << ">\n";
         stream << "    <" << SLICE_HEADER_ITEM_TAG << " " << KEY_ATTR << "=\"" << "X-BBL-Client-Type"    << "\" " << VALUE_ATTR << "=\"" << "slicer" << "\"/>\n";
         stream << "    <" << SLICE_HEADER_ITEM_TAG << " " << KEY_ATTR << "=\"" << "X-BBL-Client-Version" << "\" " << VALUE_ATTR << "=\"" << convert_to_full_version(SLIC3R_VERSION) << "\"/>\n";
-        stream << "    <" << SLICE_HEADER_ITEM_TAG << " " << KEY_ATTR << "=\"" << "OrcaSlicer-Version" << "\" " << VALUE_ATTR << "=\"" << SoftFever_VERSION << "\"/>\n";
+        stream << "    <" << SLICE_HEADER_ITEM_TAG << " " << KEY_ATTR << "=\"" << "FangornSlicer-Version" << "\" " << VALUE_ATTR << "=\"" << SoftFever_VERSION << "\"/>\n";
         stream << "  </" << SLICE_HEADER_TAG << ">\n";
 
         for (unsigned int i = 0; i < (unsigned int)plate_data_list.size(); ++i)

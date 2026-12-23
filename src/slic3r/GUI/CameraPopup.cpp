@@ -88,7 +88,7 @@ CameraPopup::CameraPopup(wxWindow *parent)
         if (sz.x <= pen_w || sz.y <= pen_w)
             return;
 
-        dc.SetPen(wxPen(StateColor::darkModeColorFor(wxColour("#009688")), pen_w));
+        dc.SetPen(wxPen(StateColor::darkModeColorFor(wxColour("#1976D2")), pen_w));
         dc.SetBrush(*wxTRANSPARENT_BRUSH);
 
         // +1 accounts for wxDC's exclusive right/bottom boundary
@@ -273,7 +273,7 @@ void CameraPopup::set_custom_cam_button_state(bool state)
 {
     m_custom_camera_enabled = state;
     m_custom_camera_input->Enable(!state);
-    const wxColour colour = state ? wxColour(170, 0, 0) : wxColour(38, 166, 154);
+    const wxColour colour = state ? wxColour(170, 0, 0) : wxColour(33, 150, 243);
     m_custom_camera_input_confirm->SetStyle(ButtonStyle::Confirm, ButtonType::Parameter);
     m_custom_camera_input_confirm->SetBackgroundColor(colour);
     m_custom_camera_input_confirm->SetBorderColor(colour);

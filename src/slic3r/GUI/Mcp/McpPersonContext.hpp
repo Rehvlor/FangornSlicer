@@ -23,7 +23,7 @@ class PersonContext final : public ToolContext
 public:
     bool               person() const override { return true; }
     // The automation runtime, started without the MCP endpoint when the server is off, as the Run Script panel
-    // starts it. Throws ToolFailure when it cannot start: OrcaSlicer is closing, or no app runs (a unit test).
+    // starts it. Throws ToolFailure when it cannot start: FangornSlicer is closing, or no app runs (a unit test).
     AutomationRuntime& runtime() override;
     // Starts command `key` as a job on the runtime's core (McpCore::submit()), under the admission a client's
     // call has, and returns at once: an Info notice "Started: <title>", or an Error when no job started. The
@@ -32,7 +32,7 @@ public:
     nlohmann::json     run_ui(const std::function<nlohmann::json()>& fn) override { return fn(); }
     nlohmann::json     observe_ui(const std::function<nlohmann::json()>& fn) override { return fn(); }
     const std::string& job_id() const override;
-    // Whether OrcaSlicer is closing.
+    // Whether FangornSlicer is closing.
     bool                  cancelled() const override;
     // A person's pick makes no child calls: throws ToolFailure.
     ToolResult            call_child(const std::string& tool, const nlohmann::json& args) override;

@@ -84,5 +84,5 @@ if(CURVE_STANDALONE)
     catch_discover_tests(curve_editor_gui_tests ADD_TAGS_AS_LABELS EXTRA_ARGS --warn NoAssertions
         PROPERTIES ${_curve_test_properties})
 else()
-    orcaslicer_discover_tests(curve_editor_gui_tests PROPERTIES ${_curve_test_properties})
+    fangornslicer_discover_tests(curve_editor_gui_tests PROPERTIES ${_curve_test_properties})
 endif()

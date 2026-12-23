@@ -13,7 +13,7 @@ class PresetBundle;
 //                          type, and nozzle_temp_min and nozzle_temp_max from a usable nozzle
 //                          temperature range: that of the product's Orca Filament Library preset
 //                          that names no printer, else that of the preset that names the product
-//                          (OrcaSlicer's default where the profile states none);
+//                          (FangornSlicer's default where the profile states none);
 //   "universal_filaments": the Orca Filament Library products that name no printer at all;
 //   "models":              each printer model some system printer preset uses, with its bundle's
 //                          display name as vendor, its model_id (empty when the profiles give

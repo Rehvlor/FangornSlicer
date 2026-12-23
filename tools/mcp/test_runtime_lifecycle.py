@@ -1,8 +1,8 @@
-"""Checks how OrcaSlicer's automation behaves while the app closes, and while its server is switched off and on
+"""Checks how FangornSlicer's automation behaves while the app closes, and while its server is switched off and on
 during a call.
 Its design is the test_runtime_lifecycle entry of tools/mcp/test-entries/runtime.md.
 
-Each check launches OrcaSlicer on a fresh data folder of its own, with the MCP server on unless it says
+Each check launches FangornSlicer on a fresh data folder of its own, with the MCP server on unless it says
 otherwise. The app is started here, as orca_mcp.py launch starts it, but as this script's child: only a process's parent
 can read its exit code on every system. It is closed as a person closes it, by a click on the File menu's Quit item that
 widget_list lists; the click's reply may not arrive, since the server closes with the app. orca_mcp.py stop would not
@@ -154,7 +154,7 @@ def seed(datadir):
     """orca_mcp.py launch's fresh data folder, with preset sync off and the update check sent to the loopback's discard
     port, where nothing answers."""
     seed_datadir(datadir, DEFAULT_PRINTER)
-    conf = os.path.join(datadir, "OrcaSlicer.conf")
+    conf = os.path.join(datadir, "FangornSlicer.conf")
     with open(conf, encoding="utf-8") as f:
         data = json.load(f)
     data["app"].update({"sync_user_preset": False, "version_check_url": "http://127.0.0.1:9/"})
@@ -162,7 +162,7 @@ def seed(datadir):
 
 
 class Instance:
-    """A private OrcaSlicer on a fresh data folder, started as this script's child, its working folder that data folder,
+    """A private FangornSlicer on a fresh data folder, started as this script's child, its working folder that data folder,
     which holds no .py file to shadow a module script_run needs. The folder's name is short, so that the first start's
     profile copy stays within Windows' 260-character paths under a deep temporary folder. On leaving, an app still
     running is closed as a person closes it when the server on PORT is its own, then killed if it outlives its exit

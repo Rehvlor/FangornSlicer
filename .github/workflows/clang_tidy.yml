@@ -62,7 +62,7 @@ jobs:
           if ! git diff --quiet HEAD^1 -- deps; then
             echo "deps=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "deps-key=linux-clang-cache-orcaslicer_deps-build-${{ hashFiles('deps/**') }}" >> "$GITHUB_OUTPUT"
+          echo "deps-key=linux-clang-cache-fangornslicer_deps-build-${{ hashFiles('deps/**') }}" >> "$GITHUB_OUTPUT"
 
       # Parsing needs the dependency headers, not a build of this PR's deps/.
       # Without an exact match the job waits for the build that saves it: this
@@ -121,7 +121,7 @@ jobs:
         with:
           path: ${{ github.workspace }}/deps/build/OrcaSlicer_dep
           key: ${{ steps.changes.outputs.deps-key }}
-          restore-keys: linux-clang-cache-orcaslicer_deps-build-
+          restore-keys: linux-clang-cache-fangornslicer_deps-build-
           fail-on-cache-miss: true
 
       - name: Warn about older deps

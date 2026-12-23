@@ -605,7 +605,7 @@ public:
     // If the file is loaded successfully, its print / filament / printer profiles will be activated.
     ConfigSubstitutions         load_config_file(const std::string &path, ForwardCompatibilitySubstitutionRule compatibility_rule);
 
-    // The settings an OrcaSlicer G-code was sliced with, from its config block, ready for load_config_model().
+    // The settings an FangornSlicer G-code was sliced with, from its config block, ready for load_config_model().
     // Throws when the file carries no such block (another slicer, or the block was left out).
     DynamicPrintConfig          config_from_gcode(const std::string &path, ForwardCompatibilitySubstitutionRule compatibility_rule,
                                                   ConfigSubstitutions &substitutions) const;

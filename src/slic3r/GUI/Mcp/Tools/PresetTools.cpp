@@ -2310,7 +2310,7 @@ void register_preset_tools(CommandCatalog& catalog)
 
     catalog.add(inspect_tool(
         "settings_list", L("List settings"),
-        "All the settings of a type in one reply, each item with its `value` as OrcaSlicer writes it, and without `meta` unless "
+        "All the settings of a type in one reply, each item with its `value` as FangornSlicer writes it, and without `meta` unless "
         "`include_meta`. `process`, `printer` and `filament`: the preset being edited, or with `preset` a saved one, or "
         "with `filament_slot` a slot's. `object`: the process settings an object or an assembly takes; `region`: those a "
         "part, a "
@@ -2360,7 +2360,7 @@ void register_preset_tools(CommandCatalog& catalog)
 
     catalog.add(with_target_ids(inspect_tool(
         "settings_get", L("Read settings"),
-        "Read the settings named: each item has its `value`, as OrcaSlicer writes it, and `meta`: `label`, "
+        "Read the settings named: each item has its `value`, as FangornSlicer writes it, and `meta`: `label`, "
         "`description` (what the setting does, when to change it), `where` (its settings page and group), `type`, `unit`, "
         "range, allowed values and `mode`. Keys the settings lack go to `unknown_keys`, with `type_of` (where each is a "
         "setting: a type, or project) and `similar` (keys like the others). It needs `keys`, `compare` or a `target` other "
@@ -2412,7 +2412,7 @@ void register_preset_tools(CommandCatalog& catalog)
     catalog.add(with_target_ids(mutate_tool(
         "settings_set", L("Change settings"),
         "Change settings as typing them into their settings tab would: a type's preset (target global, the default), or "
-        "the overrides of an object, a part or a height range. Values are strings in OrcaSlicer's format (\"15%\", \"0.2\", "
+        "the overrides of an object, a part or a height range. Values are strings in FangornSlicer's format (\"15%\", \"0.2\", "
         "\"1,2\") or JSON numbers, booleans and arrays (a point as `[x, y]`). All are parsed strictly first and applied "
         "together, so nothing changes if one is invalid; a key of another type is refused with that type named. Reply: "
         "`applied`, and `changed`, every setting the call changed, including those the app adjusted in turn. An object's or "

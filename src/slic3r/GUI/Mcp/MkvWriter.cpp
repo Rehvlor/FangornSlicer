@@ -121,8 +121,8 @@ bool MkvWriter::open(const std::string& path_utf8, int width, int height, double
     const std::string segment = id_bytes(kSegment) + kUnknownSize;
 
     // Duration goes last in Info, so its payload offset is easy to find for the patch on close.
-    const std::string info_head = uint_element(kTimestampScale, 1000000) + element(kMuxingApp, "OrcaSlicer") +
-                                  element(kWritingApp, "OrcaSlicer MCP recording") + id_bytes(kDuration) + vint(8);
+    const std::string info_head = uint_element(kTimestampScale, 1000000) + element(kMuxingApp, "FangornSlicer") +
+                                  element(kWritingApp, "FangornSlicer MCP recording") + id_bytes(kDuration) + vint(8);
     const std::string info = id_bytes(kInfo) + vint(info_head.size() + 8) + info_head;
 
     std::string video = uint_element(kPixelWidth, uint64_t(std::max(width, 1))) + uint_element(kPixelHeight, uint64_t(std::max(height, 1)));

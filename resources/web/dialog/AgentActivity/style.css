@@ -3,14 +3,14 @@
  * come from the host theme contract (--orca-*), theme.css's status roles and code_editor.css's JSON colours. */
 
 :root {
-  --aa-tint: var(--plugin-source-mine-bg, rgba(0, 150, 136, 0.12));
-  --aa-accent-text: var(--plugin-source-mine-text, #00897b);
+  --aa-tint: var(--plugin-source-mine-bg, rgba(25, 118, 210, 0.12));
+  --aa-accent-text: var(--plugin-source-mine-text, #1A66C2);
   --aa-btn-bg: var(--btn-bg, #ffffff);
   --aa-btn-border: var(--btn-border, #cccccc);
   --aa-btn-hover: var(--btn-hover, #f0f0f0);
   --aa-menu-bg: var(--ctx-bg, #ffffff);
 }
-:root[data-orca-theme="dark"] { --aa-accent-text: #4db6ac; }
+:root[data-orca-theme="dark"] { --aa-accent-text: #64B5F6; }
 
 * { box-sizing: border-box; }
 

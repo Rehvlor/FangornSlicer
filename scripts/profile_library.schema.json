@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/OrcaSlicer/OrcaSlicer/blob/main/scripts/profile_library.schema.json",
-  "title": "OrcaSlicer profile library, orca.profile_library.v1",
-  "description": "Filament products, printer models and the products that fit each model, compiled from OrcaSlicer's system profiles. Format and reading rules: docs/HLSD/profile-library.md. Readers ignore fields they don't know, so every object allows more properties than it lists.",
+  "title": "FangornSlicer profile library, orca.profile_library.v1",
+  "description": "Filament products, printer models and the products that fit each model, compiled from FangornSlicer's system profiles. Format and reading rules: docs/HLSD/profile-library.md. Readers ignore fields they don't know, so every object allows more properties than it lists.",
   "type": "object",
   "required": ["schema", "version", "channel", "source", "filaments", "universal_filaments", "printer_models"],
   "properties": {
     "schema": { "const": "orca.profile_library.v1" },
     "version": {
-      "description": "The OrcaSlicer version without its suffix, then the UTC minute the file was published. Only ever increases within a channel.",
+      "description": "The FangornSlicer version without its suffix, then the UTC minute the file was published. Only ever increases within a channel.",
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+_[0-9]{12}(?!\\n)$"
     },
@@ -17,8 +17,8 @@
       "type": "object",
       "required": ["orca_version", "commit", "data_hash", "bundles"],
       "properties": {
-        "orca_version": { "description": "The full OrcaSlicer version of the profiles, such as 2.6.0-dev.", "type": "string", "minLength": 1 },
-        "commit": { "description": "The OrcaSlicer commit the profiles were read from.", "type": "string", "pattern": "^[0-9a-f]{40}(?!\\n)$" },
+        "orca_version": { "description": "The full FangornSlicer version of the profiles, such as 2.6.0-dev.", "type": "string", "minLength": 1 },
+        "commit": { "description": "The FangornSlicer commit the profiles were read from.", "type": "string", "pattern": "^[0-9a-f]{40}(?!\\n)$" },
         "data_hash": {
           "description": "SHA-256 of the file without version and source, as compact JSON with sorted keys.",
           "type": "string",
@@ -29,7 +29,7 @@
           "type": "object",
           "additionalProperties": { "type": "string" }
         },
-        "tag": { "description": "Release file only: the stable OrcaSlicer release tag the profiles were read at.", "type": "string", "minLength": 1 }
+        "tag": { "description": "Release file only: the stable FangornSlicer release tag the profiles were read at.", "type": "string", "minLength": 1 }
       }
     },
     "filaments": {

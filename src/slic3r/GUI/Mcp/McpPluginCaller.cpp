@@ -67,7 +67,7 @@ AutomationRuntime* admit_plugin_call(const std::string& plugin)
         admission->answered = true;
         admission->cv.notify_all();
         if (wxGetApp().is_closing()) {
-            admission->refusal = "OrcaSlicer is closing";
+            admission->refusal = "FangornSlicer is closing";
             return;
         }
         if (!PluginManager::instance().is_plugin_loaded(plugin)) {
@@ -80,7 +80,7 @@ AutomationRuntime* admit_plugin_call(const std::string& plugin)
         }
         AutomationRuntime* runtime = wxGetApp().automation();
         if (runtime == nullptr || !runtime->begin_plugin_scope(plugin) || !runtime->acquire_lease()) {
-            admission->refusal = "OrcaSlicer can't run the call now";
+            admission->refusal = "FangornSlicer can't run the call now";
             return;
         }
         // A plugin's tools drive the GUI as an agent's do.
@@ -94,7 +94,7 @@ AutomationRuntime* admit_plugin_call(const std::string& plugin)
         if (wxTheApp == nullptr || wxGetApp().is_closing() || PluginManager::instance().is_shutting_down()) {
             // A closing app may never run the closure; a closure that runs after this takes nothing.
             admission->abandoned = true;
-            throw std::runtime_error("OrcaSlicer is closing");
+            throw std::runtime_error("FangornSlicer is closing");
         }
     if (admission->no_tools)
         throw ToolCallError(kPluginToolsRefused, {{"code", kToolsNotAllowed}});

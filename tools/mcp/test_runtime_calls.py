@@ -289,7 +289,7 @@ def run_script_hidden(client, t):
 
 # ---- Refs whose items changed, and the session exported with them ----
 
-# Bundled with OrcaSlicer, so every system lists them. The first pick takes the first that is not the font shown, so
+# Bundled with FangornSlicer, so every system lists them. The first pick takes the first that is not the font shown, so
 # that it changes the button's label whatever font an earlier test left the gizmo's style on.
 FONTS = ("HarmonyOS Sans SC", "NanumGothic")
 HEIGHTMAP = os.path.join(HERE, "tests", "fixtures", "heightmap.png")

@@ -7,12 +7,12 @@
   --rs-fg: var(--orca-fg, #262e30);
   --rs-muted: var(--orca-muted, #6b7478);
   --rs-rule: var(--border, #dcdfe1);
-  --rs-accent: var(--orca-accent, #009688);
+  --rs-accent: var(--orca-accent, #1976D2);
   --rs-accent-fg: var(--orca-accent-fg, #ffffff);
-  --rs-accent-text: #00796b;
-  --rs-accent-tint: var(--plugin-source-mine-bg, rgba(0, 150, 136, 0.12));
-  --rs-ring: rgba(0, 150, 136, 0.25);
-  --rs-ring-soft: rgba(0, 150, 136, 0.08);
+  --rs-accent-text: #1565c0;
+  --rs-accent-tint: var(--plugin-source-mine-bg, rgba(25, 118, 210, 0.12));
+  --rs-ring: rgba(25, 118, 210, 0.25);
+  --rs-ring-soft: rgba(25, 118, 210, 0.08);
   --rs-fail: var(--plugin-status-danger, #b42318);
   --rs-chrome: var(--footer-bg, #f3f4f5);
   --rs-console: #fbfcfc;
@@ -24,19 +24,19 @@
   --rs-mono: var(--code-font);
   /* The Cells menu's styles, drawn behind the editor's text. */
   --rs-cell-divider: #c3c9cc;
-  --rs-cell-current: rgba(0, 150, 136, 0.07);
+  --rs-cell-current: rgba(25, 118, 210, 0.07);
   --rs-cell-band: #eef1f2;
   --rs-cell-shade: rgba(38, 46, 48, 0.04);
 }
 :root[data-orca-theme="dark"] {
-  --rs-accent-text: #4db6ac;
-  --rs-accent-tint: rgba(0, 150, 136, 0.22);
-  --rs-ring: rgba(0, 150, 136, 0.45);
-  --rs-ring-soft: rgba(0, 150, 136, 0.15);
+  --rs-accent-text: #64B5F6;
+  --rs-accent-tint: rgba(25, 118, 210, 0.22);
+  --rs-ring: rgba(25, 118, 210, 0.45);
+  --rs-ring-soft: rgba(25, 118, 210, 0.15);
   --rs-console: #262629;
   --rs-pop-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
   --rs-cell-divider: #55555d;
-  --rs-cell-current: rgba(0, 150, 136, 0.14);
+  --rs-cell-current: rgba(25, 118, 210, 0.14);
   --rs-cell-band: #36363b;
   --rs-cell-shade: rgba(255, 255, 255, 0.04);
 }

@@ -1383,12 +1383,12 @@ TEST_CASE("a capture is named for its time, and a name in use gets a number", "[
     } remove{dir};
     const auto touch = [&](const std::string& name) { boost::nowide::ofstream(path_to_utf8(dir / name).c_str()) << "x"; };
 
-    // OrcaSlicer-<kind>-YYYYMMDD-HHMMSS<extension>, in local time.
+    // FangornSlicer-<kind>-YYYYMMDD-HHMMSS<extension>, in local time.
     const std::time_t when  = std::time(nullptr);
     const fs::path    first = timestamped_path(dir, "recording", ".mkv", {".mp4"}, when);
     const std::string name  = path_to_utf8(first.filename());
-    REQUIRE(name.size() == std::string("OrcaSlicer-recording-20261030-165405.mkv").size());
-    CHECK(name.rfind("OrcaSlicer-recording-", 0) == 0);
+    REQUIRE(name.size() == std::string("FangornSlicer-recording-20261030-165405.mkv").size());
+    CHECK(name.rfind("FangornSlicer-recording-", 0) == 0);
     CHECK(first.parent_path() == dir);
 
     touch(name);

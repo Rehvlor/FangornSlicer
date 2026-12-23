@@ -825,11 +825,11 @@ TEST_CASE("a command the catalog leaves out is unknown with the reason", "[Comma
     for (const std::string key : {"solid_extrude", "solid_hole", "design_describe"}) {
         INFO(key);
         CHECK(no_cad.unknown_command(key, /*suggest=*/true) ==
-              "Unknown tool: " + key + "; the CAD feature was off when OrcaSlicer started: a person turns it on in "
-                                       "Preferences > Features and restarts OrcaSlicer, or starts it with --cad");
+              "Unknown tool: " + key + "; the CAD feature was off when FangornSlicer started: a person turns it on in "
+                                       "Preferences > Features and restarts FangornSlicer, or starts it with --cad");
         CHECK(no_cad.unknown_command_code(key) == "design_unavailable");
         CHECK(viewer.unknown_command(key, /*suggest=*/true) ==
-              "Unknown tool: " + key + "; the G-code viewer has no Design tab: a person opens the project in OrcaSlicer's editor");
+              "Unknown tool: " + key + "; the G-code viewer has no Design tab: a person opens the project in FangornSlicer's editor");
         CHECK(viewer.unknown_command_code(key) == "design_unavailable");
     }
 #else
@@ -1003,7 +1003,7 @@ TEST_CASE("a long command picked by a person is submitted", "[CommandCatalog]")
     CHECK(agent.submitted.empty());
 }
 
-TEST_CASE("a person's submit refuses an unknown command, and starts no job without OrcaSlicer", "[CommandCatalog]")
+TEST_CASE("a person's submit refuses an unknown command, and starts no job without FangornSlicer", "[CommandCatalog]")
 {
     // The lookup comes first; starting the runtime, the job and its notices need the app, which no unit test runs.
     Mcp::PersonContext person;

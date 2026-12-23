@@ -1178,7 +1178,7 @@ void Sidebar::priv::flush_printer_sync(bool restart)
         *counter_sync_printer = 6;
         timer_sync_printer->Start(500);
     }
-    //btn_sync_printer->SetBackgroundColorNormal((*counter_sync_printer & 1) ? "#F8F8F8" :"#009688");
+    //btn_sync_printer->SetBackgroundColorNormal((*counter_sync_printer & 1) ? "#F8F8F8" :"#1976D2");
     m_printer_bbl_sync->SetBitmap_((*counter_sync_printer & 1) ? "printer_sync_not" : "printer_sync_ok");
     if (--*counter_sync_printer <= 0)
         timer_sync_printer->Stop();
@@ -1490,7 +1490,7 @@ public:
 
         Bind(wxEVT_PAINT, [this](wxPaintEvent& evt) {
                 wxPaintDC dc(this);
-                dc.SetPen(StateColor::darkModeColorFor(wxColour("#009688"))); // ORCA match popup border color
+                dc.SetPen(StateColor::darkModeColorFor(wxColour("#1976D2"))); // ORCA match popup border color
                 dc.SetBrush(*wxTRANSPARENT_BRUSH);
                 dc.DrawRoundedRectangle(0, 0, GetSize().x, GetSize().y, 0);
             });
@@ -2569,7 +2569,7 @@ bool Sidebar::priv::sync_extruder_list(bool &only_external_material, bool is_man
 
 void Sidebar::priv::update_sync_status(const MachineObject *obj)
 {
-    StateColor not_synced_colour(std::pair<wxColour, int>(wxColour("#009688"), StateColor::Normal));
+    StateColor not_synced_colour(std::pair<wxColour, int>(wxColour("#1976D2"), StateColor::Normal));
     auto clear_all_sync_status = [this]() {
         panel_printer_preset->ShowBadge(false);
         panel_printer_bed->ShowBadge(false);
@@ -2948,10 +2948,10 @@ Sidebar::Sidebar(Plater *parent)
 
         struct PanelColors {
             wxColour bg_normal = "#FFFFFF";
-            wxColour bg_focus  = "#E5F0EE";
+            wxColour bg_focus  = "#E8F1FB";
             wxColour bd_normal = "#DBDBDB";
-            wxColour bd_hover  = "#009688";
-            wxColour bd_focus  = "#009688";
+            wxColour bd_hover  = "#1976D2";
+            wxColour bd_focus  = "#1976D2";
         };
         PanelColors panel_color;
 
@@ -3236,8 +3236,8 @@ Sidebar::Sidebar(Plater *parent)
                 std::pair<wxColour, int>(wxColour("#F8F8F8"), StateColor::Hovered),
                 std::pair<wxColour, int>(wxColour("#F8F8F8"), StateColor::Normal));
         StateColor btn_sync_bd_col(
-                std::pair<wxColour, int>(wxColour("#009688"), StateColor::Pressed),
-                std::pair<wxColour, int>(wxColour("#009688"), StateColor::Hovered),
+                std::pair<wxColour, int>(wxColour("#1976D2"), StateColor::Pressed),
+                std::pair<wxColour, int>(wxColour("#1976D2"), StateColor::Hovered),
                 std::pair<wxColour, int>(wxColour("#EEEEEE"), StateColor::Normal));
         btn_sync->SetBackgroundColor(btn_sync_bg_col);
         btn_sync->SetBorderColor(btn_sync_bd_col);
@@ -3637,7 +3637,7 @@ Sidebar::Sidebar(Plater *parent)
             e.Skip();
             return;
         }
-        p->m_search_bar->SetBorderColor(wxColour("#009688"));
+        p->m_search_bar->SetBorderColor(wxColour("#1976D2"));
         wxPoint pos = this->p->m_search_bar->ClientToScreen(wxPoint(0, 0));
 #ifndef __WXGTK__
         pos.y += this->p->m_search_bar->GetRect().height;
@@ -6521,8 +6521,8 @@ std::optional<Ops::Refusal> Sidebar::sync_ams_list(bool is_from_big_sync_btn)
     choice.every_slot_changed = dlg_res == wxID_YES;
     choice.unknowns_found     = [this](const wxString &detail) {
         MessageDialog dlg(this,
-            _L("There are some unknown or incompatible filaments mapped to generic preset.\nPlease update Orca Slicer or restart "
-               "Orca Slicer to check if there is an update to system presets.") + detail,
+            _L("There are some unknown or incompatible filaments mapped to generic preset.\nPlease update Fangorn Slicer or restart "
+               "Fangorn Slicer to check if there is an update to system presets.") + detail,
             _L("Sync filaments with AMS"), wxOK);
         dlg.ShowModal();
     };
@@ -8757,7 +8757,7 @@ wxColour Plater::get_next_color_for_filament()
     // refs to https://www.ebaomonthly.com/window/photo/lesson/colorList.htm
     wxColour colors[FILAMENT_SYSTEM_COLORS_NUM] = {
         // ORCA updated all color palette
-        wxColour("#00C1AE"),
+        wxColour("#1E88E5"),
         wxColour("#F4E2C1"),
         wxColour("#ED1C24"),
         wxColour("#00FF7F"),
@@ -9696,11 +9696,11 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                     Semver app_version = *(Semver::parse(SoftFever_VERSION));
                     const wxString load_3mf_title              = _L("Load 3MF");
                     const wxString newer_3mf_title             = _L("Newer 3MF version");
-                    const wxString msg_unsupported_geometry    = _L("The 3MF is not supported by OrcaSlicer, loading geometry data only.");
-                    const wxString msg_old_orca_geometry       = _L("The 3MF file was generated by an old OrcaSlicer version, loading geometry data only.");
+                    const wxString msg_unsupported_geometry    = _L("The 3MF is not supported by FangornSlicer, loading geometry data only.");
+                    const wxString msg_old_orca_geometry       = _L("The 3MF file was generated by an old FangornSlicer version, loading geometry data only.");
                     const wxString msg_older_geometry          = _L("The 3MF file was generated by an older version, loading geometry data only.");
                     const wxString msg_bambu_geometry          = _L("The 3MF file was generated by BambuStudio, loading geometry data only.");
-                    const wxString msg_no_project_settings     = _L("The 3MF file has no project settings that OrcaSlicer can import.");
+                    const wxString msg_no_project_settings     = _L("The 3MF file has no project settings that FangornSlicer can import.");
                     auto log_and_show_3mf_info = [&](const wxString& text, const wxString& title) {
                         BOOST_LOG_TRIVIAL(info) << __FUNCTION__ << ":" << __LINE__
                                                 << " "
@@ -9728,11 +9728,11 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                                                  _sparse_infill_pattern == ipLockedZag;
                         if (!is_safe_to_rotate) {
                             wxString msg_text = _(
-                                L("This project was created with an OrcaSlicer 2.3.1-alpha and uses "
+                                L("This project was created with an FangornSlicer 2.3.1-alpha and uses "
                                   "infill rotation template settings that may not work properly with your current infill pattern. "
                                   "This could result in weak support or print quality issues."));
                             msg_text += "\n\n" +
-                                        _(L("Would you like OrcaSlicer to automatically fix this by clearing the rotation template settings?"));
+                                        _(L("Would you like FangornSlicer to automatically fix this by clearing the rotation template settings?"));
                             MessageDialog dialog(wxGetApp().plater(), msg_text, "", wxICON_WARNING | wxYES | wxNO);
                             dialog.SetButtonLabel(wxID_YES, _L("Yes"));
                             dialog.SetButtonLabel(wxID_NO, _L("No"));
@@ -9741,14 +9741,14 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                             }
                         }
                     };
-                    // Untagged files up to 2.3.2 may also come from OrcaSlicer, which only started tagging its 3MFs after it.
+                    // Untagged files up to 2.3.2 may also come from FangornSlicer, which only started tagging its 3MFs after it.
                     const bool is_bambu_studio_project = en_3mf_file_type == En3mfType::From_BBS && file_version > Semver(2, 3, 2);
                     if (en_3mf_file_type == En3mfType::From_Prusa) {
                         // do not reset the model config
                         skip_project_config(load_type != LoadType::LoadGeometry ? msg_unsupported_geometry : wxString());
                     }
                     else if (en_3mf_file_type == En3mfType::From_Orca) {
-                        // OrcaSlicer file (has OrcaSlicer tag) - compare file_version with SoftFever_VERSION
+                        // FangornSlicer file (has FangornSlicer tag) - compare file_version with SoftFever_VERSION
                         if (load_config && !config_loaded.empty() && (file_version < app_version) && file_version == Semver("2.3.1-alpha")) {
                             migrate_2_3_1_alpha_rotate_template();
                         } else if (load_config && (file_version > app_version)) {
@@ -9776,9 +9776,9 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                         }
                     }
                     else if (en_3mf_file_type == En3mfType::From_BBS) {
-                        // No OrcaSlicer tag - check Bambu/Application version
+                        // No FangornSlicer tag - check Bambu/Application version
                         if (!is_bambu_studio_project) {
-                            // Compatible old version (before OrcaSlicer tagging was introduced after 2.3.2).
+                            // Compatible old version (before FangornSlicer tagging was introduced after 2.3.2).
                             // Any version prior or equal to 2.3.2 is older than the current one, no version warnings needed.
                             // Still apply migration fixes for known old versions.
                             if (load_config && !config_loaded.empty() && (file_version == Semver("2.3.1-alpha"))) {
@@ -9788,7 +9788,7 @@ std::vector<size_t> Plater::priv::load_files(const std::vector<fs::path>& input_
                                 skip_project_config(msg_older_geometry);
                             }
                         } else {
-                            // BambuStudio project (version > 2.3.2 without OrcaSlicer tag)
+                            // BambuStudio project (version > 2.3.2 without FangornSlicer tag)
                             if (load_config && config_loaded.empty()) {
                                 skip_project_config(msg_bambu_geometry);
                             }
@@ -15175,7 +15175,7 @@ void Plater::priv::set_project_name(const wxString& project_name)
     if (!m_project_name.IsEmpty())
         wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
-    wxGetApp().mainframe->SetTitle(m_project_name + " - OrcaSlicer");
+    wxGetApp().mainframe->SetTitle(m_project_name + " - FangornSlicer");
     wxGetApp().mainframe->topbar()->SetTitle(m_project_name);
 #endif
 }
@@ -15195,7 +15195,7 @@ void Plater::priv::update_title_dirty_status()
     wxGetApp().mainframe->SetTitle(title);
     wxGetApp().mainframe->update_title_colour_after_set_title();
 #else
-    wxGetApp().mainframe->SetTitle(title + " - OrcaSlicer");
+    wxGetApp().mainframe->SetTitle(title + " - FangornSlicer");
     wxGetApp().mainframe->topbar()->SetTitle(title);
 #endif    
 }
@@ -16334,7 +16334,7 @@ void Plater::priv::bring_instance_forward() const
         BOOST_LOG_TRIVIAL(debug) << "Couldnt bring instance forward - mainframe is null";
         return;
     }
-    BOOST_LOG_TRIVIAL(debug) << "Orca Slicer window going forward";
+    BOOST_LOG_TRIVIAL(debug) << "Fangorn Slicer window going forward";
     //this code maximize app window on Fedora
     {
         main_frame->Iconize(false);
@@ -17226,7 +17226,7 @@ void Plater::import_model_id(wxString download_info)
             unused_filename.clear();
         }
         if (unused_filename.empty()) {
-            msg = _L("Importing to Orca Slicer failed. Please download the file and manually import it.");
+            msg = _L("Importing to Fangorn Slicer failed. Please download the file and manually import it.");
             return;
         }
         filename = from_u8(unused_filename);
@@ -17285,7 +17285,7 @@ void Plater::import_model_id(wxString download_info)
                         error);
 
                     if (retry_count == max_retries) {
-                        msg = _L("Importing to Orca Slicer failed. Please download the file and manually import it.");
+                        msg = _L("Importing to Fangorn Slicer failed. Please download the file and manually import it.");
                         cont = false;
                     }
                 })
@@ -17308,7 +17308,7 @@ void Plater::import_model_id(wxString download_info)
                         }
                         boost::system::error_code ec;
                         fs::remove(tmp_path, ec);
-                        msg = _L("Importing to Orca Slicer failed. Please download the file and manually import it.");
+                        msg = _L("Importing to Fangorn Slicer failed. Please download the file and manually import it.");
                 }).perform_sync();
 
                 // for break while
@@ -19004,7 +19004,7 @@ void Plater::load_gcode(const wxString& filename)
 
     m_last_loaded_gcode = filename;
 
-    // An OrcaSlicer G-code carries the settings it was sliced with. They replace the selected presets as a
+    // An FangornSlicer G-code carries the settings it was sliced with. They replace the selected presets as a
     // .gcode.3mf's do, so unsaved preset changes get the save-or-discard choice of opening a project rather
     // than the new project's choice to keep them.
     PresetBundle*                     preset_bundle = wxGetApp().preset_bundle;
@@ -20830,9 +20830,9 @@ int Plater::export_published_3mf_to(const std::string &path, const Slic3r::Publi
     try {
         // Minimal published export: filter full_config to the published keys, material keys,
         // identity fields and plate geometry keys, and omit the project config file, the
-        // project-embedded preset dumps and the OrcaSlicer version tag from the archive. The
+        // project-embedded preset dumps and the FangornSlicer version tag from the archive. The
         // filtered values are serialized into the published_config metadata payload instead, so
-        // OrcaSlicer versions without the publish feature fall back to importing the geometry only
+        // FangornSlicer versions without the publish feature fall back to importing the geometry only
         // (keeping the receiver's presets) while new versions rebuild the config from the payload.
         DynamicPrintConfig filtered_cfg = filter_published_config(full_cfg, published_keys, material_entries);
         std::string payload;
@@ -23543,7 +23543,7 @@ void Plater::pop_warning_and_go_to_device_page(wxString printer_name, PrinterWar
                                        printer_name);
         } else {
             content = wxString::Format(
-                _L("OrcaSlicer can't connect to %s. Please check if the printer is powered on and connected to the network."), printer_name);
+                _L("FangornSlicer can't connect to %s. Please check if the printer is powered on and connected to the network."), printer_name);
         }
     } else if (type == PrinterWarningType::INCONSISTENT) {
         content = wxString::Format(_L("The currently connected printer on the device page is not %s. Please switch to %s before syncing."), printer_name, printer_name);

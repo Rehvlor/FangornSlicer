@@ -274,7 +274,7 @@ bool capture_area(ModalTracker& modals, bool suspended, Recording& rec, const Ca
                   std::string& note, std::string& err)
 {
     if (suspended) {
-        err = "OrcaSlicer is rebuilding its window";
+        err = "FangornSlicer is rebuilding its window";
         return false;
     }
     MainFrame* frame = wxGetApp().mainframe;

@@ -72,7 +72,7 @@ enum class AuditEventCategory {
     ProcessCreate,
     ProcessReplace,
     Threading,
-    // Calling OrcaSlicer's tools through orca.host.tools (PluginPermissions::tools). No audit event
+    // Calling FangornSlicer's tools through orca.host.tools (PluginPermissions::tools). No audit event
     // maps to it: a declaration asks for it, and request_tools_permission() at a call.
     Tools,
 };
@@ -121,7 +121,7 @@ public:
     //
     // The comparison is case-insensitive on every platform, unlike the _WIN32-only iequals
     // in is_inside_allowed_root: the default macOS APFS configuration is case-insensitive
-    // too, so `orcaslicer.conf` reaches the real file there.  Over-blocking a genuinely
+    // too, so `fangornslicer.conf` reaches the real file there.  Over-blocking a genuinely
     // distinct name on Linux is the fail-safe direction and costs nothing real.
     void add_denied_filename(const std::string& filename);
 
@@ -152,7 +152,7 @@ public:
     // True when any component of candidate's (canonicalized) path matches a registered keyword,
     // case-insensitively. Inside data_dir(), only the components below data_dir() are checked:
     // the app's own data folder may itself sit under a component named like a keyword (Flatpak
-    // keeps it under .../config/OrcaSlicer), which must not deny everything inside it. A
+    // keeps it under .../config/FangornSlicer), which must not deny everything inside it. A
     // registered "conf" keyword also blocks .conf/.ini file components.
     bool is_denied_path_keyword(const boost::filesystem::path& candidate) const;
 
@@ -231,7 +231,7 @@ public:
     // any folder below it.
     bool request_permissions(const std::string& plugin_key, const PluginPermissions& requested);
 
-    // Whether the plugin may call OrcaSlicer's tools now. Without the grant (PluginPermissions::tools
+    // Whether the plugin may call FangornSlicer's tools now. Without the grant (PluginPermissions::tools
     // or full access) it is asked as an undeclared audited event is: called off the GUI thread, as a
     // plugin's tool call is, the call is refused and the prompt queued, and a Yes is saved so the
     // plugin's next call works. A sidecar that cannot be read is never asked or replaced.

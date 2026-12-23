@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-OrcaSlicer's MCP server gives a client commands, its MCP tools, for the app, the project, its objects,
+FangornSlicer's MCP server gives a client commands, its MCP tools, for the app, the project, its objects,
 parts and plates, presets and settings, filaments, printers, plugins, the view and windows, recordings,
 replays and scripts, and for driving the GUI itself. An agent calls them by name. A person's Speed Dial actions
 run them, Action Replay and recordings show them, and the journal records and replays them. A client that
@@ -16,7 +16,7 @@ menu items are actions of which command, which calls ask in a dialog, and the be
 across the commands. How the server serves them (the catalog, the guards, jobs, the journal, the operations
 layer) is in [mcp-server.md](mcp-server.md).
 
-The Design tab, OrcaSlicer's optional CAD component, adds commands of its own while the CAD feature is
+The Design tab, FangornSlicer's optional CAD component, adds commands of its own while the CAD feature is
 on. They run on the same server and keep the same rule for menu items, but are named and grouped as CAD
 programs name theirs, so they have a section of their own at the end, The Design tab's commands.
 
@@ -107,7 +107,7 @@ schema's conditional parts as sentences, and says whether other arguments are ac
 | `app_log` | The last lines of the app's log (50 by default), in whole entries, from a level up | `lines`, `level` |
 | `undo`, `redo` | Take back the last change of a history, or put it back, as Edit > Undo and Redo do | `history`: project, design |
 | `app_open_web_page` | Open one of the app's web pages in the default browser | `page`: wiki, youtube, plugin_hub |
-| `app_check_for_updates` | Check for a newer OrcaSlicer |  |
+| `app_check_for_updates` | Check for a newer FangornSlicer |  |
 | `app_show_config_folder` | Open the configuration folder in the file manager |  |
 | `app_benchmark_3d_scene` | Time the 3D views on a test model: it asks first, then replaces the project as New Project does |  |
 | `preferences_get` | The preferences the Preferences dialog shows, as it shows them, with each one's kind, choices or range | `keys`, `tab` |
@@ -320,19 +320,19 @@ whose plugin has unloaded, or loaded again since, is refused.
 - **Units.** `window_set` takes sizes and positions in the units `window_list` and `app_state` report: physical
   pixels on Windows, points on macOS, logical pixels on Linux. A negative position is a place on a screen left of or
   above the primary one, and a window without a resize border is resized all the same.
-- **Raising.** On macOS `maximized` is the window's zoomed state, not full screen. OrcaSlicer never activates itself
+- **Raising.** On macOS `maximized` is the window's zoomed state, not full screen. FangornSlicer never activates itself
   for `raise`, which would take the keyboard from the person's app: while another app is active, the window comes in
-  front of OrcaSlicer's own windows only and `active` reads false. On Windows `raise` may only flash the taskbar
+  front of FangornSlicer's own windows only and `active` reads false. On Windows `raise` may only flash the taskbar
   button while another app has the focus. No command needs the window active: a capture reads a covered window whole,
   and input goes through the app.
 - **Wayland.** A window has no position: `window_set` refuses `position`, and `window_list`, `window_set` and
-  `app_state.window` leave positions out; run OrcaSlicer with `GDK_BACKEND=x11` to have them. A window the person
+  `app_state.window` leave positions out; run FangornSlicer with `GDK_BACKEND=x11` to have them. A window the person
   minimized from the desktop reads `normal`. `normal` and `raise` bring a minimized window back only while the
-  compositor lets OrcaSlicer take the focus; otherwise the reply reads `minimized`, with a note that the person
+  compositor lets FangornSlicer take the focus; otherwise the reply reads `minimized`, with a note that the person
   restores it from the taskbar, or `active: false`. sway never minimizes a window.
 - **GNOME Shell on X11.** It leaves a minimized window minimized when an app un-minimizes it, and brings it back when
   the app activates it, so `normal` restores a minimized window as on Wayland: by activating it, which also raises it,
-  and with the same note when GNOME Shell doesn't let OrcaSlicer take the focus.
+  and with the same note when GNOME Shell doesn't let FangornSlicer take the focus.
 - **The camera.** `camera_state`, in `view_set`'s reply as in `app_state.camera`, gives `click_px_per_mm`, the zoom in
   the logical pixels `widget_click` and `mouse_gesture` take; `type`, which says whether `zoom` holds across the whole
   view (orthographic) or only at the depth of `look_at` (perspective); and `elevation` and `azimuth` in `orbit`'s
@@ -805,7 +805,7 @@ under the command's key (`undo`, `redo`, `plate_add`, `plate_delete`, `plate_dup
 | `plugin_refresh` | Refresh Plugins `{}` |
 | `view_toggle_activity_panel` | Agent Activity `{}` |
 | `view_set` | View: Top `{"camera": "top"}`; View: Bottom `{"camera": "bottom"}`; View: Front `{"camera": "front"}`; View: Rear `{"camera": "rear"}`; View: Left `{"camera": "left"}`; View: Right `{"camera": "right"}`; View: Isometric `{"camera": "iso"}`; View: Default `{"camera": "default"}`; Fit Bed to View `{"camera": "fit_bed"}`; Toggle Perspective `{"projection": "toggle"}`; Reset Window Layout `{"layout": "default"}`; Go to tab... `{"tab": <the tab>}`; Go to layer (percent) `{"layer_percent": <the percentage>}` |
-| `window_open` | Preferences `{"window": "preferences"}`; Open Plugins `{"window": "plugins"}`; Action Replay `{"window": "action_replay"}`; Open Preset Bundle `{"window": "preset_bundle"}`; Keyboard Shortcuts `{"window": "keyboard_shortcuts"}`; Setup Wizard `{"window": "setup_wizard"}`; Open Network Test `{"window": "network_test"}`; Troubleshoot Center `{"window": "troubleshoot"}`; Show Tip of the Day `{"window": "tip_of_the_day"}`; About OrcaSlicer `{"window": "about"}` |
+| `window_open` | Preferences `{"window": "preferences"}`; Open Plugins `{"window": "plugins"}`; Action Replay `{"window": "action_replay"}`; Open Preset Bundle `{"window": "preset_bundle"}`; Keyboard Shortcuts `{"window": "keyboard_shortcuts"}`; Setup Wizard `{"window": "setup_wizard"}`; Open Network Test `{"window": "network_test"}`; Troubleshoot Center `{"window": "troubleshoot"}`; Show Tip of the Day `{"window": "tip_of_the_day"}`; About FangornSlicer `{"window": "about"}` |
 | `window_save_screenshot` | Take Screenshot `{}` |
 | `script_toggle_panel` | Run Script `{}` |
 | `recording_start` | Start Recording `{}` |
@@ -846,7 +846,7 @@ with each plate. An action of `object_order` reverses the order the objects alre
   saved_by}` (the step that saves that job, when one does) or `tool`, the tool's own error. A replay whose recording
   was still being written when it ended names the file as `unfinished_recording`, since an encode of it would fail.
 - A replay naming an unknown tool, with a field of the wrong type or with broken JSON (reported with its line and
-  column), or of a format version this build can't read (saying whether a newer OrcaSlicer is needed), is refused
+  column), or of a format version this build can't read (saying whether a newer FangornSlicer is needed), is refused
   before any step runs.
 - A call whose job was still running when a later call acted on a modal dialog stays in `replay_export`'s replay as
   an `"await": false` step, since that dialog may be its job's, and each call that acted with a dialog open is
@@ -924,7 +924,7 @@ set as it is):
   refuses and lists their changed keys, since a previous test's settings would spoil the next. `transfer` moves what
   the prompt would list, the changed settings the current mode shows, so a setting the mode hides is dropped, as in
   the GUI.
-- **Settings values** are strings in OrcaSlicer's format (`"15%"`, `"0.2"`, `"1,2"`) or JSON numbers,
+- **Settings values** are strings in FangornSlicer's format (`"15%"`, `"0.2"`, `"1,2"`) or JSON numbers,
   booleans and arrays. `settings_set`, `preferences_set`, `project_set_settings`, `filament_set_flushing` and `plate_set_settings`
   check every value first and write them together, so nothing changes when one is refused. Without `type`,
   `settings_set` writes the process settings and `settings_get` reads them, but for named `keys` with neither `preset`
@@ -936,7 +936,7 @@ set as it is):
   Change Filament does, and a filament number past the project's slots is refused, as is a mixed slot for a support
   filament.
 - **Preferences a call does not set.** `preferences_set` refuses a preference whose control opens a dialog, restarts
-  OrcaSlicer, signs out or reaches outside it, this server's own switch and port among them, which would end or move
+  FangornSlicer, signs out or reaches outside it, this server's own switch and port among them, which would end or move
   the connection the call came through. Those change in the dialog, which `window_open {window: "preferences", tab,
   key}` opens at the key's control: `widget_set_value` on the control named after the key changes a checkbox, a
   number or text field and the language list through its own handler, but the other drop-down lists (the log level,
@@ -1046,7 +1046,7 @@ set as it is):
 
 ## The Design tab's commands
 
-The Design tab is a parametric CAD modeller inside OrcaSlicer, an optional component shown while the CAD
+The Design tab is a parametric CAD modeller inside FangornSlicer, an optional component shown while the CAD
 feature is on. The MCP server gives a client commands for it, in the command catalog's group `Design`. A
 client that knows a mainstream CAD program can guess the command, the argument that picks its variant and
 that argument's values, and can do from arguments what a person does with the tab's tools. The same commands
@@ -1058,7 +1058,7 @@ one's manual, and `tool_call` runs it.
 The commands, and a person's picks of their Speed Dial actions, need the CAD feature on (Preferences >
 Features, or `--cad` for one run). The catalog holds them only when the feature is on at startup, so turning it
 on takes a restart; with it off they are unknown commands, whose error says how a person turns it on, as
-`app_state`'s `cad_note` does. Turned off while OrcaSlicer runs, the tab stays until the restart, but the Speed
+`app_state`'s `cad_note` does. Turned off while FangornSlicer runs, the tab stays until the restart, but the Speed
 Dial has none of its actions.
 
 This section is their command set: how they are named and grouped, what each does and takes, how a call

@@ -1,7 +1,7 @@
 # Publishes the profile library (docs/HLSD/profile-library.md) that OrcaSonar and OrcaCloud read:
 # one file built from main's profiles (nightly) and one from the latest stable release's (release),
 # with the schema and the shared test fixture, as assets of the profile-library release in
-# OrcaSlicer/orcaslicer-profiles.
+# FangornSlicer/fangornslicer-profiles.
 #
 # It runs after every successful Build all on main, with that run's profile validator, and by hand.
 # A release event can't start it: that event runs the workflow file found at the release's tag, and
@@ -100,7 +100,7 @@ jobs:
         if: steps.tooling.outputs.same == 'true'
         run: |
           set -euo pipefail
-          validator="$PWD/validator-bin/OrcaSlicer_profile_validator"
+          validator="$PWD/validator-bin/FangornSlicer_profile_validator"
           chmod +x "$validator"
           python3 scripts/profile_library.py check-validator --validator "$validator"
 
@@ -119,7 +119,7 @@ jobs:
             "$RUN_ID" "$HEAD_SHA" "$tag" > "$summary"
           # The release's description and current files feed only this report; publish decides from
           # the release itself, in its slot. A release that can't be read reports as having none.
-          gh release view profile-library --repo OrcaSlicer/orcaslicer-profiles --json body,assets \
+          gh release view profile-library --repo FangornSlicer/fangornslicer-profiles --json body,assets \
             > "$work/release.json" 2>/dev/null || echo '{}' > "$work/release.json"
 
           for channel in nightly release; do
@@ -132,7 +132,7 @@ jobs:
 
             current_args=()
             asset="profile-library_$channel.json.gz"
-            if gh release download profile-library --repo OrcaSlicer/orcaslicer-profiles --pattern "$asset" --dir "$work/current" --clobber; then
+            if gh release download profile-library --repo FangornSlicer/fangornslicer-profiles --pattern "$asset" --dir "$work/current" --clobber; then
               current_args=(--current "$work/current/$asset")
             else
               echo "::notice::No current $asset could be read; the report counts it as changed."
@@ -202,8 +202,8 @@ jobs:
         with:
           app-id: ${{ secrets.PROFILES_APP_ID }}
           private-key: ${{ secrets.PROFILES_APP_PRIVATE_KEY }}
-          owner: OrcaSlicer
-          repositories: orcaslicer-profiles
+          owner: FangornSlicer
+          repositories: fangornslicer-profiles
       - name: Publish what changed
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}

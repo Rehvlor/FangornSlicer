@@ -116,7 +116,7 @@ json call_tool(py::module_& tools, const std::string& name, const py::object& ar
                                      "thread, a slicing hook or another plugin callback");
         const PluginToolCaller caller = plugin_tool_caller();
         if (!caller)
-            throw std::runtime_error("Tools are not available yet: OrcaSlicer is still starting");
+            throw std::runtime_error("Tools are not available yet: FangornSlicer is still starting");
         py::gil_scoped_release release;
         return caller(identity, name, arguments);
     } catch (const ToolCallError& e) {

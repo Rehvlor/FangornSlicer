@@ -63,7 +63,7 @@ the tests the sweep runs.
 ### Sharing an app and a data folder
 
 The sweep runs the tests of one job in one app on one data folder, one after another, as a person works through a
-day in the OrcaSlicer they opened that morning. The runner launches the job's app once, with `--cad` and
+day in the FangornSlicer they opened that morning. The runner launches the job's app once, with `--cad` and
 `--unrestricted-scripts`, so that every test has the Design tab and Python scripts without the permission checks,
 and launches it again only when it is gone or the next test needs a new one (see [How the sweep
 decides](#how-the-sweep-decides)). The folder keeps what each test leaves: user presets, preferences, recent
@@ -191,7 +191,7 @@ A test passes when its process exits 0. A failed setup or launch, a run past its
 entry sets `timeout_s`), or an error running the test fails it, and so does a test left without a result, so a
 run that leaves one never exits 0. A test that runs out of time is interrupted as Ctrl-C would, so that its own
 cleanup closes the apps it started (on Windows its process tree is ended), and the job's app is stopped, so that
-the next test gets a new one. On macOS a new OrcaSlicer crash report fails the run. A test during which the app dies
+the next test gets a new one. On macOS a new FangornSlicer crash report fails the run. A test during which the app dies
 fails, since its calls go unanswered, and the next test on the job starts a new app. When a job's last test ends,
 the runner's `stop` ends its app (`TerminateProcess` on Windows, `SIGTERM` elsewhere) and waits until the app's
 processes, its WebView2 ones included, are gone, so that two apps never hold one folder; it ignores how the app

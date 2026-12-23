@@ -472,12 +472,12 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
 {
     catalog.add(inspect_tool(
         "app_state", L("Get app state"),
-        "Snapshot of OrcaSlicer. Call it first and whenever you are unsure what the app is doing. The app: version, platform "
+        "Snapshot of FangornSlicer. Call it first and whenever you are unsure what the app is doing. The app: version, platform "
         "and display backend, whether it is ready, the main window, the displays (each one's work area x, y, width and "
         "height, as `window_set` takes positions, its scale and whether it is primary), the MCP endpoint (mcp), python "
         "(available: Python runs "
         "in this build; `scripts_unrestricted`: a script's own file, network, process and thread access is not held to "
-        "OrcaSlicer's folders, which only a person turns on, in Preferences > AI features > Python scripts or for one run "
+        "FangornSlicer's folders, which only a person turns on, in Preferences > AI features > Python scripts or for one run "
         "with --unrestricted-scripts), `design_tab` "
         "(the Design tab is on, and `tool_call` runs its commands, `tool_list`'s group Design) and, when they do not run, "
         "`cad_note`, how a person turns the CAD feature on; account (`signed_in` to the Orca cloud, `bambu_signed_in` to Bambu "
@@ -545,7 +545,7 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
 
     catalog.add(inspect_tool(
         "app_log", L("Read the log"),
-        "The last lines of OrcaSlicer's current log file, optionally only those at or above a level. An entry's level is "
+        "The last lines of FangornSlicer's current log file, optionally only those at or above a level. An entry's level is "
         "the one its first line starts with (`[error]`); the lines of its message after the first come with it, and the "
         "reply holds whole entries.",
         object_schema({{"lines", {{"type", "integer"}, {"minimum", 1}, {"maximum", 2000},
@@ -626,22 +626,22 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
     using NativeCommands::action;
     NativeCommand web_page = menu_command(
         "app_open_web_page", L("Open a web page"),
-        "Open one of OrcaSlicer's web pages in the default web browser, as its menu item does: wiki, the OrcaSlicer wiki; "
-        "youtube, the OrcaSlicer YouTube channel; `plugin_hub`, the plugin hub's page, where a person picks a plugin to install. "
-        "Nothing opens in OrcaSlicer.",
+        "Open one of FangornSlicer's web pages in the default web browser, as its menu item does: wiki, the FangornSlicer wiki; "
+        "youtube, the FangornSlicer YouTube channel; `plugin_hub`, the plugin hub's page, where a person picks a plugin to install. "
+        "Nothing opens in FangornSlicer.",
         object_schema({{"page", enum_prop({"wiki", "youtube", "plugin_hub"}, "The page.")}}, {"page"}),
         json::array({action("open_wiki", L("Open Wiki"), L("Help"), "link_wiki_img", {{"page", "wiki"}},
-                            "Open the OrcaSlicer wiki in the browser."),
+                            "Open the FangornSlicer wiki in the browser."),
                      action("open_youtube", L("Open YouTube Channel"), L("Help"), "", {{"page", "youtube"}},
-                            "Open the OrcaSlicer YouTube channel in the browser."),
+                            "Open the FangornSlicer YouTube channel in the browser."),
                      action("install_plugin", L("Install Plugin"), L("Plugins"), "", {{"page", "plugin_hub"}},
                             "Open the plugin hub's page in the default web browser, where a person picks a plugin to install; "
-                            "nothing opens in OrcaSlicer.")}),
+                            "nothing opens in FangornSlicer.")}),
         [](const json& args) { return MenuItems::open_web_page(arg_string(args, "page")); });
     // The browser it opens reaches the network.
     web_page.open_world = true;
     catalog.add(std::move(web_page));
-    const std::string updates = "Check for a newer OrcaSlicer.";
+    const std::string updates = "Check for a newer FangornSlicer.";
     NativeCommand check_updates = menu_command("app_check_for_updates", L("Check for Updates"), updates, object_schema({}),
                                               json::array({action("help_check_updates", L("Check for Updates"), L("Help"), "refresh",
                                                                   json::object(), updates)}),
@@ -699,7 +699,7 @@ void register_app_tools(CommandCatalog& catalog, [[maybe_unused]] bool cad)
             "stopped, stealth mode's sign-out of the cloud accounts), and those `preferences_get` marks `restart_needed` are "
             "stored and take effect at the next start. A key whose value is already the one given is left as it is. "
             "Refused, by name and with the reason: a key the dialog does not show, and those `preferences_get` marks "
-            "refused, whose control opens a dialog, restarts OrcaSlicer, signs out, or reaches outside it (the language, "
+            "refused, whose control opens a dialog, restarts FangornSlicer, signs out, or reaches outside it (the language, "
             "the login region, the network plug-in, file associations, the mixed-temperature warning, the MCP server's "
             "switch and port); those change in the dialog: `window_open {\"window\": \"preferences\", \"tab\", "
             "\"key\"}`, then `widget_set_value`. Not in the undo history. Reply: changed, [`{key, before, after}`] typed as "

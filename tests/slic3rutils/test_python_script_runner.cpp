@@ -664,7 +664,7 @@ TEST_CASE("an unrestricted script may touch any file but the categorically denie
     CHECK(wrote.status == "finished");
     CHECK(wrote.result == "x");
 
-    const std::string      denied = (outside.path() / "OrcaSlicer.conf").generic_string();
+    const std::string      denied = (outside.path() / "FangornSlicer.conf").generic_string();
     const PythonRunOutcome refused = run("open(args['file'], 'w')", json{{"file", denied}});
     CHECK(refused.status == "raised");
     CHECK_THAT(refused.message, ContainsSubstring("PermissionError"));
@@ -693,7 +693,7 @@ TEST_CASE("a restricted script is denied what a plugin would be asked for, witho
     CHECK(thread.status == "raised");
     CHECK_THAT(thread.message, ContainsSubstring("PermissionError"));
 
-    // OrcaSlicer's own data folder is open to it, as it is to a plugin. install_hook() granted the folder of the
+    // FangornSlicer's own data folder is open to it, as it is to a plugin. install_hook() granted the folder of the
     // test that first started Python, so this test's folder is granted here.
     PluginAuditManager::instance().add_global_allowed_root(harness.data.dir);
     const std::string      inside = (harness.data.dir / "note.txt").generic_string();
@@ -1973,7 +1973,7 @@ TEST_CASE("code a script leaves for its result, exception or namespace runs unde
         SKIP("Bundled Python interpreter unavailable: " + PythonInterpreter::instance().last_error());
 
     ScopedTemporaryDir outside("orca-python-script-leftovers");
-    const std::string  denied = (outside.path() / "OrcaSlicer.conf").generic_string();
+    const std::string  denied = (outside.path() / "FangornSlicer.conf").generic_string();
 
     // An exception's own __str__ runs when the run reports it.
     const PythonRunOutcome raised = run(R"PY(

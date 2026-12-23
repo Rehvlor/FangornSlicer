@@ -165,11 +165,11 @@ GUI::GUI_App& require_gui_app()
 {
     GUI::GUI_App& app = GUI::wxGetApp();
     if (app.is_closing())
-        throw std::runtime_error("OrcaSlicer is closing");
+        throw std::runtime_error("FangornSlicer is closing");
     if (app.preset_bundle == nullptr)
         throw std::runtime_error("Preset bundle is not available");
     if (app.plater() == nullptr)
-        throw std::runtime_error("OrcaSlicer main window is not available");
+        throw std::runtime_error("FangornSlicer main window is not available");
     return app;
 }
 
@@ -488,13 +488,13 @@ void reload_local_bundle(const std::string& bundle_id)
     PluginHostUi::run_on_ui_thread([&] {
         GUI::GUI_App& app = GUI::wxGetApp();
         if (app.is_closing())
-            throw std::runtime_error("OrcaSlicer is closing");
+            throw std::runtime_error("FangornSlicer is closing");
         if (app.preset_bundle == nullptr)
             throw std::runtime_error("Preset bundle is not available");
         if (app.app_config == nullptr)
             throw std::runtime_error("Application configuration is not available");
         if (app.mainframe == nullptr)
-            throw std::runtime_error("OrcaSlicer main window is not available");
+            throw std::runtime_error("FangornSlicer main window is not available");
 
         reloaded = app.preset_bundle->reload_local_bundle(app.app_config->get("preset_folder"), bundle_id, &error);
         if (!reloaded)
@@ -518,7 +518,7 @@ std::vector<std::string> list_bundle_ids()
     PluginHostUi::run_on_ui_thread([&] {
         GUI::GUI_App& app = GUI::wxGetApp();
         if (app.is_closing())
-            throw std::runtime_error("OrcaSlicer is closing");
+            throw std::runtime_error("FangornSlicer is closing");
         if (app.preset_bundle == nullptr)
             throw std::runtime_error("Preset bundle is not available");
         if (app.app_config == nullptr)
@@ -554,9 +554,9 @@ void host_bindings::register_presets(py::module_& host)
         .value("Invalid", Preset::TYPE_INVALID, "No preset type (an unset value).")
         .value("Print", Preset::TYPE_PRINT,
                "Process preset, the print settings the GUI calls \"process\" (PresetBundle.prints).")
-        .value("SlaPrint", Preset::TYPE_SLA_PRINT, "SLA print preset; not used by OrcaSlicer's FFF printers.")
+        .value("SlaPrint", Preset::TYPE_SLA_PRINT, "SLA print preset; not used by FangornSlicer's FFF printers.")
         .value("Filament", Preset::TYPE_FILAMENT, "Filament preset (PresetBundle.filaments).")
-        .value("SlaMaterial", Preset::TYPE_SLA_MATERIAL, "SLA resin preset; not used by OrcaSlicer's FFF printers.")
+        .value("SlaMaterial", Preset::TYPE_SLA_MATERIAL, "SLA resin preset; not used by FangornSlicer's FFF printers.")
         .value("Printer", Preset::TYPE_PRINTER, "Printer (machine) preset (PresetBundle.printers).")
         .value("PhysicalPrinter", Preset::TYPE_PHYSICAL_PRINTER,
                "A physical printer's connection settings; no Preset has this type.")
@@ -745,7 +745,7 @@ void host_bindings::register_presets(py::module_& host)
                       "True for the built-in default preset at index 0 of each collection (\"Default Setting\", "
                       "\"Default Filament\" or \"Default Printer\"), which holds every setting's default value.")
         .def_readonly("is_external", &Preset::is_external,
-                      "True for a preset loaded from a file outside OrcaSlicer's preset folders, such as a config "
+                      "True for a preset loaded from a file outside FangornSlicer's preset folders, such as a config "
                       "file or the settings stored in a G-code or 3MF project.")
         .def_readonly("is_system", &Preset::is_system,
                       "True for a read-only system preset from a vendor profile; changes to it can only be saved as a "
@@ -870,11 +870,11 @@ void host_bindings::register_presets(py::module_& host)
         .def_property_readonly(
             "sla_prints", [](PresetBundle& bundle) -> PresetCollection& { return bundle.sla_prints; },
             py::return_value_policy::reference_internal,
-            "PresetCollection of SLA print presets; not used by OrcaSlicer's FFF printers.")
+            "PresetCollection of SLA print presets; not used by FangornSlicer's FFF printers.")
         .def_property_readonly(
             "sla_materials", [](PresetBundle& bundle) -> PresetCollection& { return bundle.sla_materials; },
             py::return_value_policy::reference_internal,
-            "PresetCollection of SLA resin presets; not used by OrcaSlicer's FFF printers.")
+            "PresetCollection of SLA resin presets; not used by FangornSlicer's FFF printers.")
         .def(
             "current_process_preset", [](PresetBundle& bundle) -> Preset& { return bundle.prints.get_edited_preset(); },
             py::return_value_policy::reference_internal,

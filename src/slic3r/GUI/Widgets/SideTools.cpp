@@ -542,8 +542,8 @@ void SideTools::show_status(int status)
     else if ((status & (int)MonitorStatus::MONITOR_CONNECTING) != 0) {
         m_hyperlink->Hide();
         m_connection_info->SetLabel(_L("Connecting..."));
-        m_connection_info->SetBackgroundColor(0x009688);
-        m_connection_info->SetBorderColor(0x009688);
+        m_connection_info->SetBackgroundColor(0x1976D2);
+        m_connection_info->SetBorderColor(0x1976D2);
         m_connection_info->SetTextColor(0xFEFEFE); // ORCA readable color for text
         m_connection_info->Show();
         m_more_button->Hide();

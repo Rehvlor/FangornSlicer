@@ -68,7 +68,7 @@ struct RecordingOptions
 // endpoint closing ends it. Job ids never take this form.
 inline constexpr const char* kPersonOwner = "person";
 
-// Records what OrcaSlicer shows into an MJPEG Matroska file, with the current tool call as a caption and
+// Records what FangornSlicer shows into an MJPEG Matroska file, with the current tool call as a caption and
 // the pointer highlighted when asked for. At most one recording at a time. The UI thread captures a frame
 // per tick of a timer (the main window with the modal dialogs on it, or the 3D view shown); everything
 // after that, scaling, drawing the captions, JPEG and the file, runs on a RecordingSink's threads. A

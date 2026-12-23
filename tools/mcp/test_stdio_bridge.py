@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Checks `orca-slicer --mcp-stdio` against an instance started with `orca_mcp.py launch`.
+"""Checks `fangorn-slicer --mcp-stdio` against an instance started with `orca_mcp.py launch`.
 Its design is the test_stdio_bridge entry of tools/mcp/test-entries/runtime.md.
 
     tools/mcp/orca_mcp.py launch --headless
-    tools/mcp/test_stdio_bridge.py [--bin build/src/Release/orca-slicer]
+    tools/mcp/test_stdio_bridge.py [--bin build/src/Release/fangorn-slicer]
 
 The bridge finds the instance through the discovery file in the launch's datadir, so this also
 checks that file. Every line a bridge writes is kept, in order: each request gets exactly one reply
 line, a malformed line gets one error line with no id, and a notification gets none. A second
 bridge sends the instance a 2026-07-28 request as its only line, with no handshake. A third, given
 an empty datadir and a port nothing serves, must answer the handshake and list its tools without
-starting OrcaSlicer. A fourth, on a fresh datadir, must start OrcaSlicer for its first tool call,
+starting FangornSlicer. A fourth, on a fresh datadir, must start FangornSlicer for its first tool call,
 serving on the bridge's port, and that app must list the same tools as the third bridge: both run
 without the CAD feature, which the instance from launch may have on. The test stops that app.
 Exits 0 when every check passes.
@@ -130,7 +130,7 @@ def app_state_of(msg):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--bin", help="orca-slicer binary (default: the one launch found)")
+    parser.add_argument("--bin", help="fangorn-slicer binary (default: the one launch found)")
     args = parser.parse_args()
 
     client, session = orca_mcp.session_client()
@@ -217,11 +217,11 @@ def main():
               reply(offline, None).get("error", {}).get("code") == -32600, reply(offline, None))
         check("offline: the bridge answers after a malformed message", reply(offline, 6).get("result") == {},
               reply(offline, 6))
-        check("offline: OrcaSlicer was not started", os.listdir(empty) == [], os.listdir(empty))
+        check("offline: FangornSlicer was not started", os.listdir(empty) == [], os.listdir(empty))
     finally:
         shutil.rmtree(empty, ignore_errors=True)
 
-    # With nothing answering, a tool call starts OrcaSlicer, which serves on the bridge's port. The folder's name is
+    # With nothing answering, a tool call starts FangornSlicer, which serves on the bridge's port. The folder's name is
     # short, so that the first start's profile copy stays within Windows' 260-character paths under a deep
     # temporary folder.
     fresh = tempfile.mkdtemp(prefix="obl-")
@@ -241,7 +241,7 @@ def main():
         ], launch_env, ["--mcp-port", str(port)])
         state = app_state_of(reply(launched, 2))
         # Not ready: a dialog the fresh datadir opens at startup may still be up.
-        check("launch: a tool call is answered by the OrcaSlicer it started, on the bridge's port",
+        check("launch: a tool call is answered by the FangornSlicer it started, on the bridge's port",
               state.get("mcp", {}).get("port") == port, reply(launched, 2))
         discovery = read_discovery(fresh)
         check("launch: the fresh datadir's discovery file names the bridge's port", discovery.get("port") == port, discovery)

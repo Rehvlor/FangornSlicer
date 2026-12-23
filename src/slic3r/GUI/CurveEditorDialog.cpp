@@ -746,9 +746,9 @@ void CurveEditorDialog::update_grid_metrics()
 void CurveEditorDialog::update_grid_colours()
 {
     // Theme updates recolour windows but not wxGrid's cell, label and selection attributes.
-    m_grid->SetCellHighlightColour(StateColor::darkModeColorFor(wxColour("#009688")));
+    m_grid->SetCellHighlightColour(StateColor::darkModeColorFor(wxColour("#1976D2")));
     m_grid->SetGridLineColour(     StateColor::darkModeColorFor(wxColour("#DFDFDF")));
-    m_grid->SetSelectionBackground(StateColor::darkModeColorFor(wxColour("#BFE1DE")));
+    m_grid->SetSelectionBackground(StateColor::darkModeColorFor(wxColour("#BBDEFB")));
     m_grid->SetSelectionForeground(StateColor::darkModeColorFor(wxColour("#262E30")));
     m_grid->SetDefaultCellBackgroundColour(GetBackgroundColour());
     m_grid->SetDefaultCellTextColour(StateColor::darkModeColorFor(wxColour("#262E30")));

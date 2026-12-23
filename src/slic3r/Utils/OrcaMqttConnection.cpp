@@ -280,7 +280,7 @@ struct OrcaMqttConnection::Session
         with_ws([this](auto& stream) {
             stream.binary(true);
             stream.set_option(websocket::stream_base::decorator([bearer = token](websocket::request_type& request) {
-                request.set(beast::http::field::user_agent, "OrcaSlicer");
+                request.set(beast::http::field::user_agent, "FangornSlicer");
                 if (!bearer.empty())
                     request.set(beast::http::field::authorization, "Bearer " + bearer);
                 request.set("Sec-WebSocket-Protocol", "mqtt");
@@ -323,7 +323,7 @@ struct OrcaMqttConnection::Session
         handle_events(mqtt.send(am::v3_1_1::connect_packet{
             true, // clean session
             static_cast<std::uint16_t>(std::clamp(config.keepalive_seconds, 0, 65535)),
-            config.client_id.empty() ? std::string("OrcaSlicer") : config.client_id,
+            config.client_id.empty() ? std::string("FangornSlicer") : config.client_id,
             std::move(username), std::move(password)}));
     }
 

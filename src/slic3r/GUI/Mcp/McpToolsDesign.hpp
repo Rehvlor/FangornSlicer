@@ -153,7 +153,7 @@ void register_design_tools(CommandCatalog& catalog);
 
 // Records in `catalog`, built without the Design commands, that it leaves out the keys register_design_tools()
 // adds, and the ids of the items folded into them, which name actions, with code design_unavailable and why
-// (CommandCatalog::leave_out()): in the editor (`editor`) the CAD feature was off when OrcaSlicer started, and how a
+// (CommandCatalog::leave_out()): in the editor (`editor`) the CAD feature was off when FangornSlicer started, and how a
 // person turns it on; in the G-code viewer, which has no Design tab whatever the preference, that a person opens the
 // project in the editor.
 void leave_out_design_tools(CommandCatalog& catalog, bool editor);

@@ -174,9 +174,9 @@ enum ConfigMenuIDs {
     ConfigMenuCnt,
 };
 
-enum OrcaSlicerMenuIDs {
-  OrcaSlicerMenuAbout,
-  OrcaSlicerMenuPreferences,
+enum FangornSlicerMenuIDs {
+  FangornSlicerMenuAbout,
+  FangornSlicerMenuPreferences,
 };
 
 enum CameraMenuIDs {
@@ -464,7 +464,7 @@ public:
     int  FilterEvent(wxEvent& event) override;
     // The Preferences "Default page" choice, stored as its index: 0 Home, 1 Prepare.
     bool starts_on_prepare() const;
-    std::string logo_name() const { return is_editor() ? "OrcaSlicer" : "OrcaSlicer-gcodeviewer"; }
+    std::string logo_name() const { return is_editor() ? "FangornSlicer" : "FangornSlicer-gcodeviewer"; }
 
     bool is_closing() const { return m_is_closing.load(std::memory_order_acquire); }
     void set_closing(bool closing) { m_is_closing.store(closing, std::memory_order_release); }
@@ -689,14 +689,14 @@ public:
     void            stop_http_server();
 
     // The automation runtime, ready for use: started, by this call if need be and without the MCP endpoint, and not
-    // stopping. nullptr while OrcaSlicer closes or the runtime stops. UI thread.
+    // stopping. nullptr while FangornSlicer closes or the runtime stops. UI thread.
     Mcp::AutomationRuntime* automation();
     // The runtime if something has started it, stopping or not. Never starts it. UI thread.
     Mcp::AutomationRuntime* automation_if_started();
     // The MCP endpoint, or nullptr before the first open. UI thread.
     Mcp::McpEndpoint* mcp_endpoint();
     // Opens the endpoint on the port of the command line, else of the preference, starting the runtime first.
-    // Shows a notification when it cannot open and no other window holds the port. While OrcaSlicer closes it
+    // Shows a notification when it cannot open and no other window holds the port. While FangornSlicer closes it
     // opens nothing and only returns the error.
     bool open_mcp_endpoint(std::string* error = nullptr);
     // Closes the endpoint until the next open, as turning the server off in Preferences does. The runtime carries

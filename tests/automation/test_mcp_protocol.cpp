@@ -34,7 +34,7 @@ struct Fixture
 {
     CommandCatalog registry;
     DirectCaller   caller;
-    McpProtocol    protocol{registry, caller, ServerInfo{"orcaslicer", "OrcaSlicer", "9.9.9", "Use app_state first."}};
+    McpProtocol    protocol{registry, caller, ServerInfo{"fangornslicer", "FangornSlicer", "9.9.9", "Use app_state first."}};
 
     Fixture()
     {
@@ -92,7 +92,7 @@ TEST_CASE("initialize echoes a supported client version", "[Mcp]")
     REQUIRE(r.status == 200);
     const json result = body(r)["result"];
     CHECK(result["protocolVersion"] == "2025-06-18");
-    CHECK(result["serverInfo"]["name"] == "orcaslicer");
+    CHECK(result["serverInfo"]["name"] == "fangornslicer");
     CHECK(result["capabilities"].contains("tools"));
     CHECK(result["instructions"] == "Use app_state first.");
 }
@@ -287,7 +287,7 @@ TEST_CASE("2026-07-28 server/discover lists versions and capabilities", "[Mcp]")
     CHECK(result["resultType"] == "complete");
     CHECK(result["supportedVersions"][0] == "2026-07-28");
     CHECK(result["capabilities"].contains("tools"));
-    CHECK(result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "orcaslicer");
+    CHECK(result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "fangornslicer");
     CHECK(result.contains("ttlMs"));
     CHECK(result.contains("cacheScope"));
 }

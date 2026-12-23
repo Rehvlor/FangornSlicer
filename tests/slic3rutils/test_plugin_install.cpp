@@ -135,7 +135,7 @@ struct ScopedPluginManager
 const char* const FAILING_REGISTRATION_PLUGIN_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Failing Registration Plugin"
 # type = "script"
 # version = "1.0"
@@ -155,7 +155,7 @@ std::string declaring_plugin_source(const std::string& name, const std::string& 
     return R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = ")PY" + name + R"PY("
 # type = "script"
 # version = "1.0"
@@ -244,7 +244,7 @@ TEST_CASE("install_plugin rejects a side-loaded .py with no PEP 723 metadata", "
     REQUIRE_FALSE(installed);
     // The error names the table the name goes in, so whoever reads it can fix the package.
     CHECK_THAT(error, Catch::Matchers::ContainsSubstring("PEP 723"));
-    CHECK_THAT(error, Catch::Matchers::ContainsSubstring("[tool.orcaslicer.plugin]"));
+    CHECK_THAT(error, Catch::Matchers::ContainsSubstring("[tool.fangornslicer.plugin]"));
 }
 
 TEST_CASE("a local install that fails inspection reports the reason once framed as a failed install", "[PluginInstall]")
@@ -270,7 +270,7 @@ TEST_CASE("install_plugin accepts a side-loaded .py with complete PEP 723 metada
         "# /// script\n"
         "# requires-python = \">=3.12\"\n"
         "#\n"
-        "# [tool.orcaslicer.plugin]\n"
+        "# [tool.fangornslicer.plugin]\n"
         "# name = \"Test Plugin\"\n"
         "# type = \"script\"\n"
         "# ///\n"
@@ -339,7 +339,7 @@ TEST_CASE("a .py plugin's PEP 723 dependencies split only at the commas between 
     ScopedTemporaryDir dir("pep723-deps");
     const fs::path py = write_py_file(dir.path(), "deps.py",
                                       "# /// script\n# dependencies = " + array +
-                                          "#\n# [tool.orcaslicer.plugin]\n# name = \"Deps\"\n# ///\nprint('ok')\n");
+                                          "#\n# [tool.fangornslicer.plugin]\n# name = \"Deps\"\n# ///\nprint('ok')\n");
 
     PluginDescriptor descriptor;
     std::string error;
@@ -633,7 +633,7 @@ TEST_CASE("a plugin that declares the tools is asked for them in its one permiss
     INFO(load.error);
     REQUIRE(load.prompts.size() == 1);
     CHECK_THAT(load.prompts[0], Catch::Matchers::ContainsSubstring("/declared/read"));
-    CHECK_THAT(load.prompts[0], Catch::Matchers::ContainsSubstring("OrcaSlicer's tools"));
+    CHECK_THAT(load.prompts[0], Catch::Matchers::ContainsSubstring("FangornSlicer's tools"));
     CHECK_THAT(load.prompts[0], Catch::Matchers::ContainsSubstring("permission requests included"));
     CHECK(load.loaded == answer);
     PluginInstallState stored;

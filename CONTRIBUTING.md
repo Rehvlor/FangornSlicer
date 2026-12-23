@@ -1,10 +1,10 @@
-# Contributing to OrcaSlicer
+# Contributing to FangornSlicer
 
-Thanks for wanting to help! OrcaSlicer is built by volunteers.
+Thanks for wanting to help! FangornSlicer is built by volunteers.
 
 Review is the slowest part of getting a PR merged. A small group of reviewers works through hundreds of open PRs in their spare time. If a PR has what they need, it is reviewed sooner and is more likely to be merged. [How to Contribute](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute) on the wiki has the details for each kind of PR.
 
-For questions about using OrcaSlicer, please ask on [Discord](https://discord.gg/P4VE9UY9gJ) or in [Discussions](https://github.com/OrcaSlicer/OrcaSlicer/discussions), not in an issue or PR.
+For questions about using FangornSlicer, please ask on [Discord](https://discord.gg/P4VE9UY9gJ) or in [Discussions](https://github.com/OrcaSlicer/OrcaSlicer/discussions), not in an issue or PR.
 
 Opening an issue? See [Opening an Issue](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#opening-an-issue).
 
@@ -65,7 +65,7 @@ AI tools are welcome here, and many contributors and maintainers use them. Revie
 - **Keep it short and true.** AI tools tend to write long descriptions, and sometimes describe tests that never ran. Remove generated code that isn't needed, too. A short description of what you actually did helps more.
 - **Read what you post.** Please don't paste a review comment into an AI tool and post its answer without checking it.
 - **Don't let an agent open PRs or post comments on its own.** Read everything before it is posted.
-- **Use the repository's skills.** `.claude/skills/` (also reachable as `.agents/skills/`) has instructions for AI tools on parts of OrcaSlicer. The top of each skill's `SKILL.md` describes when to use it. Some tools load them automatically. With others, point the tool to the skill that matches your change.
+- **Use the repository's skills.** `.claude/skills/` (also reachable as `.agents/skills/`) has instructions for AI tools on parts of FangornSlicer. The top of each skill's `SKILL.md` describes when to use it. Some tools load them automatically. With others, point the tool to the skill that matches your change.
 
 ### If you are an AI agent
 
@@ -102,7 +102,7 @@ Reviewers won't review these PRs until they are fixed:
 - **PRs that don't explain the change.** Use the PR template. Say what the change does and why it is needed.
 - **PRs that mix unrelated changes.** Keep each PR to one topic. Don't reformat existing code or make unrelated edits.
 - **Rewrites of working code.** Change the part that needs to change. A PR that replaces a working file or feature with new code brings new bugs into code that works, and it is very hard to review. If you think a rewrite is needed, open an issue first and wait until a maintainer agrees.
-- **Unmerged code from other forks.** Only port code that the other project has merged. Check that its license allows it, link the source, and credit the original author. OrcaSlicer's code may have drifted from the other project, so a ported change may no longer be right here or may cause unexpected problems. Test it in OrcaSlicer like your own change.
+- **Unmerged code from other forks.** Only port code that the other project has merged. Check that its license allows it, link the source, and credit the original author. FangornSlicer's code may have drifted from the other project, so a ported change may no longer be right here or may cause unexpected problems. Test it in FangornSlicer like your own change.
 - **Duplicates.** If another PR already makes the same change, test it and comment there instead.
 
 ## If your PR is closed

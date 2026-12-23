@@ -155,7 +155,7 @@ def selection_text(sel):
 
 
 def value(client, type, key, preset=None, slot=None):
-    """One setting's value as OrcaSlicer writes it: of the preset the tab edits, or of the saved preset named, or of
+    """One setting's value as FangornSlicer writes it: of the preset the tab edits, or of the saved preset named, or of
     a filament slot's."""
     args = {"type": type, "keys": [key], "include_meta": False}
     if preset is not None:

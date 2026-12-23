@@ -253,7 +253,7 @@ void notify_error(const wxString& text)
 }
 
 // Encodes the recording at `path` to an MP4 beside it once its file is closed, and tells the person how that
-// went. False when it cannot start: OrcaSlicer is closing, or the system cannot start a thread.
+// went. False when it cannot start: FangornSlicer is closing, or the system cannot start a thread.
 bool encode_when_closed(const boost::filesystem::path& path, const Mcp::RecordingSettings& settings)
 {
     Mcp::AutomationRuntime* runtime = wxGetApp().automation_if_started();
@@ -291,7 +291,7 @@ AppActionRunResult NativeCommands::start_person_recording()
     config.save();
 
     // Recordings are the automation runtime's, which with the server off starts without its endpoint. None while
-    // OrcaSlicer closes.
+    // FangornSlicer closes.
     Mcp::AutomationRuntime* runtime = wxGetApp().automation();
     if (runtime == nullptr)
         return {};
@@ -890,7 +890,7 @@ AppActionRunResult MenuItems::undo_redo(const json& args, bool redo)
         json reply{{"history", "design"}, {"result", Mcp::design_undo_redo(redo)}};
         return {AppActionRunResult::Level::Succeeded, {}, true, reply.dump()};
 #else
-        throw ToolFailure("The CAD feature is off: this build of OrcaSlicer has no Design tab");
+        throw ToolFailure("The CAD feature is off: this build of FangornSlicer has no Design tab");
 #endif
     }
     return project_undo_redo(redo, /*agent=*/true);

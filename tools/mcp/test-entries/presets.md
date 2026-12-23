@@ -93,7 +93,7 @@ makes are written by their full names ("MCP Test PLA"). A value written `v×n` i
   is two slots, the filament tab editing the second. A value with spaces is quoted. After every step `selection()` is
   compared with its row whole, keys and values.
 - `value(type, key, preset=None, slot=None)` gives one item's `value` from `settings_get {type, keys: [key],
-  include_meta: false}`, with `preset` the saved preset of that name and with `slot` that slot's, as OrcaSlicer writes
+  include_meta: false}`, with `preset` the saved preset of that name and with `slot` that slot's, as FangornSlicer writes
   it.
 - `listed(type, **filters)` gives every item of `preset_list` for the filters, reading page after page (`limit` 500 and
   `offset`), each item whole. A step that reads a list other tests add to, the user presets above all, picks this

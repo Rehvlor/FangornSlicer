@@ -2,7 +2,7 @@
 # Runs the clang-tidy check that gates pull requests (.github/workflows/clang_tidy.yml)
 # on your branch, so its findings match what CI reports. Linux and macOS.
 #
-#   scripts/run_clang_tidy.sh            check your changes against OrcaSlicer's main
+#   scripts/run_clang_tidy.sh            check your changes against FangornSlicer's main
 #   scripts/run_clang_tidy.sh --fix      also apply clang-tidy's fixes
 #
 # It configures a separate build directory (build-tidy) without the precompiled
@@ -207,7 +207,7 @@ case "$DEPS_DIR" in
 esac
 
 if [ ! -d "$DEPS_DIR/OrcaSlicer_dep/usr/local" ]; then
-    echo "OrcaSlicer's dependencies are not built in $DEPS_DIR."
+    echo "FangornSlicer's dependencies are not built in $DEPS_DIR."
     if ask "Build them now with $BUILD_DEPS_CMD? This takes a while."; then
         $BUILD_DEPS_CMD
     else
@@ -241,7 +241,7 @@ cmake --build "$BUILD_DIR" --target git_commit_hash_header >/dev/null
 # --- Base revision ------------------------------------------------------------
 
 if [ -z "$BASE" ]; then
-    REMOTE=$(git remote -v | awk '/github\.com[:\/]OrcaSlicer\/OrcaSlicer(\.git)? \(fetch\)/ { print $1; exit }')
+    REMOTE=$(git remote -v | awk '/github\.com[:\/]FangornSlicer\/FangornSlicer(\.git)? \(fetch\)/ { print $1; exit }')
     if [ -z "$REMOTE" ]; then
         # Against a fork's main that already has the commits, nothing is checked.
         echo "Warning: no remote points at github.com/OrcaSlicer/OrcaSlicer, so this compares against origin/main." >&2

@@ -1,6 +1,6 @@
 #pragma once
 
-// What the files of the Design commands share, and nothing else uses: the rest of OrcaSlicer and the tests use
+// What the files of the Design commands share, and nothing else uses: the rest of FangornSlicer and the tests use
 // McpToolsDesign.hpp. Each Design heading has its file: DesignTools.cpp for Document, DesignSketchTools.cpp for Sketch,
 // DesignSolidTools.cpp for Solid and so on. Each helper here is in the section of the file that defines it:
 // DesignTools.cpp's serve every heading, the others' the headings that read the same arguments or describe the same

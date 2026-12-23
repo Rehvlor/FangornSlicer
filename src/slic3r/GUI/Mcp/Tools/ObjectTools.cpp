@@ -1676,7 +1676,7 @@ void register_object_menu_commands(CommandCatalog& catalog)
     }
     catalog.add(menu_command(
         "object_add_handy_model", L("Add a handy model"),
-        "Add one of the test models OrcaSlicer ships to the current plate, as Add Handy models does; `orca_cube` and "
+        "Add one of the test models FangornSlicer ships to the current plate, as Add Handy models does; `orca_cube` and "
         "`orcasliced_combo`, of several files, then arrange the objects as the toolbar's Arrange does, which moves the others too. "
         "Reply: the objects added (objects: index, id and name).",
         object_schema({{"model", enum_prop(models, "The model.")}}, {"model"}), std::move(handy_actions), [](const json& args) {

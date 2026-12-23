@@ -1,5 +1,5 @@
 // The place Recordings, replays and scripts. window_screenshot, what the agent looks at, and window_save_screenshot,
-// the person's Take Screenshot. recording_start, recording_stop and recording_encode: a video of what OrcaSlicer
+// the person's Take Screenshot. recording_start, recording_stop and recording_encode: a video of what FangornSlicer
 // shows, optionally captioned with the current tool call and its pointer highlighted, and its encode to MP4.
 // replay_run and replay_export: deterministic replays of tool calls, and turning a session into one. script_run,
 // script_list_api and script_describe_api: Python scripts against orca.host, the plugin API, and the orca package's
@@ -554,7 +554,7 @@ ToolResult start_encode(AutomationRuntime& runtime, const json& args, const std:
 {
     const NativeCommand* encode = NativeCommands::instance().find("recording_encode");
     if (encode == nullptr || runtime.stopping())
-        return ToolResult::error("OrcaSlicer is shutting down");
+        return ToolResult::error("FangornSlicer is shutting down");
     NativeCommand def = *encode;
     def.journal   = false;
     def.budget_ms = 0; // the envelope at once; the result comes from app_wait
@@ -565,7 +565,7 @@ void register_recording_tools(CommandCatalog& catalog)
 {
     NativeCommand screenshot = inspect_tool(
         "window_screenshot", L("Take a screenshot"),
-        "Capture what OrcaSlicer shows and return it as an image, downscaled to `max_dim` on the long edge (default 1280), "
+        "Capture what FangornSlicer shows and return it as an image, downscaled to `max_dim` on the long edge (default 1280), "
         "plus the full-size PNG written to `save_path` (or the session's output folder). `target: \"main\"` (the main "
         "window), \"canvas\" (the visible 3D view exactly as rendered: scene, toolpaths, toolbars, ImGui panels; on the "
         "Design tab its view), "
@@ -611,7 +611,7 @@ void register_recording_tools(CommandCatalog& catalog)
                     std::string             err;
                     std::optional<Capture>  cap;
                     if (target == "canvas") {
-                        ui_plater(); // refuses while OrcaSlicer starts or closes
+                        ui_plater(); // refuses while FangornSlicer starts or closes
                         GLCanvas3D* canvas = shown_canvas();
                         if (canvas == nullptr)
                             throw ToolFailure("No 3D view is shown; switch to one with view_set tab");
@@ -838,7 +838,7 @@ void register_recording_tools(CommandCatalog& catalog)
 
     NativeCommand script = mutate_tool(
         "script_run", L("Run a Python script"),
-        "Run Python code inside OrcaSlicer as its main program (__name__ == \"__main__\") against `orca.host`, the whole plugin "
+        "Run Python code inside FangornSlicer as its main program (__name__ == \"__main__\") against `orca.host`, the whole plugin "
         "API (`script_list_api` lists it): read objects, meshes and settings, compute, use `orca.host.ui` and the preset "
         "API, and call these same tools, with their guards and undo, through `orca.host.tools.call`(name, args). Mesh and "
         "matrix arrays need numpy, which "
@@ -847,7 +847,7 @@ void register_recording_tools(CommandCatalog& catalog)
         "threads and pool tasks it started are done; its windows close with it. `args` holds the args you pass; set `result` "
         "to a JSON value to return it; print() output comes back as output. Reply: `{status: finished | raised | cancelled | "
         "timed_out, result, output, traceback?, message?}`; a script that raised changed what it changed before. The code's "
-        "own file access is held to OrcaSlicer's folders (its data folder, and read only its resources folder and, for a "
+        "own file access is held to FangornSlicer's folders (its data folder, and read only its resources folder and, for a "
         "file run, the file's folder), and it starts no programs or threads and reaches no network: such an access raises "
         "PermissionError, unless a person has let Python scripts run unrestricted in Preferences "
         "(`app_state.python.scripts_unrestricted`), when the threads and pool tasks it starts call the tools too while "
@@ -918,7 +918,7 @@ void register_recording_tools(CommandCatalog& catalog)
     // Both read the package as Python runs it now, holding its runtime for the read as script_run does.
     const auto while_python_runs = [](const auto& read) {
         if (!PythonInterpreter::instance().is_initialized())
-            throw ToolFailure("Python is not available in this OrcaSlicer");
+            throw ToolFailure("Python is not available in this FangornSlicer");
         PythonRuntimeLease lease = PythonInterpreter::instance().acquire_runtime_lease();
         if (!lease)
             throw ToolFailure("Python is shutting down");
@@ -971,7 +971,7 @@ void register_recording_tools(CommandCatalog& catalog)
     // The Speed Dial's Start Recording is its action: with no arguments it opens the action's dialog.
     NativeCommand start = record_tool(
         "recording_start", L("Start Recording"),
-        "Record a video of OrcaSlicer until `recording_stop`: MJPEG frames with their real timestamps in a Matroska (.mkv) "
+        "Record a video of FangornSlicer until `recording_stop`: MJPEG frames with their real timestamps in a Matroska (.mkv) "
         "file. Captions show the tool call acting on the app at the bottom (secret setting values never show); pointer "
         "highlights the pointer, its clicks rippling. Capture takes at most about a third of the UI thread, so the frame "
         "rate drops where capturing is slow. One recording at a time: a replay's or script's ends with it, a client's when "
@@ -1058,7 +1058,7 @@ void register_recording_tools(CommandCatalog& catalog)
                 }
             } release{*files, owner, handed_over};
             json out = ctx.run_ui([&] {
-                ui_plater(); // refuses while OrcaSlicer starts or closes
+                ui_plater(); // refuses while FangornSlicer starts or closes
                 // On the UI thread, as close_client_scope() runs: a client's start queued while the endpoint
                 // closed must not begin a recording nothing would end.
                 if (o.owner.empty() && !runtime.client_scope_open())
@@ -1275,7 +1275,7 @@ void register_recording_tools(CommandCatalog& catalog)
                 cleanup.paths   = {probe};
                 cleanup.release = false;
                 throw ToolFailure("ffmpeg did not exit after it was stopped; " + path_to_utf8(part) + " and " + path_to_utf8(log) +
-                                  " are left, and " + path_to_utf8(source) + " stays in use until OrcaSlicer restarts");
+                                  " are left, and " + path_to_utf8(source) + " stays in use until FangornSlicer restarts");
             }
             if (run.cancelled)
                 throw ToolFailure("The encode was cancelled");

@@ -67,7 +67,7 @@ off again in a `finally` once its step 9 has turned it on.
   node, asking every 0.25 s: the notification a slice leaves has gone. After 15 s it goes on without failing, since
   the notification counts down only while the main window is active, and one that stays draws the same in every
   capture.
-- `conf(key)` (new) gives the `app` section's value of `key` in `<datadir>/OrcaSlicer.conf`, the datadir the session
+- `conf(key)` (new) gives the `app` section's value of `key` in `<datadir>/FangornSlicer.conf`, the datadir the session
   file names (the job's data folder), read with `until()` every 0.1 s until it holds the expected value, since the app
   writes the file at an idle moment; after 30 s it gives the value read last, which the row's check then fails on.
 - `snapshots()` gives the undo snapshots taken since its last call, from `tests/fixtures/ops_undo.py`.
@@ -381,7 +381,7 @@ gives the switch's value as the row does.
 **Scenario: the app's account, network plug-in and configuration folder**
 
 The configuration folder is compared with the folder the app was launched on, on every platform, rather than
-checked not to be a person's own folder (`APPDATA` or `~` plus `OrcaSlicer`), which could fail only on Windows.
+checked not to be a person's own folder (`APPDATA` or `~` plus `FangornSlicer`), which could fail only on Windows.
 
 | # | Step | Checked |
 |---|---|---|

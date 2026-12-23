@@ -57,7 +57,7 @@ test("a permission source's boolean switches reach the draft with their values",
   dialog.MergePermissionSource(draft, { threading: true, tools: false, full_access: false, fs_read: ["/a"] });
 
   assert.equal(draft.values.threading, true);
-  assert.equal(draft.values.tools, false, "the OrcaSlicer tools switch shows its stored value");
+  assert.equal(draft.values.tools, false, "the FangornSlicer tools switch shows its stored value");
   assert.deepEqual(Array.from(draft.values.fs_read), ["/a"]);
   assert.equal(draft.values.full_access, undefined, "full access is its own control, not a permission row");
 

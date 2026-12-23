@@ -230,8 +230,8 @@ def launched(datadir, binary, token, launch_args=(), env=None):
 
 
 def read_conf(datadir):
-    """OrcaSlicer.conf's JSON, without the checksum line after it."""
-    with open(os.path.join(datadir, "OrcaSlicer.conf"), encoding="utf-8") as f:
+    """FangornSlicer.conf's JSON, without the checksum line after it."""
+    with open(os.path.join(datadir, "FangornSlicer.conf"), encoding="utf-8") as f:
         text = f.read()
     return json.loads(text[: text.rfind("}") + 1])
 
@@ -452,7 +452,7 @@ def dial_pick(client, title, canvas=SCENE_CANVAS):
         until(lambda: speed_dial(client), "the Speed Dial shows")
         try:
             client.call("widget_set_value", target={"web": "Search actions"}, value=title, submit=False, timeout_s=30)
-            return {"reply": client.call("widget_click", target={"web": f"{title} from Orcaslicer", "kind": "button"},
+            return {"reply": client.call("widget_click", target={"web": f"{title} from Fangornslicer", "kind": "button"},
                                          timeout_s=30)}
         except orca_mcp.McpError as e:
             if "No web page is shown" in str(e):

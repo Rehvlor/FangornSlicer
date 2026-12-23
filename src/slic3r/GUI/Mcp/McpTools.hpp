@@ -211,7 +211,7 @@ nlohmann::json poll_until(ToolContext& ctx,
                           std::chrono::milliseconds timeout,
                           std::chrono::milliseconds interval);
 
-// Why the UI can't change when OrcaSlicer's window is not being drawn, or empty when it is drawn or
+// Why the UI can't change when FangornSlicer's window is not being drawn, or empty when it is drawn or
 // can't tell. A compositor stops drawing a window while the display is off, and GTK then neither lays
 // it out nor paints it: waits for the UI time out, lists can't scroll to a row and the 3D views capture
 // blank. Asks for a frame and waits up to half a second for it, so only for a call that failed. Tool
@@ -302,7 +302,7 @@ nlohmann::json python_api_children(const nlohmann::json& reference, const std::s
 // closest names by edit distance under `did_you_mean`. Any thread.
 nlohmann::json python_api_entry(const nlohmann::json& reference, const std::string& name);
 
-// Whether numpy is installed in OrcaSlicer's Python, which the mesh and matrix arrays of orca.host need.
+// Whether numpy is installed in FangornSlicer's Python, which the mesh and matrix arrays of orca.host need.
 // Takes the GIL, as python_api_reference() does.
 bool python_has_numpy();
 

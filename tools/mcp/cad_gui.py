@@ -1,4 +1,4 @@
-"""Drive the Design tab of a running OrcaSlicer the way a person does, for the Design-tab GUI tests.
+"""Drive the Design tab of a running FangornSlicer the way a person does, for the Design-tab GUI tests.
 
 Every action goes through the MCP server's UI tools (view_set, widget_click, mouse_gesture, keyboard_press,
 widget_set_value, dialog_answer); the Design commands are used only to read results back (sketch_describe,

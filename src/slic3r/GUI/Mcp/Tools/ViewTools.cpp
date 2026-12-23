@@ -623,7 +623,7 @@ ToolResult set_window(AutomationRuntime& runtime, ToolContext& ctx, const json& 
         const json        reading{pos.x, pos.y, size.x, size.y, now};
         return reading == std::exchange(last, reading) && (wanted.empty() || now == wanted);
     };
-    const auto cancelled = [] { return ToolFailure("Cancelled: OrcaSlicer is closing or the replay or script was stopped"); };
+    const auto cancelled = [] { return ToolFailure("Cancelled: FangornSlicer is closing or the replay or script was stopped"); };
     if (restoring) {
         // The rest of the request goes to the window the restore left, normal or not.
         poll_until(ctx, [&] { return holds("normal") ? json(true) : json(); }, state_change_timeout("normal"), std::chrono::milliseconds(50));
@@ -749,7 +749,7 @@ std::string window_request_refusal(const json& args, const WindowAbilities& wind
         return "This window's title bar has no minimize button: move it aside with position, or close it, instead";
     if (position && !window.positions_known)
         return "position needs X11: Wayland gives an app no way to place its window or to read where it is. Leave position "
-               "out, or start OrcaSlicer with GDK_BACKEND=x11 to run it under XWayland, where every field works";
+               "out, or start FangornSlicer with GDK_BACKEND=x11 to run it under XWayland, where every field works";
     return {};
 }
 
@@ -1139,7 +1139,7 @@ void register_view_tools(CommandCatalog& catalog)
                     std::chrono::seconds(2), std::chrono::milliseconds(20));
                 if (ready.is_null()) {
                     if (ctx.cancelled())
-                        throw ToolFailure("Cancelled: OrcaSlicer is closing or the replay or script was stopped");
+                        throw ToolFailure("Cancelled: FangornSlicer is closing or the replay or script was stopped");
                     out["note"] = fit_queued ? "The 3D view did not draw within 2 s; the fit it has queued replaces look_at, orbit and zoom when it draws"
                                              : "The 3D view did not draw at its size within 2 s; a fit used the size it last drew at";
                 }
@@ -1272,7 +1272,7 @@ void register_view_tools(CommandCatalog& catalog)
         {"help_network_test", L("Open Network Test"), L("Help"), "", "network_test", "Open the network test dialog."},
         {"help_troubleshoot", L("Troubleshoot Center"), L("Help"), "", "troubleshoot", "Open the troubleshooting center."},
         {"help_tip_of_the_day", L("Show Tip of the Day"), L("Help"), "info", "tip_of_the_day", "Show a tip of the day."},
-        {"help_about", L("About OrcaSlicer"), L("Help"), "OrcaSlicer_gradient_circle", "about", "Show the About dialog."},
+        {"help_about", L("About FangornSlicer"), L("Help"), "FangornSlicer_gradient_circle", "about", "Show the About dialog."},
     };
     std::vector<std::string> windows;
     json                     window_actions = json::array();
@@ -1283,7 +1283,7 @@ void register_view_tools(CommandCatalog& catalog)
     }
     catalog.add(menu_command(
         "window_open", L("Open a window"),
-        "Open one of OrcaSlicer's windows or dialogs for a person, as its menu item does: preferences, the Preferences dialog, "
+        "Open one of FangornSlicer's windows or dialogs for a person, as its menu item does: preferences, the Preferences dialog, "
         "with tab, and key on it, on that tab with that preference's control scrolled into view and focused (its controls are "
         "named after their preference keys: `preferences_get` reads them and `preferences_set` writes those it does not refuse, "
         "and `widget_set_value {\"target\": {\"name\": key, \"within\": \"Preferences\"}}` changes one through the "
@@ -1307,7 +1307,7 @@ void register_view_tools(CommandCatalog& catalog)
 
     catalog.add(inspect_tool(
         "window_list", L("List the windows"),
-        "List OrcaSlicer's open windows: the main window, then the windows that don't block the app (Plugins, an "
+        "List FangornSlicer's open windows: the main window, then the windows that don't block the app (Plugins, an "
         "object's settings, a dock panel floating on its own), then the modal dialogs in the order they opened, the "
         "topmost last. A window's ref goes to `window_screenshot` as target to capture that window, to `widget_list` as target to "
         "list it alone, and to `keyboard_press` as target; its title is the within of locators for its widgets.\n"

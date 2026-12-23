@@ -760,7 +760,7 @@ ToolFailure unknown_action(const std::string& id, const CommandCatalog& catalog,
             return ToolFailure(id + " is a Design tab action, and " + *why, {{"code", catalog.unknown_command_code(key)}});
         if (!cad_on)
             return ToolFailure(id + " is a Design tab action, and the CAD feature is off: a person enables it in Preferences > "
-                                    "Features and restarts OrcaSlicer",
+                                    "Features and restarts FangornSlicer",
                                {{"code", "design_unavailable"}});
         // A folded item's action is a call of the command it is folded into with the item's arguments, written as the
         // rest of the call is, a space after each colon and comma.

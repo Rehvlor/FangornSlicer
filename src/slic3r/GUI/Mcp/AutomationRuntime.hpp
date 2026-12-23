@@ -60,7 +60,7 @@ struct FollowedCall
     // called. One that throws gives the call up as false does. Optional.
     std::function<bool(nlohmann::json& args)> ready;
     // The call's result once its job has ended, past a running or blocked_by_dialog reply. While the runtime stops it
-    // is an error ("OrcaSlicer is shutting down") when the call was refused or cut short within its reply budget, and
+    // is an error ("FangornSlicer is shutting down") when the call was refused or cut short within its reply budget, and
     // nullopt when the runtime stopped while the call's job was being waited for. When the call itself threw, it is
     // an "Internal error: ..." error. On the following thread.
     std::function<void(const std::optional<ToolResult>&)> ended;

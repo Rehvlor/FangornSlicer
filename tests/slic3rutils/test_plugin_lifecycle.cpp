@@ -79,10 +79,10 @@ struct ScopedPluginManager
 const char* const ECHO_PLUGIN_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Echo Plugin"
 # description = "Plugin lifecycle characterization fixture"
-# author = "OrcaSlicer"
+# author = "FangornSlicer"
 # version = "1.0"
 # type = "script"
 # ///
@@ -106,7 +106,7 @@ class EchoPackage(orca.base):
 const char* const BROKEN_PLUGIN_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Broken Plugin"
 # description = "Plugin whose registration always fails."
 # author = "tests"
@@ -126,7 +126,7 @@ const char* const PRINTER_AGENT_PLUGIN_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 # dependencies = []
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Lifecycle Test Agent"
 # description = "Minimal printer-agent plugin for the lifecycle test."
 # author = "tests"
@@ -183,7 +183,7 @@ std::string make_agent_plugin_source(const std::string& suffix,
         + "# requires-python = \">=3.12\"\n"
         + "# dependencies = []\n"
         + "#\n"
-        + "# [tool.orcaslicer.plugin]\n"
+        + "# [tool.fangornslicer.plugin]\n"
         + "# name = \"" + display_name + "\"\n"
         + "# description = \"Duplicate-id fake printer-agent plugin.\"\n"
         + "# author = \"tests\"\n"
@@ -702,7 +702,7 @@ TEST_CASE("A script plugin loads with the version and dependencies its entry fil
     std::string       edited  = ECHO_PLUGIN_SOURCE;
     const std::string version = "# version = \"1.0\"";
     edited.replace(edited.find(version), version.size(), "# version = \"2.0\"");
-    edited.insert(edited.find("# [tool.orcaslicer.plugin]"), "# dependencies = [\"echo-dependency\"]\n");
+    edited.insert(edited.find("# [tool.fangornslicer.plugin]"), "# dependencies = [\"echo-dependency\"]\n");
     write_plugin(data_dir_guard, "Echo_Plugin", edited);
 
     // skip_deps: the dependency is read from the file, not installed.
@@ -1258,7 +1258,7 @@ TEST_CASE("capabilities_to_enable selects which capabilities come up enabled", "
     const char* const two_cap_source = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Duo Plugin"
 # version = "1.0"
 # type = "script"
@@ -1319,7 +1319,7 @@ TEST_CASE("A cancelled load keeps blocking wait_for_all_plugin_loads until the w
     const char* const slow_source = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Slow Load Plugin"
 # version = "1.0"
 # type = "script"

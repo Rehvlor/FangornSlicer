@@ -245,7 +245,7 @@ private:
 
 // Starts a run of Refresh Plugins, the installed plugins rescanned and the cloud's list of plugins fetched again
 // (refresh_plugin_metadata_blocking()), after the runs already asked for, a person's and a command's alike. A run that
-// would begin while OrcaSlicer closes does not scan and fails. `finished` is called on the run's thread when the run
+// would begin while FangornSlicer closes does not scan and fails. `finished` is called on the run's thread when the run
 // ends: with "" when it succeeded, else with what failed, `unknown` where that has no text. UI thread.
 RefreshRun::Ticket start_plugin_refresh(std::function<void(const std::string& error, bool unknown)> finished);
 // The app's one queue of refreshes, which start_plugin_refresh() starts its runs on. Any thread.

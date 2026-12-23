@@ -1,4 +1,4 @@
-# Nightly parity checks from OrcaSlicer/orca-test-repo, kept out of the
+# Nightly parity checks from FangornSlicer/orca-test-repo, kept out of the
 # per-build "Run external slicer regression tests" step because they take far
 # longer than that step's budget:
 #   effect  - the CLI override sweep's full effect stage: every landed option
@@ -119,14 +119,14 @@ jobs:
         name: Check out the test suite
         uses: actions/checkout@v7
         with:
-          repository: OrcaSlicer/orca-test-repo
+          repository: FangornSlicer/orca-test-repo
           ref: ${{ inputs.test_repo_ref || 'main' }}
           path: orca-test-repo
 
       # The AppImage ships only packed preset caches, so profiles and the CLI
       # option surface come from the sources the build was made from
       - &checkout-slicer
-        name: Check out OrcaSlicer at the build's commit
+        name: Check out FangornSlicer at the build's commit
         uses: actions/checkout@v7
         with:
           ref: ${{ needs.build.outputs.head_sha }}
@@ -141,7 +141,7 @@ jobs:
         run: |
           set -euo pipefail
           gh run download "${{ needs.build.outputs.run_id }}" --dir appimage \
-            --pattern "OrcaSlicer_Linux_ubuntu_2404*"
+            --pattern "FangornSlicer_Linux_ubuntu_2404*"
           appimage=$(find appimage -name "*.AppImage" ! -name "*aarch64*" | head -1)
           [ -n "$appimage" ] || { echo "no x86_64 AppImage in run ${{ needs.build.outputs.run_id }}"; exit 1; }
           chmod +x "$appimage"

@@ -45,7 +45,7 @@ struct ScopedManagerShutdown
 const char* const CLOUD_PLUGIN_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Config Cloud Plugin"
 # type = "slicing-pipeline"
 # version = "1.0"

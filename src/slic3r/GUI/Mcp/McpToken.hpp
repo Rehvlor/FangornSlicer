@@ -23,7 +23,7 @@ std::string regenerate_token(const boost::filesystem::path& datadir, std::string
 bool write_private_file(const boost::filesystem::path& path, const std::string& content, std::string& err);
 
 // <datadir>/mcp/server.json: {url, port, pid, version, token} with the effective token, for the
-// stdio bridge and the developer harness. OrcaSlicer windows that share a configuration folder share
+// stdio bridge and the developer harness. FangornSlicer windows that share a configuration folder share
 // the file: the one that wrote it last owns it.
 boost::filesystem::path discovery_path(const boost::filesystem::path& datadir);
 bool write_discovery(const boost::filesystem::path& datadir, const nlohmann::json& info, std::string& err);

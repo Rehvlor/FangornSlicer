@@ -61,10 +61,10 @@ struct ScopedPluginManager
 const char* const CONFIG_PROBE_SOURCE = R"PY(# /// script
 # requires-python = ">=3.12"
 #
-# [tool.orcaslicer.plugin]
+# [tool.fangornslicer.plugin]
 # name = "Config Probe"
 # description = "Echoes its own config back to the test"
-# author = "OrcaSlicer"
+# author = "FangornSlicer"
 # version = "1.0"
 # type = "slicing-pipeline"
 # ///

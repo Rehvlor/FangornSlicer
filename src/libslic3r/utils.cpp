@@ -507,7 +507,7 @@ void set_log_path_and_level(const std::string& file, unsigned int level)
 	}
 #endif
 
-	//BBS log file at C:\\Users\\[yourname]\\AppData\\Roaming\\OrcaSlicer\\log\\[log_filename].log
+	//BBS log file at C:\\Users\\[yourname]\\AppData\\Roaming\\FangornSlicer\\log\\[log_filename].log
 	auto log_folder = boost::filesystem::path(g_data_dir) / "log";
 	if (!boost::filesystem::exists(log_folder)) {
 		boost::filesystem::create_directory(log_folder);
@@ -1633,7 +1633,7 @@ std::string per_user_temp_dir(const std::string &base, const std::string &user_i
         return base;
     // Keep the id at the top level so each user's dir sits directly in the world-writable temp
     // root; a shared parent dir would be owned by whichever user created it first.
-    return base + "/orcaslicer_" + user_id;
+    return base + "/fangornslicer_" + user_id;
 }
 
 std::string resolve_cli_input_path(const std::string &path)

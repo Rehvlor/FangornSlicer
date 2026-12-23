@@ -40,7 +40,7 @@ StepCtrlBase::StepCtrlBase(wxWindow *      parent,
     , clr_step(0xACACAC)
     // ORCA slighly changed brand color so it doesnt get dark variant
     // dark variant is not readable on dark mode
-    , clr_text(std::make_pair(0x009687, (int) StateColor::Checked),
+    , clr_text(std::make_pair(0x1975D2, (int) StateColor::Checked),
             std::make_pair(0x363636, (int) StateColor::Normal))
     , clr_tip(0x363636)
 {
@@ -285,7 +285,7 @@ StepIndicator::StepIndicator(wxWindow *parent, wxWindowID id, const wxPoint &pos
     clr_bar = 0xE1E1E1;
     clr_step = StateColor(
             std::make_pair(0xACACAC, (int) StateColor::Disabled),
-            std::make_pair(0x009688, 0));
+            std::make_pair(0x1976D2, 0));
     clr_text = StateColor(
             std::make_pair(0xACACAC, (int) StateColor::Disabled),
             std::make_pair(0x323A3D, (int) StateColor::Checked),
@@ -395,7 +395,7 @@ FilamentStepIndicator::FilamentStepIndicator(wxWindow* parent, wxWindowID id, co
     clr_bar = 0xE1E1E1;
     clr_step = StateColor(
         std::make_pair(0xACACAC, (int)StateColor::Disabled),
-        std::make_pair(0x009688, 0));
+        std::make_pair(0x1976D2, 0));
     clr_text = StateColor(
         std::make_pair(0xACACAC, (int)StateColor::Disabled),
         std::make_pair(0x323A3D, (int)StateColor::Checked),
@@ -433,7 +433,7 @@ void FilamentStepIndicator::doRender(wxDC& dc)
     }
 
     dc.SetFont(::Label::Head_16);
-    dc.SetTextForeground(wxColour(0, 150, 136));
+    dc.SetTextForeground(wxColour(25, 118, 210));
     int circleX = 20;
     int circleY = 20;
     const wxString loading = _L("Loading");

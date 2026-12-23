@@ -1,14 +1,14 @@
 // The MCP server's agent inside a web page: lists the page as widget_list shows it and acts on its
-// elements for widget_click, widget_set_value, keyboard_press, mouse_gesture and dialog_answer. OrcaSlicer injects it on
+// elements for widget_click, widget_set_value, keyboard_press, mouse_gesture and dialog_answer. FangornSlicer injects it on
 // demand into any of its web views (src/slic3r/GUI/Mcp/WebPages.cpp), so no page or host includes
-// it. It runs as the body of `function (V, SRC)`, V the version OrcaSlicer stamps it with and SRC
+// it. It runs as the body of `function (V, SRC)`, V the version FangornSlicer stamps it with and SRC
 // this source, which it hands to the plugin configuration frames it relays to, and installs
 // window.__orcaMcp, whose call(request) returns a JSON-able reply and never throws.
 //
 // Input is synthesized DOM events, which are untrusted, so the browser's own default action for a
 // key (typing, moving focus, activating a button, submitting a form) or a wheel turn is done here
 // when the page does not cancel it. Everything a call does happens before it returns; messages the
-// page posts to OrcaSlicer meanwhile are held and sent once it has, so the reply arrives first.
+// page posts to FangornSlicer meanwhile are held and sent once it has, so the reply arrives first.
 //
 // Plain ES2017 for Safari 15 and WebKitGTK 2.36: newer APIs are feature-detected.
 'use strict';
@@ -1590,8 +1590,8 @@ function scroller(el) {
 
 function underPointer(el, at) { return el.ownerDocument.elementFromPoint(at.x, at.y) || el; }
 
-// CSS pixels per logical pixel of OrcaSlicer's window: `scale` is the window's content scale factor,
-// which OrcaSlicer sends with a point.
+// CSS pixels per logical pixel of FangornSlicer's window: `scale` is the window's content scale factor,
+// which FangornSlicer sends with a point.
 function cssPerLogical(args) { return (args.scale || 1) / (window.devicePixelRatio || 1); }
 
 // Ends the press a `down` left, as a gesture that replaces it does: its button comes up where it was
@@ -1698,7 +1698,7 @@ function gesture(el, args) {
 
 // ---- holding the page's messages ------------------------------------------------------------------
 
-// The objects the page posts to OrcaSlicer through: window.chrome.webview on WebView2 (which
+// The objects the page posts to FangornSlicer through: window.chrome.webview on WebView2 (which
 // window.wx and every other handler name are), and on WebKit each window.webkit.messageHandlers.*
 // that a window property names (window.wx, window.wipingDialog, ...).
 function channels() {

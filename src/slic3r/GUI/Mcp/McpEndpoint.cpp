@@ -57,7 +57,7 @@ namespace {
 
 std::string shutting_down_reply()
 {
-    return json{{"jsonrpc", "2.0"}, {"id", nullptr}, {"error", {{"code", -32603}, {"message", "OrcaSlicer is shutting down"}}}}.dump();
+    return json{{"jsonrpc", "2.0"}, {"id", nullptr}, {"error", {{"code", -32603}, {"message", "FangornSlicer is shutting down"}}}}.dump();
 }
 
 } // namespace
@@ -184,7 +184,7 @@ bool McpEndpoint::listen(int port, std::string& err)
         if (!m_port_held_by_other)
             BOOST_LOG_TRIVIAL(error) << err;
         else if (!held_before)
-            BOOST_LOG_TRIVIAL(info) << "MCP server: another OrcaSlicer window serves on port " << port;
+            BOOST_LOG_TRIVIAL(info) << "MCP server: another FangornSlicer window serves on port " << port;
         return false;
     }
     m_port_held_by_other = false;

@@ -1,21 +1,21 @@
 <div align="center">
 
 <picture>
-  <img alt="OrcaSlicer logo" src="resources/images/OrcaSlicer.png" width="15%" height="15%">
+  <img alt="FangornSlicer logo" src="resources/images/FangornSlicer.png" width="15%" height="15%">
 </picture>
 
-<a href="https://trendshift.io/repositories/15552" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15552" alt="OrcaSlicer%2FOrcaSlicer | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+<a href="https://trendshift.io/repositories/15552" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15552" alt="FangornSlicer%2FFangornSlicer | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
 [![GitHub Repo stars](https://img.shields.io/github/stars/OrcaSlicer/OrcaSlicer)](https://github.com/OrcaSlicer/OrcaSlicer/stargazers) [![Build all](https://img.shields.io/github/actions/workflow/status/OrcaSlicer/OrcaSlicer/main_build_status.yml?label=Build%20all)](https://github.com/OrcaSlicer/OrcaSlicer/actions/workflows/build_all.yml)
 
-OrcaSlicer: an open source Next-Gen Slicing Software for Precision 3D Prints.  
+FangornSlicer: an open source Next-Gen Slicing Software for Precision 3D Prints.  
 Optimize your prints with ultra-fast slicing, intelligent support generation, and seamless printer compatibility—engineered for perfection.
 
 # Official links and community
 
 #### Official Website:
 
-<a href="https://www.orcaslicer.com/" style="font-size:2em;">OrcaSlicer.com</a>
+<a href="https://www.orcaslicer.com/" style="font-size:2em;">FangornSlicer.com</a>
 
 #### Github Repository:
 
@@ -34,7 +34,7 @@ Optimize your prints with ultra-fast slicing, intelligent support generation, an
 <tr>
 <td>
 <strong>⚠️ CAUTION:</strong><br>
-Several clickbait and malicious websites, such as <b>orca-slicer[.]com</b> and <b>orcaslicer[.]net</b>, are pretending to be the official OrcaSlicer site. These sites may redirect you to dangerous downloads or contain misleading information.<br>
+Several clickbait and malicious websites, such as <b>fangorn-slicer[.]com</b> and <b>fangornslicer[.]net</b>, are pretending to be the official FangornSlicer site. These sites may redirect you to dangerous downloads or contain misleading information.<br>
 <b>Our only official website is <a href="https://www.orcaslicer.com/">www.orcaslicer.com</a>.</b><br><br>
 If you come across any of these in search results, please <b>report them</b> as unsafe or phishing to help keep the community secure with:<br>
  - <a href="https://safebrowsing.google.com/safebrowsing/report_phish/">Google Safe Browsing</a><br>
@@ -86,13 +86,13 @@ The [wiki](https://www.orcaslicer.com/wiki) aims to provide a detailed explanati
 ## Stable Release
 
 📥 **[Download the Latest Stable Release](https://github.com/OrcaSlicer/OrcaSlicer/releases/latest)**  
-Visit our GitHub Releases page for the latest stable version of OrcaSlicer, recommended for most users.  
+Visit our GitHub Releases page for the latest stable version of FangornSlicer, recommended for most users.  
 Windows and macOS release and nightly builds are code signed.
 
 ## Nightly Builds
 
 🌙 **[Download the Latest Nightly Build](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/nightly-builds)**  
-Explore the latest developments in OrcaSlicer with our nightly builds. Feedback on these versions is highly appreciated.
+Explore the latest developments in FangornSlicer with our nightly builds. Feedback on these versions is highly appreciated.
 
 # How to install
 
@@ -120,13 +120,13 @@ Install from the [Microsoft Store](https://apps.microsoft.com/detail/9mv6gl23xm5
 ### Windows Package Manager
 
 ```shell
-winget install --id=SoftFever.OrcaSlicer -e
+winget install --id=SoftFever.FangornSlicer -e
 ```
 
 ## Mac
 
 1. Download the universal DMG, which runs on both Apple Silicon and Intel Macs.
-2. Drag OrcaSlicer.app to Application folder.
+2. Drag FangornSlicer.app to Application folder.
 3. *If you want to run a build from a PR, you also need to follow the instructions below:*
 
     <details>
@@ -140,7 +140,7 @@ winget install --id=SoftFever.OrcaSlicer -e
       Execute this command in terminal:
 
       ```shell
-      xattr -dr com.apple.quarantine /Applications/OrcaSlicer.app
+      xattr -dr com.apple.quarantine /Applications/FangornSlicer.app
       ```
 
     - Option 3:
@@ -153,7 +153,7 @@ winget install --id=SoftFever.OrcaSlicer -e
 ### Homebrew Cask
 
 ```shell
-brew install --cask orcaslicer
+brew install --cask fangornslicer
 ```
 
 The [Homebrew cask](https://formulae.brew.sh/cask/orcaslicer) installs the official macOS DMG from [GitHub Releases](https://github.com/OrcaSlicer/OrcaSlicer/releases).
@@ -162,32 +162,32 @@ The [Homebrew cask](https://formulae.brew.sh/cask/orcaslicer) installs the offic
 
 ### Flathub (Recommended)
 
-OrcaSlicer is available through FlatHub:
+FangornSlicer is available through FlatHub:
 
 <a href='https://flathub.org/apps/com.orcaslicer.OrcaSlicer'><img width='240' alt='Download on Flathub' src='https://dl.flathub.org/assets/badges/flathub-badge-en.png'/></a>
 
 Install from the command line:
 
 ```shell
-flatpak install flathub com.orcaslicer.OrcaSlicer
-flatpak run com.orcaslicer.OrcaSlicer
+flatpak install flathub com.fangornslicer.FangornSlicer
+flatpak run com.fangornslicer.FangornSlicer
 ```
 
-It can also be installed through graphical software managers (KDE Discover, GNOME Software, etc.) when Flathub is enabled. Search for **OrcaSlicer** in your software center.
+It can also be installed through graphical software managers (KDE Discover, GNOME Software, etc.) when Flathub is enabled. Search for **FangornSlicer** in your software center.
 
 ### AppImage
 
-AppImages are published for both **x86_64** and **aarch64** (ARM64). Pick the file matching your CPU — the ARM64 build has `aarch64` in its name (e.g. `OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_*.AppImage`).
+AppImages are published for both **x86_64** and **aarch64** (ARM64). Pick the file matching your CPU — the ARM64 build has `aarch64` in its name (e.g. `FangornSlicer_Linux_AppImage_Ubuntu2404_aarch64_*.AppImage`).
 
  1. Download App image from the [releases page](https://github.com/OrcaSlicer/OrcaSlicer/releases).
  2. Double click the downloaded file to run it.
 
  3. If you run into trouble executing it, try this command in the terminal:
-    `chmod +x /path_to_appimage/OrcaSlicer_Linux.AppImage`
+    `chmod +x /path_to_appimage/FangornSlicer_Linux.AppImage`
 
 # How to Compile
 
-All updated build instructions for Windows, macOS, and Linux are now available on the official [OrcaSlicer Wiki - How to build](https://www.orcaslicer.com/wiki/how_to_build) page.
+All updated build instructions for Windows, macOS, and Linux are now available on the official [FangornSlicer Wiki - How to build](https://www.orcaslicer.com/wiki/how_to_build) page.
 
 Please refer to the wiki to ensure you're following the latest and most accurate steps for your platform.
 
@@ -206,7 +206,7 @@ resolution: 0.1
 
 # Supports
 
-**OrcaSlicer** is an open-source project, and we're deeply grateful to all our sponsors and backers.  
+**FangornSlicer** is an open-source project, and we're deeply grateful to all our sponsors and backers.  
 Their generous support helps fund filaments and other essential 3D printing materials for the project.  
 Thank you! :)
 
@@ -241,13 +241,13 @@ Thank you! :)
 
 Open-source slicing has always been built on a tradition of collaboration and attribution. [Slic3r](https://github.com/Slic3r/Slic3r), created by Alessandro Ranellucci and the RepRap community, laid the foundation. [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) by Prusa Research built on Slic3r and acknowledged that heritage. [Bambu Studio](https://github.com/bambulab/BambuStudio) in turn forked from PrusaSlicer, and [SuperSlicer](https://github.com/supermerill/SuperSlicer) by @supermerill extended PrusaSlicer with community-driven enhancements. Each project carried the work of its predecessors forward, crediting those who came before.
 
-OrcaSlicer began in that same spirit, drawing from BambuStudio, PrusaSlicer, and ideas inspired by CuraSlicer and SuperSlicer. But it has since grown far beyond its origins. Through relentless innovation — introducing advanced calibration tools, precise wall and seam control, tree supports, adaptive slicing, and hundreds of other features — OrcaSlicer has become the most widely used and actively developed open-source slicer in the 3D printing community. Many of its innovations have been adopted by other slicers, making it a driving force for the entire industry.
+FangornSlicer began in that same spirit, drawing from BambuStudio, PrusaSlicer, and ideas inspired by CuraSlicer and SuperSlicer. But it has since grown far beyond its origins. Through relentless innovation — introducing advanced calibration tools, precise wall and seam control, tree supports, adaptive slicing, and hundreds of other features — FangornSlicer has become the most widely used and actively developed open-source slicer in the 3D printing community. Many of its innovations have been adopted by other slicers, making it a driving force for the entire industry.
 
-The OrcaSlicer logo was designed by community member [Justin Levine](https://github.com/jal-co).
+The FangornSlicer logo was designed by community member [Justin Levine](https://github.com/jal-co).
 
 # License
 
-- **OrcaSlicer** is licensed under the GNU Affero General Public License, version 3.
+- **FangornSlicer** is licensed under the GNU Affero General Public License, version 3.
 - The **GNU Affero General Public License**, version 3 ensures that if you use any part of this software in any way (even behind a web server), your software must be released under the same license.
-- OrcaSlicer includes a **pressure advance calibration pattern test** adapted from Andrew Ellis' generator, which is licensed under GNU General Public License, version 3. Ellis' generator is itself adapted from a generator developed by Sineos for Marlin, which is licensed under GNU General Public License, version 3.
-- The **Bambu networking plugin** is based on non-free libraries from BambuLab. It is optional to OrcaSlicer and provides extended functionalities for Bambulab printer users.
+- FangornSlicer includes a **pressure advance calibration pattern test** adapted from Andrew Ellis' generator, which is licensed under GNU General Public License, version 3. Ellis' generator is itself adapted from a generator developed by Sineos for Marlin, which is licensed under GNU General Public License, version 3.
+- The **Bambu networking plugin** is based on non-free libraries from BambuLab. It is optional to FangornSlicer and provides extended functionalities for Bambulab printer users.

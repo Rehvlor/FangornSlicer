@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-Python plugins run inside the OrcaSlicer process. OrcaSlicer restricts what a plugin
+Python plugins run inside the FangornSlicer process. FangornSlicer restricts what a plugin
 can do by installing a CPython audit hook and judging the events it recognizes against
 per-plugin grants. This document describes that policy: how an event is attributed to a
 plugin, when it is allowed without a prompt, how the user is asked, where the answer is
@@ -33,7 +33,7 @@ Permissions are stored per plugin key. A plugin can hold:
 | `threading` | boolean | Permission to start a Python thread with `_thread.start_new_thread`. |
 | `events` | target list | Audited events that expose no target, keyed as `<Category>:<event>`, for example `Socket:socket.__new__`. Matched verbatim. |
 | `full_access` | boolean | Turns off the permission decision for the plugin. See "Full access". |
-| `tools` | boolean | Permission to call OrcaSlicer's tools through `orca.host.tools`. See "Calling OrcaSlicer's tools". |
+| `tools` | boolean | Permission to call FangornSlicer's tools through `orca.host.tools`. See "Calling FangornSlicer's tools". |
 
 Create and delete grants are independent of read and read/write grants. An empty list grants
 no folders; an absolute folder path grants operations directly inside that folder, while a path
@@ -195,7 +195,7 @@ its UUID.
 
 A plugin declares its needs from Python with `orca.request_permissions(...)` while
 `register_capabilities` runs. The bridge collects the declarations per plugin. After
-registration returns and before any capability instance is created, OrcaSlicer presents
+registration returns and before any capability instance is created, FangornSlicer presents
 one combined prompt for the targets not already stored. The request joins the same
 `AuditPromptQueue` as runtime prompts: a load worker waits for the answer, while a
 GUI-thread caller is rejected when another prompt is active instead of blocking the GUI.
@@ -305,7 +305,7 @@ one does not widen the plugin's saved delete scope. The file is
 written by `write_install_state`, the single writer for the sidecar schema. In-process
 reads and read-modify-write operations are synchronized. Writes prepare a complete
 replacement in the plugin directory and replace the sidecar only after the write succeeds.
-The lock does not coordinate separate OrcaSlicer processes sharing a data directory.
+The lock does not coordinate separate FangornSlicer processes sharing a data directory.
 
 Reading is deliberately fail-closed:
 
@@ -364,7 +364,7 @@ lowercase `scheme://host`, dropping port, path, query and fragment. Bare hosts, 
 schemes, wildcards and URLs carrying userinfo are refused rather than guessed. Network
 entries cover every port, path and query on the host.
 
-The dialog warns before enabling full access. The OrcaSlicer tools switch is a yes/no switch like
+The dialog warns before enabling full access. The FangornSlicer tools switch is a yes/no switch like
 Threading's. Grants stored while full access is on are inert and apply again when full access is off. Turning full access
 on does not delete the stored lists. A permission change affects subsequent audit decisions,
 not operations already authorized.
@@ -374,7 +374,7 @@ On Linux and macOS, create and delete operations using a directory file descript
 against its resolved path. If that path cannot be resolved, the operation is denied, even with
 full access.
 
-## Calling OrcaSlicer's tools
+## Calling FangornSlicer's tools
 
 `orca.host.tools` lets a plugin call every command a plugin caller has: an agent's commands, less the few
 [mcp-tools.md](mcp-tools.md) refuses a plugin (`replay_export`) or limits to its own jobs. Through them it reaches
@@ -432,7 +432,7 @@ never treated as an opt-out.
 
 ## Security limitations
 
-- **Python audit policy, not an OS sandbox.** Plugins run in the OrcaSlicer process with
+- **Python audit policy, not an OS sandbox.** Plugins run in the FangornSlicer process with
   the user's operating-system rights. The hook constrains only the mapped, audited
   operations it observes.
 - **Only recognized events are judged.** An audit event outside the map is ignored.
@@ -453,11 +453,11 @@ never treated as an opt-out.
   `CreateProcess` still resolves the executable from the working directory, `PATH`, and the
   filesystem, so the same approved command line can start a different binary later; the
   grant does not pin the resolved image or verify it.
-- **Host APIs are not audit events.** Calls into OrcaSlicer's Python host APIs, such as
+- **Host APIs are not audit events.** Calls into FangornSlicer's Python host APIs, such as
   preset updates or UI actions, execute C++ host code and follow that API's contract. The
   audit hook judges the Python-level filesystem, network, process and thread events it is
   given, not the host API's internal work. `orca.host.tools` is gated by the tools permission
-  instead (see "Calling OrcaSlicer's tools"), and once granted it reaches every command a plugin
+  instead (see "Calling FangornSlicer's tools"), and once granted it reaches every command a plugin
   caller has: the files those tools write, post-processing scripts, and dialogs, permission
   prompts included.
 - **Denied paths are a direct-access block.** Path laundering through a symlink,

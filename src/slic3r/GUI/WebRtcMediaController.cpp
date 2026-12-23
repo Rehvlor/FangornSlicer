@@ -192,7 +192,7 @@ void WebRtcMediaController::on_ready(std::vector<CameraIceServer> servers)
     rtc::Configuration configuration;
     // Allow complete-JPEG DataChannel messages up to 1 MiB. This value is
     // advertised in SDP and becomes the upper bound for frames OrcaSonar can
-    // send to OrcaSlicer.
+    // send to FangornSlicer.
     configuration.maxMessageSize = 1024 * 1024;
     for (const CameraIceServer& server : servers) {
         try {

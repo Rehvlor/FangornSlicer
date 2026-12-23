@@ -53,7 +53,7 @@ CheckList::CheckList(
     fb_sizer = new wxBoxSizer(wxHORIZONTAL);
     auto create_btn = [this] (wxString title, bool select){
         auto btn = new wxStaticText(f_bar, wxID_ANY, title);
-        btn->SetForegroundColour("#009687");
+        btn->SetForegroundColour("#1975D2");
         btn->SetCursor(wxCURSOR_HAND);
         btn->SetFont(Label::Body_13);
         btn->Bind(wxEVT_LEFT_DOWN, [this, select](wxMouseEvent &e) {SelectAll(select);});

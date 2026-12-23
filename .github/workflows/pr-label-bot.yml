@@ -60,7 +60,7 @@ jobs:
             const pr = context.payload.pull_request;
             // First-time contributors also get a link to the contributing guide
             const greeting = ['FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER'].includes(pr.author_association)
-              ? `Hi @${pr.user.login}, thanks for contributing to OrcaSlicer! ` +
+              ? `Hi @${pr.user.login}, thanks for contributing to FangornSlicer! ` +
                 `[How to Contribute](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute) explains what reviewers need from a PR.\n\n` +
                 `You can`
               : `Hi @${pr.user.login}, you can`;

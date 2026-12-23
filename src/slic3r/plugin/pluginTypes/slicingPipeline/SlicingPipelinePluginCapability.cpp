@@ -64,7 +64,7 @@ void SlicingPipelinePluginCapability::RegisterBindings(py::module_& module) {
         slicing, "SlicingPipelineContext",
         "What execute(ctx) receives: the Step, and either the slicing graph (print, object) for the slicing\n"
         "steps or the exported G-code file for Step.psGCodePostProcess. Valid only during that execute() call.")
-        .def_readonly("orca_version", &SlicingPipelineContext::orca_version, "The OrcaSlicer version string.")
+        .def_readonly("orca_version", &SlicingPipelineContext::orca_version, "The FangornSlicer version string.")
         .def_readonly("step", &SlicingPipelineContext::step,
                       "The Step this call is for. execute() runs at every step, so return early for the steps the\n"
                       "plugin does not handle.")

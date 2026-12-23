@@ -326,7 +326,7 @@ SCContentFilter* CaptureSessions::filter_for(CGDirectDisplayID display, std::str
         if ([app processID] == getpid())
             self = app;
     if (shown == nil || self == nil) {
-        err = shown == nil ? "ScreenCaptureKit does not list the window's display" : "ScreenCaptureKit does not list OrcaSlicer";
+        err = shown == nil ? "ScreenCaptureKit does not list the window's display" : "ScreenCaptureKit does not list FangornSlicer";
         return nil;
     }
     NSMutableArray<SCWindow*>* except = [NSMutableArray array];

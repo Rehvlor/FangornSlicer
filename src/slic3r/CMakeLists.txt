@@ -914,6 +914,8 @@ set(SLIC3R_GUI_SOURCES
     Utils/Flashforge.hpp
     Utils/FontConfigHelp.cpp
     Utils/FontConfigHelp.hpp
+    Utils/GpuSelection.cpp
+    Utils/GpuSelection.hpp
     Utils/HexFile.cpp
     Utils/HexFile.hpp
     Utils/Http.cpp
@@ -1095,6 +1097,8 @@ if (WIN32)
     target_include_directories(libslic3r_gui SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../deps/WebView2/include)
     # d3d11, dwmapi and runtimeobject: MCP window captures through Windows Graphics Capture.
     target_link_libraries(libslic3r_gui Advapi32 d3d11 dwmapi runtimeobject)
+    # dxgi: the graphics cards of the computer (GpuSelection).
+    target_link_libraries(libslic3r_gui dxgi)
 endif()
 
 source_group(TREE ${CMAKE_CURRENT_SOURCE_DIR} FILES ${SLIC3R_GUI_SOURCES})

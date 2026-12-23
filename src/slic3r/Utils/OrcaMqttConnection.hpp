@@ -43,7 +43,7 @@ public:
         TokenProvider bearer_provider;       // set => bearer on WS upgrade, CONNECT creds omitted
         std::string   username;
         std::string   password;
-        std::string   client_id  = "OrcaSlicer";
+        std::string   client_id  = "FangornSlicer";
         int           keepalive_seconds = 60;
     };
 

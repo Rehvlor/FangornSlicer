@@ -30,7 +30,6 @@
 #include "libslic3r/Color.hpp"
 #include "libslic3r/Line.hpp"
 #include "slic3r/GUI/Camera.hpp"
-#include "GizmoOnScreen.hpp"
 #include "slic3r/GUI/GLModel.hpp"
 #include "slic3r/GUI/Gizmos/GizmoObjectManipulation.hpp"
 #include "slic3r/GUI/Gizmos/GLGizmoAlignment.hpp"
@@ -127,7 +126,7 @@ void GLGizmoMove3D::on_start_dragging()
     m_displacement = Vec3d::Zero();
     const BoundingBoxf3& box = m_parent.get_selection().get_bounding_box();
     m_starting_drag_position = m_grabbers[m_hover_id].matrix * m_grabbers[m_hover_id].center;
-    // The arrows' common origin, which is the box's centre unless the view moved them to stay on screen.
+    // The arrows' common origin, the selection's centre.
     m_starting_box_center = m_grabbers[m_hover_id].matrix.translation();
     m_starting_box_bottom_center = box.center();
     m_starting_box_bottom_center(2) = box.min(2);
@@ -177,8 +176,7 @@ void GLGizmoMove3D::on_render()
     if (m_object_manipulation) {
         m_object_manipulation->cs_center = box_trafo.translation();
     }
-    Transform3d base_matrix         = box_trafo;
-    base_matrix.translation()       = gizmo_center_on_screen(m_center);
+    const Transform3d base_matrix   = box_trafo;
     float space_size = 20.f *INV_ZOOM;
 
     for (int i = 0; i < 3; ++i) {
@@ -187,7 +185,7 @@ void GLGizmoMove3D::on_render()
 
     const Vec3d zero = Vec3d::Zero();
 
-    // The arrows reach past the box, but together span at most half the 3D view, so they stay on screen.
+    // The arrows reach past the box, but together span at most half the 3D view.
     const double reach = 0.5 * max_size_on_screen(m_center);
     // x axis
     m_grabbers[0].center = {std::min(m_bounding_box.max.x() + space_size, reach), 0, 0};

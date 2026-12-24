@@ -31,7 +31,6 @@
 #include "libslic3r/Color.hpp"
 #include "libslic3r/Line.hpp"
 #include "slic3r/GUI/Camera.hpp"
-#include "GizmoOnScreen.hpp"
 #include "slic3r/GUI/GLModel.hpp"
 #include "slic3r/GUI/Gizmos/GizmoObjectManipulation.hpp"
 #include "slic3r/GUI/I18N.hpp"
@@ -251,14 +250,11 @@ void GLGizmoScale3D::update_grabbers_data()
     const auto &[box, box_trafo] = selection.get_bounding_box_in_current_reference_system();
     m_bounding_box               = box;
     m_center                     = box_trafo.translation();
-    // The grabbers are drawn about a point kept on screen; dragging measures between grabbers, so it is the same there.
-    Transform3d grabbers_matrix   = box_trafo;
-    grabbers_matrix.translation() = gizmo_center_on_screen(m_center);
-    m_grabbers_tran.set_matrix(grabbers_matrix);
+    m_grabbers_tran.set_matrix(box_trafo);
     m_instance_center = (selection.is_single_full_instance() || selection.is_single_volume_or_modifier()) ? selection.get_first_volume()->get_instance_offset() : m_center;
 
-    // The grabbers sit on the box, shrunk about its centre when it would span more than half the 3D view, so they
-    // stay on screen. calc_ratio() makes up for the shrinking, so the dragged side still follows the mouse.
+    // The grabbers sit on the box, shrunk about its centre when it would span more than half the 3D view.
+    // calc_ratio() makes up for the shrinking, so the dragged side still follows the mouse.
     const double half_diagonal = 0.5 * m_bounding_box.size().norm();
     m_frame                    = half_diagonal > EPSILON ? std::min(1., 0.5 * max_size_on_screen(m_center) / half_diagonal) : 1.;
     const Vec3d box_half_size  = 0.5 * m_frame * m_bounding_box.size();

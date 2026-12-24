@@ -1,5 +1,4 @@
 #include "GLGizmoBase.hpp"
-#include "GizmoOnScreen.hpp"
 #include "slic3r/GUI/GLCanvas3D.hpp"
 
 #include <array>
@@ -548,34 +547,6 @@ std::string GLGizmoBase::get_name(bool include_shortcut) const
 {
     const std::string name = on_get_name();
     return include_shortcut && m_shortcut.has_value() ? wxGetApp().shortcuts().with_key(name, *m_shortcut) : name;
-}
-
-Vec3d gizmo_center_on_screen(const Vec3d &center, double fraction)
-{
-    const Camera             &camera   = wxGetApp().plater()->get_camera();
-    const std::array<int, 4> &viewport = camera.get_viewport();
-    const double              width    = viewport[2];
-    const double              height   = viewport[3];
-    if (width <= 0. || height <= 0.)
-        return center;
-    const Eigen::Matrix4d world_to_clip = camera.get_projection_matrix().matrix() * camera.get_view_matrix().matrix();
-    Eigen::Vector4d       clip          = world_to_clip * Eigen::Vector4d(center.x(), center.y(), center.z(), 1.);
-    if (clip.w() <= EPSILON)
-        return center;
-    // Half the gizmo's size, in pixels, is how far its centre must stay from each edge.
-    const double margin = 0.5 * fraction * std::min(width, height);
-    const double px     = 0.5 * width * (clip.x() / clip.w() + 1.);
-    const double py     = 0.5 * height * (clip.y() / clip.w() + 1.);
-    const double cx     = std::clamp(px, margin, std::max(margin, width - margin));
-    // The toolbar and the open gizmo's panel cover the top of the view, so keep further from it.
-    const double top    = 0.2 * height;
-    const double cy     = std::clamp(py, margin, std::max(margin, height - margin - top));
-    if (cx == px && cy == py)
-        return center;
-    clip.x()                     = (2. * cx / width - 1.) * clip.w();
-    clip.y()                     = (2. * cy / height - 1.) * clip.w();
-    const Eigen::Vector4d moved = world_to_clip.inverse() * clip;
-    return std::abs(moved.w()) > EPSILON ? Vec3d(moved.head<3>() / moved.w()) : center;
 }
 
 double GLGizmoBase::max_size_on_screen(const Vec3d &center, double fraction)

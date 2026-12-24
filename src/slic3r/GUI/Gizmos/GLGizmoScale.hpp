@@ -49,7 +49,7 @@ class GLGizmoScale3D : public GLGizmoBase
     Vec3d                 m_instance_center{Vec3d::Zero()};
     Vec3d m_scale;
     Vec3d m_offset;
-    // How much the grabbers' box is shrunk about the selection's centre to stay on screen.
+    // How much the grabbers' box is shrunk about the selection's centre when it is large in the view.
     double m_frame{1.};
     double m_snap_step;
     StartingData m_starting;

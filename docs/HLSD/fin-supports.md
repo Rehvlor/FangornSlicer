@@ -58,9 +58,10 @@ to the brace height, a percentage of the object's height; 0% turns them off.
    the top of the brace down and outwards at the fin slope, so the braces are triangles, widest on the plate. A brace
    that meets the object further out stops a bottom Z distance above it, or is dropped when supports may only stand on
    the build plate.
-4. **Pins.** A brace keeps the XY distance from its wall, except at `fin_support_pins` pins spread evenly up its
-   height, where it reaches the wall and touches it for a height equal to the fin thickness. The pins hold the object
-   and break off like the gates of a model kit's sprue.
+4. **Pins.** A brace keeps the XY distance from its wall, and at least 1.5 times the fin thickness, except at
+   `fin_support_pins` pins spread evenly up its height, where it reaches the wall and touches it. A pin is a bar one
+   fin thickness high at right angles to the wall at that height, so on a leaning wall it rises towards it. The pins
+   hold the object and break off like the gates of a model kit's sprue.
 
 The braces' areas are joined with the fins' on each layer.
 

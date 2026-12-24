@@ -48,6 +48,14 @@ using Interval = std::pair<double, double>;
 // wall. A position s on it is the point origin + s n. Its column lists, from the top layer down, the span it covers.
 struct Brace
 {
+    // Where the brace touches its wall: the middle of the gap it crosses, and how far the wall leans out per mm of height.
+    struct Pin
+    {
+        double z;
+        double s;
+        double lean;
+    };
+
     Vec2d                                 origin { 0., 0. };
     Vec2d                                 u { 1., 0. };
     Vec2d                                 n { 0., 1. };
@@ -56,6 +64,7 @@ struct Brace
     std::vector<std::pair<int, Interval>> column;
     double                                z_lo { 0. };
     double                                z_hi { 0. };
+    std::vector<Pin>                      pins;
 
     Vec2d point(double s) const { return origin + n * s; }
 };
@@ -95,6 +104,8 @@ public:
         m_top_gap    = cfg.support_top_z_distance.value;
         m_bottom_gap = cfg.support_bottom_z_distance.value;
         m_xy_gap     = cfg.support_object_xy_distance.value;
+        // Pins longer than they are thick: over a shorter gap the layers are too coarse for a pin to rise to its wall.
+        m_pin_gap    = std::max(m_xy_gap, 1.5 * m_thickness);
         m_plate_only = cfg.support_on_build_plate_only.value;
         m_threshold  = cfg.support_threshold_angle.value > 0 ? cfg.support_threshold_angle.value : 30.;
         m_automatic  = cfg.support_type.value == stFinAuto;
@@ -407,7 +418,7 @@ private:
                 s_hi = std::max(s_hi, sv);
             }
             s_lo -= 1.;
-            s_hi += 1. + m_brace_top * m_tan_slope;
+            s_hi += 1. + m_pin_gap + m_thickness + m_brace_top * m_tan_slope;
 
             std::vector<double> positions;
             const double        first = t_lo + m_margin, last = t_hi - m_margin;
@@ -468,8 +479,10 @@ private:
         int          j = int(std::upper_bound(m_print_z.begin(), m_print_z.end(), fin_top + EPSILON) - m_print_z.begin()) - 1;
         double       wall     = s_top;
         int          rests_on = -1;
+        // The top of the brace is a fin thickness wide beyond the gap the pins cross.
+        const double s_edge   = s_top + m_pin_gap + m_thickness;
         for (; j >= 0; --j) {
-            const double s_out = s_top + (fin_top - m_print_z[size_t(j)]) * m_tan_slope;
+            const double s_out = s_edge + (fin_top - m_print_z[size_t(j)]) * m_tan_slope;
             bool         blocked = false;
             double       found   = std::numeric_limits<double>::lowest();
             for (const Interval &in : crossings(brace, m_object.get_layer(j)->lslices)) {
@@ -498,42 +511,86 @@ private:
         if (!brace.column.empty()) {
             brace.z_lo = m_bottom_z[size_t(brace.column.back().first)];
             brace.z_hi = m_print_z[size_t(brace.column.front().first)];
+            add_pins(brace);
         }
         return brace;
     }
 
-    // The braces of one layer. A brace keeps the XY distance from the wall except at its pins: the layers around
-    // each pin's height, spread evenly up the brace, where it reaches into the wall and touches it.
+    // The pins of a brace, spread evenly up its height.
+    void add_pins(Brace &brace) const
+    {
+        const int  last = int(brace.column.size()) - 1;
+        const auto z_of = [&](int k) { return m_print_z[size_t(brace.column[size_t(k)].first)]; };
+        const auto wall = [&](int k) { return brace.column[size_t(k)].second.first; };
+        for (int i = 0; i < m_pins; ++i) {
+            const double z = brace.z_lo + (i + 0.5) * (brace.z_hi - brace.z_lo) / m_pins;
+            int          at = 0;
+            while (at < last && z_of(at + 1) >= z)
+                ++at;
+            // The lean of the wall about a millimetre up and down from the pin.
+            int up = at, down = at;
+            while (up > 0 && z_of(up) < z + 1.)
+                --up;
+            while (down < last && z_of(down) > z - 1.)
+                ++down;
+            const double lean = up < down ? std::max(0., (wall(up) - wall(down)) / (z_of(up) - z_of(down))) : 0.;
+            brace.pins.push_back({ z, wall(at) + 0.5 * m_pin_gap, lean });
+        }
+    }
+
+    // The stretch of a brace's line a pin covers on a layer where the wall is at s = `wall`; empty where it does not
+    // cross that layer. A pin is a bar one fin thickness high at right angles to its wall, so on a wall that leans out
+    // it rises towards it. It reaches into the wall and into the brace.
+    Interval pin_span(const Brace::Pin &pin, double wall, double z_mid, double layer_height) const
+    {
+        const double   edge = wall + m_pin_gap;
+        const Interval whole(wall - 1., edge + m_thickness), none(0., 0.);
+        const double   dz   = z_mid - pin.z;
+        const double   half = 0.5 * m_thickness;
+        // However thin the pin and coarse the layers, one layer crosses the gap.
+        if (std::abs(dz) <= 0.5 * layer_height + EPSILON)
+            return whole;
+        if (pin.lean < 0.05)
+            return std::abs(dz) <= half ? whole : none;
+        const double middle = pin.s - dz / pin.lean;
+        const double reach  = half * std::sqrt(1. + pin.lean * pin.lean) / pin.lean;
+        const double lo = middle - reach, hi = middle + reach;
+        // The upper side of the bar ends short of the brace, on the layer below; leave out what is too short to print.
+        if (lo >= edge || hi < wall + 0.5 * m_thickness)
+            return none;
+        return { lo <= wall ? whole.first : lo, hi >= edge ? whole.second : hi };
+    }
+
+    // The braces of one layer. A brace keeps the pins' length away from the wall, and its pins cross that gap.
     Polygons draw_braces(size_t layer, const std::vector<Brace> &braces) const
     {
-        const double z_mid    = 0.5 * (m_bottom_z[layer] + m_print_z[layer]);
-        const double pin_half = std::max(0.5 * m_thickness, 0.5 * (m_print_z[layer] - m_bottom_z[layer]));
-        Polygons     free, pinned;
+        const double z_mid = 0.5 * (m_bottom_z[layer] + m_print_z[layer]);
+        Polygons     walls, pins;
         for (const Brace &brace : braces) {
             if (brace.column.empty() || int(layer) > brace.column.front().first || int(layer) < brace.column.back().first)
                 continue;
-            Interval span = brace.column[size_t(brace.column.front().first - int(layer))].second;
-            const double step = (brace.z_hi - brace.z_lo) / m_pins;
-            bool         pin  = false;
-            for (int k = 0; k < m_pins && !pin; ++k)
-                pin = std::abs(z_mid - (brace.z_lo + (k + 0.5) * step)) <= pin_half;
-            if (pin)
-                span.first -= m_xy_gap + 1.;
-            const Vec2d side = brace.u * (0.5 * m_thickness);
-            const Vec2d p0 = brace.point(span.first), p1 = brace.point(span.second);
-            Polygon     wall;
-            for (const Vec2d &p : std::array<Vec2d, 4> { Vec2d(p0 - side), Vec2d(p1 - side), Vec2d(p1 + side), Vec2d(p0 + side) })
-                wall.points.push_back(Point::new_scale(p.x(), p.y()));
-            if (!wall.is_counter_clockwise())
-                wall.reverse();
-            (pin ? pinned : free).push_back(std::move(wall));
+            const Interval span = brace.column[size_t(brace.column.front().first - int(layer))].second;
+            const Vec2d    side = brace.u * (0.5 * m_thickness);
+            auto           bar  = [&](double from, double to) {
+                const Vec2d p0 = brace.point(from), p1 = brace.point(to);
+                Polygon     out;
+                for (const Vec2d &p : std::array<Vec2d, 4> { Vec2d(p0 - side), Vec2d(p1 - side), Vec2d(p1 + side), Vec2d(p0 + side) })
+                    out.points.push_back(Point::new_scale(p.x(), p.y()));
+                if (!out.is_counter_clockwise())
+                    out.reverse();
+                return out;
+            };
+            walls.push_back(bar(span.first, span.second));
+            for (const Brace::Pin &pin : brace.pins)
+                if (const Interval reach = pin_span(pin, span.first, z_mid, m_print_z[layer] - m_bottom_z[layer]); reach.second > reach.first)
+                    pins.push_back(bar(reach.first, reach.second));
         }
         const ExPolygons &slices = m_object.get_layer(int(layer))->lslices;
         Polygons          out;
-        if (!free.empty())
-            out = diff(union_(free), offset(slices, scaled<float>(m_xy_gap)));
-        if (!pinned.empty())
-            append(out, diff(union_(pinned), slices));
+        if (!walls.empty())
+            out = diff(union_(walls), offset(slices, scaled<float>(m_pin_gap)));
+        if (!pins.empty())
+            append(out, diff(union_(pins), slices));
         return union_(out);
     }
 
@@ -585,7 +642,7 @@ private:
 
     PrintObject &m_object;
     double       m_thickness, m_spacing, m_tan_slope, m_base_width, m_teeth_band, m_tooth;
-    double       m_top_gap, m_bottom_gap, m_xy_gap, m_threshold, m_brace_top;
+    double       m_top_gap, m_bottom_gap, m_xy_gap, m_pin_gap, m_threshold, m_brace_top;
     bool         m_teeth, m_plate_only, m_automatic;
     int          m_pins, m_braces;
     double       m_margin;

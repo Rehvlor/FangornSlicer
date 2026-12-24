@@ -66,6 +66,19 @@ TriangleMesh leaning_block_mesh()
     return mesh;
 }
 
+// The lowest layer on which a support island comes within `distance` mm of the object, above the first few layers.
+double lowest_support_near(const Print &print, double distance)
+{
+    const PrintObject &object = *print.objects().front();
+    for (const SupportLayer *support : object.support_layers())
+        if (support->print_z > 2.)
+            for (const Layer *layer : object.layers())
+                if (std::abs(layer->print_z - support->print_z) < 1e-3 &&
+                    !intersection_ex(support->support_islands, offset_ex(layer->lslices, scaled<float>(distance))).empty())
+                    return support->print_z;
+    return 0.;
+}
+
 // The layers on which a support island reaches the object, as runs of consecutive layers.
 int touching_runs(const Print &print)
 {
@@ -234,6 +247,35 @@ TEST_CASE("A brace touches its wall only at its pins", "[FinSupport]")
                                                                                    { "fin_support_brace_height", "30%" },
                                                                                    { "fin_support_pins", "3" } }));
     CHECK(touching_runs(print) == 3);
+}
+
+TEST_CASE("A pin is at right angles to its leaning wall", "[FinSupport]")
+{
+    Print print;
+    init_and_process_print({ leaning_block_mesh() }, print, fin_config("fin(auto)", { { "support_threshold_angle", "40" },
+                                                                                   { "fin_support_brace_height", "30%" },
+                                                                                   { "fin_support_pins", "1" },
+                                                                                   { "support_object_xy_distance", "2" } }));
+    // Over a 2 mm gap a pin square to a wall 15 degrees off the vertical rises about 0.5 mm from the brace to the wall.
+    const double leaves_brace = lowest_support_near(print, 1.7);
+    const double meets_wall   = lowest_support_near(print, 0.1);
+    REQUIRE(leaves_brace > 0.);
+    CHECK(meets_wall > leaves_brace + 0.3);
+    CHECK(meets_wall < leaves_brace + 0.8);
+    CHECK(touching_runs(print) == 1);
+}
+
+TEST_CASE("A brace keeps its thickness up to its top", "[FinSupport]")
+{
+    Print print;
+    init_and_process_print({ leaning_block_mesh() }, print, fin_config("fin(auto)", { { "support_threshold_angle", "40" },
+                                                                                   { "fin_support_brace_height", "30%" } }));
+    const SupportLayer *layer = support_layer_at(print, highest_support_z(print));
+    REQUIRE(layer != nullptr);
+    REQUIRE(!layer->support_islands.empty());
+    // Fins 0.8 mm thick and no narrower the other way: each island is still there after shrinking it by 0.35 mm.
+    for (const ExPolygon &island : layer->support_islands)
+        CHECK(!offset_ex(island, -scaled<float>(0.35)).empty());
 }
 
 TEST_CASE("The first layer under fins keeps the first layer expansion", "[FinSupport]")

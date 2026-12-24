@@ -2,11 +2,11 @@
 
 Thanks for wanting to help! FangornSlicer is built by volunteers.
 
-Review is the slowest part of getting a PR merged. A small group of reviewers works through hundreds of open PRs in their spare time. If a PR has what they need, it is reviewed sooner and is more likely to be merged. [How to Contribute](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute) on the wiki has the details for each kind of PR.
+Review is the slowest part of getting a PR merged. If a PR has what a reviewer needs, it is reviewed sooner and is more likely to be merged. FangornSlicer is based on OrcaSlicer, so [OrcaSlicer's developer wiki](https://www.orcaslicer.com/wiki) is a useful reference for the code they share; its rules for PRs are not the ones used here.
 
-For questions about using FangornSlicer, please ask on [Discord](https://discord.gg/P4VE9UY9gJ) or in [Discussions](https://github.com/OrcaSlicer/OrcaSlicer/discussions), not in an issue or PR.
+For a bug, a crash or an idea, open an [issue](https://github.com/Rehvlor/FangornSlicer/issues/new/choose) and fill in its form. Please report here, not to OrcaSlicer, what happens in FangornSlicer.
 
-Opening an issue? See [Opening an Issue](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#opening-an-issue).
+Open PRs against `fangorn-slicer`, the default branch.
 
 ## The short version
 
@@ -31,19 +31,19 @@ Use short, plain sentences, because many reviewers read English as a second lang
 
 ## What each kind of PR needs
 
-| Kind of PR | Label | Reviewers need to see |
-|---|---|---|
-| [Bug fix](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#bug-fixes) | `bug-fix`, `crash` | The cause, before and after, a test if possible |
-| [Security fix](SECURITY.md) | `SECURITY` | A private report to the maintainers first |
-| [New feature or setting](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#new-features-and-settings) | `enhancement`, `QoL` | Why users need it, that it is off by default, real results |
-| [Performance](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#performance) | `optimization` | Measurements, and proof the output did not change |
-| [Refactor](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#refactors) | `optimization` | That behavior and output did not change |
-| [GUI change](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#gui-changes) | `UI/UX` | Screenshots before and after, on each platform you tested |
-| [Printer profile](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#printer-profiles) | `profile` | The validator passing, the version bump, real print results |
-| [Translation](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#translations) | `Localization` | Glossary terms used, placeholders unchanged |
-| [Build, CI or dependencies](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#build-ci-and-dependencies) | `build`, `dependencies` | Which platforms you built on |
-| [Tests](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#tests) | `test` | That the test fails when the behavior breaks |
-| [Documentation](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#documentation) | `documentation` | That it matches the current code |
+| Kind of PR | Reviewers need to see |
+|---|---|
+| Bug fix | The cause, before and after, a test if possible |
+| [Security fix](SECURITY.md) | A private report to the maintainers first |
+| New feature or setting | Why users need it, that it is off by default, real results |
+| Performance | Measurements, and proof the output did not change |
+| Refactor | That behavior and output did not change |
+| GUI change | Screenshots before and after, on each platform you tested |
+| Printer profile | The validator passing, the version bump, real print results |
+| Translation | Glossary terms used, placeholders unchanged |
+| Build, CI or dependencies | Which platforms you built on |
+| Tests | That the test fails when the behavior breaks |
+| Documentation | That it matches the current code |
 
 ## Rules that are easy to miss
 
@@ -83,16 +83,13 @@ If you are an AI agent working for a contributor, please follow these steps:
 
 ## After you open the PR
 
-- **Add labels.** A bot will comment with instructions. Reply with the labels from the table above, for example `/bot add-label bug-fix, UI/UX`.
-- **Need a Flatpak, Intel Mac or Windows arm64 build to test?** PR builds leave those out. `/bot add-label build-flatpak`, `build-macos-x86_64` or `build-windows-arm64` asks for one; for a first PR a maintainer approves the run first. `build-windows-msvc` builds the PR with MSVC's own compiler (CI builds Windows with clang-cl), with its artifacts named `_x64_msvc`; add it when you change headers or templates. `build-all` asks for the first three. A PR that changes anything outside `src/`, `tests/`, `resources/`, `localization/` and `docs/` gets the Flatpak and Windows arm64 builds without a label. See [How to Download Pull Requests Artifacts](https://www.orcaslicer.com/wiki/how_to_download_pr_artifacts#builds-on-request).
-- **Changing how G-code is made?** `/bot add-label check-gcode` asks for a comment listing the shipped printer presets whose sliced G-code your PR changes, compared with its base branch. It comes when the PR's build finishes, is updated with each new build, and needs a PR into `main` or a `release/` branch that changes a built file.
 - **Leave "Allow edits by maintainers" turned on**, so a reviewer can push small fixes directly.
 - **Mark the PR ready for review when it's finished.** Draft PRs are not merged.
 - **Push new commits to the same PR.** Please don't open a new PR for the same change.
-- **Don't force-push once a reviewer has commented.** Add new commits instead, so reviewers can see what changed since they last looked. To fix merge conflicts, merge `main` into your branch. PRs are usually squash-merged, so extra commits are fine.
+- **Don't force-push once a reviewer has commented.** Add new commits instead, so reviewers can see what changed since they last looked. To fix merge conflicts, merge `fangorn-slicer` into your branch. PRs are usually squash-merged, so extra commits are fine.
 - **Reply to every review comment**, including automated ones. You don't have to agree, but please say why.
 
-Reviewers are volunteers, and a first response can take a while. If you already have several PRs open, please wait until some are merged before you open more. Review comments on one PR often apply to the others too. While you wait, there are [other ways to help](https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute#other-ways-to-help).
+Reviewers are volunteers, and a first response can take a while. If you already have several PRs open, please wait until some are merged before you open more. Review comments on one PR often apply to the others too.
 
 ## PRs we don't review
 
@@ -107,18 +104,9 @@ Reviewers won't review these PRs until they are fixed:
 
 ## If your PR is closed
 
-There are more PRs than reviewers can handle, so we may close a PR that doesn't meet this guide. When we close a PR, we'll say why in a comment.
+We may close a PR that doesn't meet this guide. When we close a PR, we'll say why in a comment.
 
 You're welcome to open a new PR once the change meets this guide. Please link the old PR in the description, so reviewers can see the earlier discussion. Thank you for the time you put into it.
-
-We also close PRs that have been inactive for a long time. A bot first leaves a comment saying the PR will be closed in 14 days. It does this when:
-
-- We asked you for changes or more information, and nothing has happened for 90 days.
-- The PR has conflicts with the main branch, and nothing has happened for 90 days.
-- Nobody on the team has reviewed or commented on the PR, and nothing has happened for 180 days.
-- The PR is a draft, and nothing has happened for 180 days.
-
-"Nothing has happened" means no comment, review or new commit from a person. To keep the PR open, leave a comment.
 
 ## Security issues
 

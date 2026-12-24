@@ -550,7 +550,7 @@ double GLGizmoScale3D::calc_ratio(const UpdateData& data) const
         if (m_hover_id == 4 || m_hover_id == 5 || m_hover_id == 10) {
             // The grabber moves off the bottom plane: drag it in the plane through its direction of travel that
             // faces the camera.
-            const Vec3d travel    = m_hover_id == 10 ? starting_vec.normalized() : m_starting.plane_nromal;
+            const Vec3d travel    = m_hover_id == 10 ? Vec3d(starting_vec.normalized()) : m_starting.plane_nromal;
             Vec3d       plane_vec = mouse_dir.cross(travel);
             plane_normal          = plane_vec.cross(travel);
         }

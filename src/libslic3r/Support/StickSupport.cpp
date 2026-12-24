@@ -84,7 +84,7 @@ private:
 class RegionSurface
 {
 public:
-    RegionSurface(const indexed_triangle_set &its, const std::vector<int> &faces, double cell) : m_its(its), m_faces(faces)
+    RegionSurface(const indexed_triangle_set &its, const std::vector<int> &faces, double cell) : m_its(its)
     {
         m_bbox = BoundingBoxf();
         for (int f : faces)
@@ -142,7 +142,6 @@ private:
     }
 
     const indexed_triangle_set     &m_its;
-    const std::vector<int>         &m_faces;
     BoundingBoxf                    m_bbox;
     double                          m_cell { 1. };
     int                             m_cols { 1 };

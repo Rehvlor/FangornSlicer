@@ -550,10 +550,11 @@ private:
     {
         const double half = 0.5 * m_thickness;
         Polygons     walls;
-        for (auto &[line, spans] : lines) {
+        for (auto &[fin_line, spans] : lines) {
             if (spans.empty())
                 continue;
-            auto emit = [&](Interval span) {
+            const FinLine &line = fin_line; // C++17 lambdas cannot capture a structured binding
+            auto           emit = [&](Interval span) {
                 if (span.second - span.first < m_thickness) {
                     const double mid = 0.5 * (span.first + span.second);
                     span             = { mid - half, mid + half };

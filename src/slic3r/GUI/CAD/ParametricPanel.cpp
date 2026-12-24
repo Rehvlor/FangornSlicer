@@ -83,8 +83,8 @@ static indexed_triangle_set decode_mesh(const json& j)
     const wxMemoryBuffer vertices = wxBase64Decode(from_u8(v)), indices = wxBase64Decode(from_u8(f));
     its.vertices.resize(vertices.GetDataLen() / sizeof(stl_vertex));
     its.indices.resize(indices.GetDataLen() / sizeof(stl_triangle_vertex_indices));
-    std::memcpy(its.vertices.data(), vertices.GetData(), its.vertices.size() * sizeof(stl_vertex));
-    std::memcpy(its.indices.data(), indices.GetData(), its.indices.size() * sizeof(stl_triangle_vertex_indices));
+    std::memcpy(static_cast<void*>(its.vertices.data()), vertices.GetData(), its.vertices.size() * sizeof(stl_vertex));
+    std::memcpy(static_cast<void*>(its.indices.data()), indices.GetData(), its.indices.size() * sizeof(stl_triangle_vertex_indices));
     for (const stl_triangle_vertex_indices& t : its.indices)
         for (int i = 0; i < 3; ++i)
             if (t[i] < 0 || size_t(t[i]) >= its.vertices.size())

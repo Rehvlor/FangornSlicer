@@ -1214,10 +1214,14 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     // Fin supports likewise.
     const bool support_is_fin = config->opt_bool("enable_support") && is_fin(support_type);
     for (auto el : { "fin_support_thickness", "fin_support_spacing", "fin_support_angle", "fin_support_base_width",
-                     "fin_support_break_points", "fin_support_break_height", "fin_support_tooth_length" })
+                     "fin_support_break_points", "fin_support_break_height", "fin_support_tooth_length", "fin_support_brace_height",
+                     "fin_support_brace_count", "fin_support_brace_margin", "fin_support_pins" })
         toggle_line(el, support_is_fin, -1, _L("Select a fin support type to show this setting."));
     for (auto el : { "fin_support_break_height", "fin_support_tooth_length" })
         toggle_field(el, support_is_fin && config->opt_bool("fin_support_break_points"), -1, _L("Turn on break points to edit this setting."));
+    for (auto el : { "fin_support_brace_count", "fin_support_brace_margin", "fin_support_pins" })
+        toggle_field(el, support_is_fin && config->option<ConfigOptionPercent>("fin_support_brace_height")->value > 0, -1,
+                     _L("Set a height on leaning walls to edit this setting."));
     if (support_is_stick || support_is_fin)
         for (auto el : { "support_style", "support_threshold_overlap", "support_critical_regions_only", "support_remove_small_overhang",
                          "support_base_pattern", "support_base_pattern_spacing", "support_angle", "support_expansion",

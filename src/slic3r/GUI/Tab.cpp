@@ -3876,6 +3876,10 @@ void TabPrint::build()
         optgroup->append_single_option_line("fin_support_break_points");
         optgroup->append_single_option_line("fin_support_break_height");
         optgroup->append_single_option_line("fin_support_tooth_length");
+        optgroup->append_single_option_line("fin_support_brace_height");
+        optgroup->append_single_option_line("fin_support_brace_count");
+        optgroup->append_single_option_line("fin_support_brace_margin");
+        optgroup->append_single_option_line("fin_support_pins");
 
     page = add_options_page(L("Multimaterial"), "custom-gcode_multi_material"); // ORCA: icon only visible on placeholders
         optgroup = page->new_optgroup(L("Multicolor"), L"param_mixed_color");

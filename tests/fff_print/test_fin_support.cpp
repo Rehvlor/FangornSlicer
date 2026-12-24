@@ -46,6 +46,45 @@ TriangleMesh inverted_cone_mesh()
     return mesh;
 }
 
+// A 10 x 50 x 50 mm block tipped 45 degrees about X onto one edge: the first layer is a sliver too thin to print.
+TriangleMesh block_on_edge_mesh()
+{
+    TriangleMesh mesh = make_cube(10., 50., 50.);
+    mesh.rotate_x(float(PI / 4.));
+    mesh.translate(0.f, 0.f, -float(mesh.bounding_box().min.z()));
+    return mesh;
+}
+
+// A 10 x 10 mm block 40 mm tall, sheared so that one wall leans out at 75 degrees, steeper than the threshold.
+TriangleMesh leaning_block_mesh()
+{
+    indexed_triangle_set its = make_cube(10., 10., 40.).its;
+    for (stl_vertex &v : its.vertices)
+        v.y() += v.z() * float(std::tan(PI / 12.));
+    TriangleMesh mesh(its);
+    mesh.translate(20.f, 20.f, 0.f);
+    return mesh;
+}
+
+// The layers on which a support island reaches the object, as runs of consecutive layers.
+int touching_runs(const Print &print)
+{
+    const PrintObject &object = *print.objects().front();
+    int                runs   = 0;
+    bool               last   = false;
+    for (const SupportLayer *support : object.support_layers()) {
+        const Layer *layer = nullptr;
+        for (const Layer *l : object.layers())
+            if (std::abs(l->print_z - support->print_z) < 1e-3)
+                layer = l;
+        const bool touches = layer != nullptr && !intersection_ex(support->support_islands, offset_ex(layer->lslices, scaled<float>(0.1))).empty();
+        if (touches && !last)
+            ++runs;
+        last = touches;
+    }
+    return runs;
+}
+
 DynamicPrintConfig fin_config(const char *support_type, std::initializer_list<std::pair<std::string, std::string>> extra = {})
 {
     DynamicPrintConfig config = DynamicPrintConfig::full_print_config();
@@ -155,4 +194,60 @@ TEST_CASE("Fins hold a gently sloping underside", "[FinSupport]")
     CHECK(support_area_at(print, 4.) > 0.);
     // The slope runs from z = 2 at the tip to z = 14 at the rim, and the fins follow it up.
     CHECK(highest_support_z(print) > 10.);
+}
+
+TEST_CASE("Fins hold an object that touches the plate only along an edge", "[FinSupport]")
+{
+    Print print;
+    init_and_process_print({ block_on_edge_mesh() }, print, fin_config("fin(auto)", { { "support_threshold_angle", "40" } }));
+
+    // The block's faces rise at 45 degrees, steeper than the threshold, but its first layer cannot hold it: the fins
+    // stand on the plate under it.
+    CHECK(support_area_at(print, 0.2) > 0.);
+}
+
+TEST_CASE("Fins brace a leaning wall up to a share of the object's height", "[FinSupport]")
+{
+    Print print;
+    init_and_process_print({ leaning_block_mesh() }, print, fin_config("fin(auto)", { { "support_threshold_angle", "40" },
+                                                                                   { "fin_support_brace_height", "30%" } }));
+
+    // 30% of 40 mm: the braces stand from the plate to 12 mm and are widest on the plate.
+    CHECK(support_area_at(print, 0.2) > support_area_at(print, 8.));
+    CHECK(support_area_at(print, 8.) > 0.);
+    CHECK(highest_support_z(print) < 12.);
+    CHECK(highest_support_z(print) > 10.);
+}
+
+TEST_CASE("No braces at a brace height of 0%", "[FinSupport]")
+{
+    Print print;
+    init_and_process_print({ leaning_block_mesh() }, print, fin_config("fin(auto)", { { "support_threshold_angle", "40" },
+                                                                                   { "fin_support_brace_height", "0%" } }));
+    CHECK(highest_support_z(print) == 0.);
+}
+
+TEST_CASE("A brace touches its wall only at its pins", "[FinSupport]")
+{
+    Print print;
+    init_and_process_print({ leaning_block_mesh() }, print, fin_config("fin(auto)", { { "support_threshold_angle", "40" },
+                                                                                   { "fin_support_brace_height", "30%" },
+                                                                                   { "fin_support_pins", "3" } }));
+    CHECK(touching_runs(print) == 3);
+}
+
+TEST_CASE("The first layer under fins keeps the first layer expansion", "[FinSupport]")
+{
+    Print narrow;
+    init_and_process_print({ leaning_block_mesh() }, narrow, fin_config("fin(auto)", { { "raft_layers", "0" },
+                                                                                    { "raft_first_layer_expansion", "0" } }));
+    Print wide;
+    init_and_process_print({ leaning_block_mesh() }, wide, fin_config("fin(auto)", { { "raft_layers", "0" },
+                                                                                  { "raft_first_layer_expansion", "2" } }));
+
+    // 2 mm around 0.8 mm fins a few millimetres apart joins their feet into one firm pad on the plate; above the first
+    // layer the fins are unchanged.
+    REQUIRE(support_area_at(narrow, 0.2) > 0.);
+    CHECK(support_area_at(wide, 0.2) > 2. * support_area_at(narrow, 0.2));
+    CHECK_THAT(support_area_at(wide, 4.), Catch::Matchers::WithinRel(support_area_at(narrow, 4.), 0.01));
 }

@@ -7,6 +7,9 @@ and [stick](stick-supports.md) supports as `support_type` `fin(auto)` and `fin(m
   blockers are.
 - **Fin (manual)** supports support enforcers only.
 
+Fin (auto) also braces the walls that lean outwards, up to a share of the object's height (`fin_support_brace_height`),
+so that a tilted object which stands on a narrow foot, or only on an edge, does not tip over or wobble while it prints.
+
 A fin is one or two lines thick, so it costs little filament and peels off in one piece, and the overhang bridges from
 one fin to the next. The `fin_support_*` options set the thickness, the spacing, the slope of the lower edge, the base
 width and the teeth at the top. The shared options still apply: threshold angle, on build plate only, top and bottom Z
@@ -36,6 +39,32 @@ hides what only normal and tree supports read and shows the fin options; with an
    of the same length, so the fin snaps off at the overhang instead of tearing it.
 5. **Areas.** Per layer, the fins on each grid line are merged as intervals, turned into rectangles of the fin
    thickness, joined, and kept the XY distance away from the object.
+
+## Braces on leaning walls
+
+Fins under overhangs hold what the threshold angle finds. A wall steeper than the threshold needs no support for its
+own sake, but when it leans out it can carry the object over its foot. Braces hold such walls from the build plate up
+to the brace height, a percentage of the object's height; 0% turns them off.
+
+1. **Walls.** On each layer up to the brace height, whatever steps out over the layer below, however little, is a
+   strip of a leaning wall. The strips of all those layers, joined, make one band per wall. The wall runs along the
+   long edges of its strips; its outward side is the one away from the object.
+2. **Placement.** Each wall gets `fin_support_brace_count` braces at right angles to it. The first and the last stand
+   `fin_support_brace_margin` in from the ends of the wall's band, and the others are spread evenly between them; a
+   wall shorter than twice the margin gets one brace in its middle. A wall is taken as straight: a curved one is
+   braced along its mean direction.
+3. **Shape.** A brace starts under the highest strip of its wall that its line crosses, a top Z distance below it,
+   and runs down to the build plate. On each layer it covers its line from the wall out to an outer edge that runs from
+   the top of the brace down and outwards at the fin slope, so the braces are triangles, widest on the plate. A brace
+   that meets the object further out stops a bottom Z distance above it, or is dropped when supports may only stand on
+   the build plate.
+4. **Pins.** A brace keeps the XY distance from its wall, except at `fin_support_pins` pins spread evenly up its
+   height, where it reaches the wall and touches it for a height equal to the fin thickness. The pins hold the object
+   and break off like the gates of a model kit's sprue.
+
+The braces' areas are joined with the fins' on each layer.
+
+## Toolpaths
 
 The areas go through `generate_support_from_layer_areas()`, shared with stick supports: base layers at the object's
 layer heights, the raft and first layer expansion, exclusion volumes and toolpaths. A fin narrower than one and a half

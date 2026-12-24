@@ -39083,3 +39083,40 @@ msgstr "Comprimento do dente"
 # AI Translated
 msgid "Length of each tooth at the top of a fin, and of each gap between two teeth."
 msgstr "Comprimento de cada dente no topo de um flanco e de cada vão entre dois dentes."
+
+# AI Translated
+msgid "Height on leaning walls"
+msgstr "Altura nas paredes inclinadas"
+
+# AI Translated
+#, no-c-format
+msgid "Fins also brace the walls that lean outwards, from the build plate up to this share of the object's height. Each of these fins is a triangle: wide on the plate, narrowing at the fin slope up to the wall. 0% turns it off."
+msgstr "Os flancos também escoram as paredes que pendem para fora, da placa de impressão até esta porcentagem da altura do objeto. Cada um desses flancos é um triângulo: largo na placa e afinando na inclinação do flanco até a parede. 0% desliga."
+
+# AI Translated
+msgid "Fins per leaning wall"
+msgstr "Flancos por parede inclinada"
+
+# AI Translated
+msgid "How many fins brace each wall that leans outwards. The first and the last stand the end margin in from the ends of the wall, and the others are spread evenly between them."
+msgstr "Quantos flancos escoram cada parede que pende para fora. O primeiro e o último ficam à margem das pontas da parede, e os outros são distribuídos por igual entre eles."
+
+# AI Translated
+msgid "End margin"
+msgstr "Margem nas pontas"
+
+# AI Translated
+msgid "Distance from each end of a leaning wall to the first and to the last fin bracing it."
+msgstr "Distância de cada ponta de uma parede inclinada até o primeiro e até o último flanco que a escora."
+
+# AI Translated
+msgid "Pins per fin"
+msgstr "Pinos por flanco"
+
+# AI Translated
+msgid "A fin bracing a leaning wall touches it only at this many small pins, spread evenly along the edge it shares with the wall, so it snaps off like a part from a model kit's sprue. Each pin is as wide and as tall as the fin is thick."
+msgstr "Um flanco que escora uma parede inclinada só a toca nesta quantidade de pinos pequenos, distribuídos por igual ao longo da borda que encosta na parede, para se soltar como uma peça do galho de um kit de montagem. Cada pino tem a largura e a altura da espessura do flanco."
+
+# AI Translated
+msgid "Set a height on leaning walls to edit this setting."
+msgstr "Defina uma altura nas paredes inclinadas para editar esta configuração."

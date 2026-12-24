@@ -8614,6 +8614,50 @@ void PrintConfigDef::init_fff_params()
     def->mode = comAdvanced;
     def->set_default_value(new ConfigOptionFloat(1.0));
 
+    def = this->add("fin_support_brace_height", coPercent);
+    def->label = L("Height on leaning walls");
+    def->category = L("Support");
+    // xgettext:no-c-format, no-boost-format
+    def->tooltip = L("Fins also brace the walls that lean outwards, from the build plate up to this share of the object's height. "
+                     "Each of these fins is a triangle: wide on the plate, narrowing at the fin slope up to the wall. "
+                     "0% turns it off.");
+    def->sidetext = "%";
+    def->min = 0;
+    def->max = 100;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionPercent(30));
+
+    def = this->add("fin_support_brace_count", coInt);
+    def->label = L("Fins per leaning wall");
+    def->category = L("Support");
+    def->tooltip = L("How many fins brace each wall that leans outwards. The first and the last stand the end margin in from the "
+                     "ends of the wall, and the others are spread evenly between them.");
+    def->min = 1;
+    def->max = 100;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionInt(4));
+
+    def = this->add("fin_support_brace_margin", coFloat);
+    def->label = L("End margin");
+    def->category = L("Support");
+    def->tooltip = L("Distance from each end of a leaning wall to the first and to the last fin bracing it.");
+    def->sidetext = L("mm");
+    def->min = 0;
+    def->max = 100;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionFloat(2.0));
+
+    def = this->add("fin_support_pins", coInt);
+    def->label = L("Pins per fin");
+    def->category = L("Support");
+    def->tooltip = L("A fin bracing a leaning wall touches it only at this many small pins, spread evenly along the edge it shares "
+                     "with the wall, so it snaps off like a part from a model kit's sprue. Each pin is as wide and as tall as the "
+                     "fin is thick.");
+    def->min = 1;
+    def->max = 100;
+    def->mode = comAdvanced;
+    def->set_default_value(new ConfigOptionInt(3));
+
     def = this->add("tree_support_with_infill", coBool);
     def->label = L("Tree support with infill");
     def->category = L("Support");

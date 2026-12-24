@@ -44,6 +44,22 @@ struct FinLine
 
 using Interval = std::pair<double, double>;
 
+// A fin bracing a leaning wall, on the line through `origin` along the wall's outward normal `n`; `u` runs along the
+// wall. A position s on it is the point origin + s n. Its column lists, from the top layer down, the span it covers.
+struct Brace
+{
+    Vec2d                                 origin { 0., 0. };
+    Vec2d                                 u { 1., 0. };
+    Vec2d                                 n { 0., 1. };
+    double                                s_min { 0. };
+    double                                s_max { 0. };
+    std::vector<std::pair<int, Interval>> column;
+    double                                z_lo { 0. };
+    double                                z_hi { 0. };
+
+    Vec2d point(double s) const { return origin + n * s; }
+};
+
 // The stretch of an overhang's underside a fin holds, from s_lo to s_hi on its line.
 struct Fin
 {
@@ -82,6 +98,9 @@ public:
         m_plate_only = cfg.support_on_build_plate_only.value;
         m_threshold  = cfg.support_threshold_angle.value > 0 ? cfg.support_threshold_angle.value : 30.;
         m_automatic  = cfg.support_type.value == stFinAuto;
+        m_pins       = std::max(cfg.fin_support_pins.value, 1);
+        m_braces     = std::max(cfg.fin_support_brace_count.value, 1);
+        m_margin     = std::max(cfg.fin_support_brace_margin.value, 0.);
 
         const size_t n = object.layer_count();
         m_print_z.resize(n);
@@ -92,6 +111,7 @@ public:
             m_print_z[i]       = layer->print_z;
             m_bottom_z[i]      = layer->print_z - layer->height;
         }
+        m_brace_top = m_automatic && n > 0 ? 0.01 * cfg.fin_support_brace_height.value * m_print_z.back() : 0.;
         tbb::parallel_for(tbb::blocked_range<size_t>(0, n), [this](const tbb::blocked_range<size_t> &range) {
             for (size_t i = range.begin(); i < range.end(); ++i)
                 if (const ExPolygons &slices = m_object.get_layer(int(i))->lslices; !slices.empty())
@@ -118,10 +138,17 @@ public:
         throw_on_cancel();
         BOOST_LOG_TRIVIAL(info) << "Fin supports: " << fins.size() << " fins";
 
+        std::vector<Brace> braces = leaning_wall_braces();
+        throw_on_cancel();
+        BOOST_LOG_TRIVIAL(info) << "Fin supports: " << braces.size() << " fins on leaning walls";
+
         std::vector<Polygons> areas(n);
-        tbb::parallel_for(tbb::blocked_range<size_t>(0, n), [this, &lines, &areas](const tbb::blocked_range<size_t> &range) {
-            for (size_t i = range.begin(); i < range.end(); ++i)
+        tbb::parallel_for(tbb::blocked_range<size_t>(0, n), [&](const tbb::blocked_range<size_t> &range) {
+            for (size_t i = range.begin(); i < range.end(); ++i) {
                 areas[i] = rasterize(i, lines[i]);
+                if (Polygons brace = draw_braces(i, braces); !brace.empty())
+                    areas[i] = union_(areas[i], brace);
+            }
         });
         return areas;
     }
@@ -295,7 +322,231 @@ private:
         }
     }
 
+    // What a layer steps out over the layer below, however little: the strips along the walls that lean outwards.
+    ExPolygons lean_strips(size_t layer) const
+    {
+        ExPolygons strips = diff_ex(m_object.get_layer(int(layer))->lslices, offset(m_object.get_layer(int(layer) - 1)->lslices, scaled<float>(0.01)));
+        strips.erase(std::remove_if(strips.begin(), strips.end(),
+                                    [](const ExPolygon &island) { return island.area() < scaled<double>(0.1) * scaled<double>(0.1); }),
+                     strips.end());
+        return strips;
+    }
+
+    // The fins bracing the walls that lean outwards, up to the brace height. The strips the layers step out by make up
+    // one band per leaning wall; the wall runs along the long edges of the strips. Each wall gets its count of fins at
+    // right angles to it, the first and the last the end margin in from its ends and the others evenly between.
+    std::vector<Brace> leaning_wall_braces() const
+    {
+        std::vector<Brace> out;
+        const size_t       n = m_print_z.size();
+        std::vector<ExPolygons> strips(n);
+        size_t                  top = 0;
+        for (size_t i = 1; i < n && m_bottom_z[i] <= m_brace_top + EPSILON; ++i)
+            top = i;
+        if (top == 0)
+            return out;
+        tbb::parallel_for(tbb::blocked_range<size_t>(1, top + 1), [&](const tbb::blocked_range<size_t> &range) {
+            for (size_t i = range.begin(); i < range.end(); ++i)
+                strips[i] = lean_strips(i);
+        });
+        ExPolygons all;
+        for (const ExPolygons &layer : strips)
+            append(all, layer);
+        if (all.empty())
+            return out;
+        const ExPolygons bands = union_ex(offset_ex(all, scaled<float>(0.1)));
+        BoundingBox object_bb = get_extents(m_object.get_layer(0)->lslices);
+        for (size_t i = 1; i <= top; ++i)
+            object_bb.merge(get_extents(m_object.get_layer(int(i))->lslices));
+
+        for (const ExPolygon &band : bands) {
+            // The wall's direction: the mean direction of the strips' edges, weighted by length, as the long edges of a
+            // thin strip run along the wall.
+            double  mxx = 0., mxy = 0., myy = 0.;
+            Point   strip_center(0, 0);
+            double  strip_area = 0.;
+            size_t  sample     = 0;
+            for (size_t i = 1; i <= top; ++i)
+                for (const ExPolygon &strip : strips[i]) {
+                    if (!band.contains(strip.contour.centroid()))
+                        continue;
+                    for (const Line &edge : strip.contour.lines()) {
+                        const Vec2d  e   = (edge.b - edge.a).cast<double>() * SCALING_FACTOR;
+                        const double len = e.norm();
+                        if (len > EPSILON) {
+                            mxx += e.x() * e.x() / len;
+                            mxy += e.x() * e.y() / len;
+                            myy += e.y() * e.y() / len;
+                        }
+                    }
+                    if (const double a = strip.area(); a > strip_area) {
+                        strip_area   = a;
+                        strip_center = strip.contour.centroid();
+                        sample       = i;
+                    }
+                }
+            if (sample == 0)
+                continue;
+            const double angle = 0.5 * std::atan2(2. * mxy, mxx - myy);
+            const Vec2d  u(std::cos(angle), std::sin(angle));
+            Vec2d        nrm(-u.y(), u.x());
+            const Point  object_center = get_extents(m_object.get_layer(int(sample))->lslices).center();
+            if (nrm.dot((strip_center - object_center).cast<double>()) < 0.)
+                nrm = -nrm;
+
+            double t_lo = std::numeric_limits<double>::max(), t_hi = std::numeric_limits<double>::lowest();
+            for (const Point &pt : band.contour.points) {
+                const double t = u.dot(unscale(pt));
+                t_lo = std::min(t_lo, t);
+                t_hi = std::max(t_hi, t);
+            }
+            double s_lo = std::numeric_limits<double>::max(), s_hi = std::numeric_limits<double>::lowest();
+            for (const Point &pt : { object_bb.min, object_bb.max, Point(object_bb.min.x(), object_bb.max.y()), Point(object_bb.max.x(), object_bb.min.y()) }) {
+                const double sv = nrm.dot(unscale(pt));
+                s_lo = std::min(s_lo, sv);
+                s_hi = std::max(s_hi, sv);
+            }
+            s_lo -= 1.;
+            s_hi += 1. + m_brace_top * m_tan_slope;
+
+            std::vector<double> positions;
+            const double        first = t_lo + m_margin, last = t_hi - m_margin;
+            if (m_braces == 1 || last <= first)
+                positions.push_back(0.5 * (t_lo + t_hi));
+            else
+                for (int k = 0; k < m_braces; ++k)
+                    positions.push_back(first + (last - first) * k / (m_braces - 1));
+
+            for (double t : positions)
+                if (Brace brace = brace_at(t, u, nrm, s_lo, s_hi, band, strips, top); !brace.column.empty())
+                    out.push_back(std::move(brace));
+        }
+        return out;
+    }
+
+    // Where the line of a brace crosses a layer's slices, as intervals of the position along the brace.
+    std::vector<Interval> crossings(const Brace &brace, const ExPolygons &slices) const
+    {
+        Polyline across;
+        across.points = { Point::new_scale(brace.point(brace.s_min)), Point::new_scale(brace.point(brace.s_max)) };
+        std::vector<Interval> out;
+        for (const Polyline &piece : intersection_pl(Polylines { across }, slices)) {
+            if (piece.size() < 2)
+                continue;
+            double a = brace.n.dot(unscale(piece.front())), b = brace.n.dot(unscale(piece.back()));
+            out.emplace_back(std::min(a, b), std::max(a, b));
+        }
+        return out;
+    }
+
+    // One brace: from the highest strip of its wall it crosses down to the plate, from the wall out to its outer edge,
+    // which runs from the strip down and outwards at the fin slope.
+    Brace brace_at(double t, const Vec2d &u, const Vec2d &nrm, double s_lo, double s_hi, const ExPolygon &band,
+                   const std::vector<ExPolygons> &strips, size_t top) const
+    {
+        Brace brace;
+        brace.origin = u * t;
+        brace.n      = nrm;
+        brace.u      = u;
+        brace.s_min  = s_lo;
+        brace.s_max  = s_hi;
+        int    contact = -1;
+        double s_top   = 0.;
+        for (int i = int(top); i >= 1 && contact < 0; --i)
+            for (const ExPolygon &strip : strips[size_t(i)]) {
+                if (!band.contains(strip.contour.centroid()))
+                    continue;
+                for (const Interval &piece : crossings(brace, { strip }))
+                    if (contact < 0 || piece.second > s_top) {
+                        contact = i;
+                        s_top   = piece.second;
+                    }
+            }
+        if (contact < 0)
+            return brace;
+        const double fin_top = m_bottom_z[size_t(contact)] - m_top_gap;
+        int          j = int(std::upper_bound(m_print_z.begin(), m_print_z.end(), fin_top + EPSILON) - m_print_z.begin()) - 1;
+        double       wall     = s_top;
+        int          rests_on = -1;
+        for (; j >= 0; --j) {
+            const double s_out = s_top + (fin_top - m_print_z[size_t(j)]) * m_tan_slope;
+            bool         blocked = false;
+            double       found   = std::numeric_limits<double>::lowest();
+            for (const Interval &in : crossings(brace, m_object.get_layer(j)->lslices)) {
+                if (in.second <= s_top + 0.5)
+                    found = std::max(found, in.second);
+                else if (in.first < s_out)
+                    blocked = true;
+            }
+            if (blocked) {
+                rests_on = j;
+                break;
+            }
+            if (found > std::numeric_limits<double>::lowest())
+                wall = found;
+            brace.column.emplace_back(j, Interval(std::min(wall, s_out - m_thickness), s_out));
+        }
+        if (rests_on >= 0) {
+            if (m_plate_only) {
+                brace.column.clear();
+                return brace;
+            }
+            const double floor_z = m_print_z[size_t(rests_on)] + m_bottom_gap;
+            while (!brace.column.empty() && m_bottom_z[size_t(brace.column.back().first)] < floor_z - EPSILON)
+                brace.column.pop_back();
+        }
+        if (!brace.column.empty()) {
+            brace.z_lo = m_bottom_z[size_t(brace.column.back().first)];
+            brace.z_hi = m_print_z[size_t(brace.column.front().first)];
+        }
+        return brace;
+    }
+
+    // The braces of one layer. A brace keeps the XY distance from the wall except at its pins: the layers around
+    // each pin's height, spread evenly up the brace, where it reaches into the wall and touches it.
+    Polygons draw_braces(size_t layer, const std::vector<Brace> &braces) const
+    {
+        const double z_mid    = 0.5 * (m_bottom_z[layer] + m_print_z[layer]);
+        const double pin_half = std::max(0.5 * m_thickness, 0.5 * (m_print_z[layer] - m_bottom_z[layer]));
+        Polygons     free, pinned;
+        for (const Brace &brace : braces) {
+            if (brace.column.empty() || int(layer) > brace.column.front().first || int(layer) < brace.column.back().first)
+                continue;
+            Interval span = brace.column[size_t(brace.column.front().first - int(layer))].second;
+            const double step = (brace.z_hi - brace.z_lo) / m_pins;
+            bool         pin  = false;
+            for (int k = 0; k < m_pins && !pin; ++k)
+                pin = std::abs(z_mid - (brace.z_lo + (k + 0.5) * step)) <= pin_half;
+            if (pin)
+                span.first -= m_xy_gap + 1.;
+            const Vec2d side = brace.u * (0.5 * m_thickness);
+            const Vec2d p0 = brace.point(span.first), p1 = brace.point(span.second);
+            Polygon     wall;
+            for (const Vec2d &p : std::array<Vec2d, 4> { Vec2d(p0 - side), Vec2d(p1 - side), Vec2d(p1 + side), Vec2d(p0 + side) })
+                wall.points.push_back(Point::new_scale(p.x(), p.y()));
+            if (!wall.is_counter_clockwise())
+                wall.reverse();
+            (pin ? pinned : free).push_back(std::move(wall));
+        }
+        const ExPolygons &slices = m_object.get_layer(int(layer))->lslices;
+        Polygons          out;
+        if (!free.empty())
+            out = diff(union_(free), offset(slices, scaled<float>(m_xy_gap)));
+        if (!pinned.empty())
+            append(out, diff(union_(pinned), slices));
+        return union_(out);
+    }
+
     Polygons rasterize(size_t layer, std::map<FinLine, std::vector<Interval>> &lines) const
+    {
+        Polygons walls = draw(lines);
+        if (walls.empty())
+            return {};
+        return diff(walls, offset(m_object.get_layer(int(layer))->lslices, scaled<float>(m_xy_gap)));
+    }
+
+    // The fins of a layer as rectangles, one per run of merged spans on each line.
+    Polygons draw(std::map<FinLine, std::vector<Interval>> &lines) const
     {
         const double half = 0.5 * m_thickness;
         Polygons     walls;
@@ -328,15 +579,15 @@ private:
                 }
             emit(current);
         }
-        if (walls.empty())
-            return {};
-        return diff(union_(walls), offset(m_object.get_layer(int(layer))->lslices, scaled<float>(m_xy_gap)));
+        return union_(walls);
     }
 
     PrintObject &m_object;
     double       m_thickness, m_spacing, m_tan_slope, m_base_width, m_teeth_band, m_tooth;
-    double       m_top_gap, m_bottom_gap, m_xy_gap, m_threshold;
+    double       m_top_gap, m_bottom_gap, m_xy_gap, m_threshold, m_brace_top;
     bool         m_teeth, m_plate_only, m_automatic;
+    int          m_pins, m_braces;
+    double       m_margin;
 
     std::vector<double>                               m_print_z;
     std::vector<double>                               m_bottom_z;

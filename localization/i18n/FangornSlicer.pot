@@ -34075,3 +34075,31 @@ msgstr ""
 
 msgid "Length of each tooth at the top of a fin, and of each gap between two teeth."
 msgstr ""
+
+msgid "Height on leaning walls"
+msgstr ""
+
+#, no-c-format
+msgid "Fins also brace the walls that lean outwards, from the build plate up to this share of the object's height. Each of these fins is a triangle: wide on the plate, narrowing at the fin slope up to the wall. 0% turns it off."
+msgstr ""
+
+msgid "Fins per leaning wall"
+msgstr ""
+
+msgid "How many fins brace each wall that leans outwards. The first and the last stand the end margin in from the ends of the wall, and the others are spread evenly between them."
+msgstr ""
+
+msgid "End margin"
+msgstr ""
+
+msgid "Distance from each end of a leaning wall to the first and to the last fin bracing it."
+msgstr ""
+
+msgid "Pins per fin"
+msgstr ""
+
+msgid "A fin bracing a leaning wall touches it only at this many small pins, spread evenly along the edge it shares with the wall, so it snaps off like a part from a model kit's sprue. Each pin is as wide and as tall as the fin is thick."
+msgstr ""
+
+msgid "Set a height on leaning walls to edit this setting."
+msgstr ""

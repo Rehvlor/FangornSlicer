@@ -505,6 +505,11 @@ std::vector<Preference> build_table()
                   "Only applies to frames that reuse the 3D scene, so it needs Reuse the 3D scene while idle.\n"
                   "Disable it if a hover highlight, tooltip or animation stops updating.\n\n"
                   "Takes effect immediately.")});
+    t.checkbox(SETTING_DRAG_AS_WIREFRAME, L("Drag objects as wireframe boxes"),
+               {L("While you move, rotate or scale with the mouse, a wireframe box follows it and the object stays in place "
+                  "until you release the button. Makes dragging smoother with detailed models.\n"
+                  "It is fastest with Reuse the 3D scene while idle turned on.\n\n"
+                  "Takes effect immediately.")});
     t.checkbox(SETTING_OPENGL_SHOW_FPS_OVERLAY, L("Show FPS overlay"),
                {L("Displays rendering counts in the top-right corner of the viewport."),
                 L("FPS: frames presented to the screen per second."),

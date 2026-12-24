@@ -1255,6 +1255,35 @@ const std::pair<Vec3d, double> Selection::get_bounding_sphere() const
     return *m_bounding_sphere;
 }
 
+void Selection::draw_at_drag_start(const std::function<void()>& draw)
+{
+    struct Moved
+    {
+        GLVolume*                volume;
+        Geometry::Transformation volume_transform;
+        Geometry::Transformation instance_transform;
+    };
+    std::vector<Moved> moved;
+    for (const auto& [idx, start] : m_cache.volumes_data) {
+        if (idx >= m_volumes->size())
+            continue;
+        GLVolume& v = *(*m_volumes)[idx];
+        if (v.get_volume_transformation() != start.get_volume_transform() ||
+            v.get_instance_transformation() != start.get_instance_transform()) {
+            moved.push_back({&v, v.get_volume_transformation(), v.get_instance_transformation()});
+            v.set_volume_transformation(start.get_volume_transform());
+            v.set_instance_transformation(start.get_instance_transform());
+        }
+    }
+    set_bounding_boxes_dirty();
+    draw();
+    for (const Moved& m : moved) {
+        m.volume->set_volume_transformation(m.volume_transform);
+        m.volume->set_instance_transformation(m.instance_transform);
+    }
+    set_bounding_boxes_dirty();
+}
+
 void Selection::setup_cache()
 {
     if (!m_valid)

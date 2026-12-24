@@ -3342,15 +3342,28 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
     if (m_canvas_type == ECanvasType::CanvasPreview && m_render_preview && m_gcode_viewer.has_data() && _update_preview_interaction())
         scene_dirty = true;
 
+    // A wireframe drag draws the scene once, as it was when the drag began, and moves only boxes over it.
+    if (const bool wireframe_dragging = _is_wireframe_dragging(); wireframe_dragging != m_wireframe_dragging) {
+        m_wireframe_dragging = wireframe_dragging;
+        m_drag_boxes.clear();
+        if (wireframe_dragging)
+            m_selection.draw_at_drag_start([this]() { _collect_drag_boxes(); });
+        m_scene_cache.invalidate();
+        scene_dirty = true;
+    }
+
     // An overlay-only frame reuses the last scene pass. The overlay is rebuilt either way, and drawn
     // below once it is known whether the frame differs from the one on screen.
-    const bool reuse_scene = !scene_dirty && _can_reuse_cached_scene(camera);
+    const bool reuse_scene = (m_wireframe_dragging || !scene_dirty) && _can_reuse_cached_scene(camera);
     // Only frames that redraw the scene are profiled.
     if (!reuse_scene && (_is_render_timings_enabled() || m_frame_profiler.is_averaging()))
         m_frame_profiler.begin_frame();
     Slic3r::ScopeGuard profiler_guard([this]() { m_frame_profiler.end_frame(); });
     if (!reuse_scene) {
-        _render_scene(camera, cnv_size);
+        if (m_wireframe_dragging)
+            m_selection.draw_at_drag_start([this, &camera, &cnv_size]() { _render_scene(camera, cnv_size); });
+        else
+            _render_scene(camera, cnv_size);
         if (!overlay_tick)
             m_render_stats.increment_scene_fps_counter();
     }
@@ -3477,7 +3490,8 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
     m_overlay_dirty |= active_id != ImGui::GetActiveID();
 
     std::optional<size_t> signature;
-    if (_is_frame_skipping_enabled())
+    // The boxes of a wireframe drag move under an overlay that may stay the same.
+    if (_is_frame_skipping_enabled() && !m_wireframe_dragging)
         signature = _overlay_signature(draw_data);
     m_frame_profiler.mark("imgui end");
 
@@ -3487,6 +3501,8 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
             return;
         m_scene_cache.render(m_background);
     }
+    if (m_wireframe_dragging)
+        _render_wireframe_drag();
 
     _render_overlay_toolbars();
     m_frame_profiler.mark("toolbars");
@@ -3666,14 +3682,16 @@ void GLCanvas3D::_render_scene(const Camera& camera, const Size& cnv_size)
         m_frame_profiler.mark("outline");
     }
 
-    _render_sequential_clearance();
+    if (!m_wireframe_dragging)
+        _render_sequential_clearance();
 #if ENABLE_RENDER_SELECTION_CENTER
     _render_selection_center();
 #endif // ENABLE_RENDER_SELECTION_CENTER
     // sidebar hints need to be rendered before the gizmos because the depth buffer
     // could be invalidated by the following gizmo render methods
     _render_selection_sidebar_hints();
-    _render_current_gizmo();
+    if (!m_wireframe_dragging)
+        _render_current_gizmo();
 
 #if ENABLE_RAYCAST_PICKING_DEBUG
     if (m_picking_enabled && !m_mouse.dragging && !m_gizmos.is_dragging() && !m_rectangle_selection.is_dragging())
@@ -3957,6 +3975,8 @@ void GLCanvas3D::reload_scene(bool refresh_immediately, bool force_full_scene_re
         return;
     }
 
+    // The volumes are rebuilt: a wireframe drag starts over from them.
+    m_wireframe_dragging = false;
     m_hover_volume_idxs.clear();
 
     struct ModelVolumeState {
@@ -9847,7 +9867,8 @@ bool GLCanvas3D::_is_scene_cacheable() const
     const GLGizmoBase* gizmo = m_gizmos.get_current();
     const bool cursor_on_layers_bar = is_layers_editing_enabled() && (m_layers_editing.hover_z != -1000.0f ||
         m_layers_editing.bar_rect_contains(*this, (float)m_mouse.position.x(), (float)m_mouse.position.y()));
-    return !is_user_interacting() && (gizmo == nullptr || !gizmo->render_follows_cursor()) && !cursor_on_layers_bar;
+    // A wireframe drag keeps the scene still under the boxes it moves.
+    return (m_wireframe_dragging || !is_user_interacting()) && (gizmo == nullptr || !gizmo->render_follows_cursor()) && !cursor_on_layers_bar;
 }
 
 // Whether the user is holding something that moves the scene: the camera, the navigator, a gizmo,
@@ -10071,7 +10092,112 @@ SceneCache::Key GLCanvas3D::_scene_cache_key(const Camera& camera) const
     const GLGizmoBase* gizmo = m_gizmos.get_current();
     key.gizmo_hover_id = gizmo != nullptr ? gizmo->get_hover_id() : -1;
     key.render_preview = m_render_preview;
+    if (m_wireframe_dragging) {
+        // The dragged volumes move out of sight: neither their sinking nor the depth range that has to hold them,
+        // which is the projection's third row, changes the scene.
+        key.sinking_hover_volume_idxs.clear();
+        key.projection_matrix.matrix().row(2).setZero();
+    }
     return key;
+}
+
+bool GLCanvas3D::_is_wireframe_dragging() const
+{
+    if (m_selection.is_empty() || m_canvas_type == ECanvasType::CanvasPreview || wxGetApp().app_config == nullptr ||
+        !wxGetApp().app_config->get_bool(SETTING_DRAG_AS_WIREFRAME))
+        return false;
+    if (m_mouse.dragging && m_mouse.drag.move_volume_idx != -1)
+        return true;
+    const GLGizmosManager::EType type = m_gizmos.get_current_type();
+    return m_gizmos.is_dragging() &&
+           (type == GLGizmosManager::Move || type == GLGizmosManager::Rotate || type == GLGizmosManager::Scale);
+}
+
+void GLCanvas3D::_collect_drag_boxes()
+{
+    // One box for each selected instance, or for each part where parts are selected.
+    std::map<std::pair<int, int>, size_t> instances;
+    const bool                            parts = m_selection.get_mode() == Selection::Volume;
+    for (unsigned int idx : m_selection.get_volume_idxs()) {
+        const GLVolume&      volume = *m_volumes.volumes[idx];
+        const BoundingBoxf3& box    = volume.transformed_convex_hull_bounding_box();
+        if (!parts) {
+            const auto [it, added] = instances.emplace(std::make_pair(volume.object_idx(), volume.instance_idx()), m_drag_boxes.size());
+            if (!added) {
+                m_drag_boxes[it->second].box.merge(box);
+                continue;
+            }
+        }
+        m_drag_boxes.push_back({idx, box, volume.world_matrix().inverse()});
+    }
+}
+
+void GLCanvas3D::_render_drag_boxes()
+{
+    if (!m_drag_box_model.is_initialized()) {
+        // The edges of the unit cube.
+        GLModel::Geometry init_data;
+        init_data.format = { GLModel::Geometry::EPrimitiveType::Lines, GLModel::Geometry::EVertexLayout::P3 };
+        init_data.reserve_vertices(24);
+        init_data.reserve_indices(24);
+        unsigned int index = 0;
+        for (int axis = 0; axis < 3; ++axis) {
+            for (int corner = 0; corner < 4; ++corner) {
+                Vec3f from          = Vec3f::Zero();
+                from((axis + 1) % 3) = float(corner & 1);
+                from((axis + 2) % 3) = float(corner >> 1);
+                Vec3f to            = from;
+                to(axis)            = 1.f;
+                init_data.add_vertex(from);
+                init_data.add_vertex(to);
+                init_data.add_line(index, index + 1);
+                index += 2;
+            }
+        }
+        m_drag_box_model.init_from(std::move(init_data));
+        m_drag_box_model.set_color({ 25.f / 255.f, 118.f / 255.f, 210.f / 255.f, 1.f });
+    }
+
+#if SLIC3R_OPENGL_ES
+    const bool       thick_lines = true;
+    GLShaderProgram* shader      = wxGetApp().get_shader("dashed_lines");
+#else
+    const bool       thick_lines = OpenGLManager::get_gl_info().is_core_profile();
+    GLShaderProgram* shader      = wxGetApp().get_shader(thick_lines ? "dashed_thick_lines" : "flat");
+    if (!thick_lines)
+        glsafe(::glLineWidth(2.0f * get_scale()));
+#endif // SLIC3R_OPENGL_ES
+    if (shader == nullptr)
+        return;
+
+    const Camera& camera = wxGetApp().plater()->get_camera();
+    shader->start_using();
+    shader->set_uniform("projection_matrix", camera.get_projection_matrix());
+    if (thick_lines) {
+        const std::array<int, 4>& viewport = camera.get_viewport();
+        shader->set_uniform("viewport_size", Vec2d(double(viewport[2]), double(viewport[3])));
+        shader->set_uniform("width", 1.5f);
+        shader->set_uniform("gap_size", 0.0f);
+    }
+    for (const DragBox& drag_box : m_drag_boxes) {
+        if (drag_box.volume_idx >= m_volumes.volumes.size())
+            continue;
+        // The box goes through what the drag did to its volume, so it also turns and stretches.
+        const Transform3d moved = m_volumes.volumes[drag_box.volume_idx]->world_matrix() * drag_box.start_inverse *
+                                  Geometry::translation_transform(drag_box.box.min) * Geometry::scale_transform(drag_box.box.size());
+        shader->set_uniform("view_model_matrix", camera.get_view_matrix() * moved);
+        m_drag_box_model.render();
+    }
+    shader->stop_using();
+}
+
+void GLCanvas3D::_render_wireframe_drag()
+{
+    glsafe(::glClear(GL_DEPTH_BUFFER_BIT));
+    glsafe(::glEnable(GL_DEPTH_TEST));
+    _render_sequential_clearance();
+    _render_drag_boxes();
+    _render_current_gizmo();
 }
 
 bool GLCanvas3D::_can_reuse_cached_scene(const Camera& camera) const

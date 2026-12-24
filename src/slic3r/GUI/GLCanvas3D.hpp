@@ -1085,6 +1085,16 @@ public:
     std::array<unsigned int, 2> m_ssao_texture_size{ { 0, 0 } };
     // The last scene pass, for frames that only rebuild the overlay.
     SceneCache m_scene_cache;
+    // A drag that shows wireframe boxes in place of the selection: see docs/HLSD/wireframe-dragging.md.
+    struct DragBox
+    {
+        unsigned int  volume_idx;   // a volume that moves with the box
+        BoundingBoxf3 box;          // in world coordinates, where the drag began
+        Transform3d   start_inverse; // of that volume's world matrix there
+    };
+    std::vector<DragBox> m_drag_boxes;
+    bool                 m_wireframe_dragging{ false };
+    GLModel              m_drag_box_model;
     SelectionOutline m_selection_outline;
     // Volumes the object passes of this frame drew and collected for outlining after them.
     std::vector<GLVolume*> m_outlined_volumes;
@@ -1742,6 +1752,12 @@ private:
     SceneCache::Key _scene_cache_key(const Camera& camera) const;
     bool _can_reuse_cached_scene(const Camera& camera) const;
     void _capture_scene_cache(const Camera& camera);
+    // Whether the selection is being moved, rotated or scaled with the mouse and is to be shown as boxes meanwhile.
+    bool _is_wireframe_dragging() const;
+    void _collect_drag_boxes();
+    void _render_drag_boxes();
+    // What moves during such a drag, over the scene that stays still.
+    void _render_wireframe_drag();
     void _render_background();
     void _render_bed(const Transform3d& view_matrix, const Transform3d& projection_matrix, bool bottom, bool show_axes);
     // Build the light-space depth shadow map (consumed by gouraud/phong for object & self shadows)

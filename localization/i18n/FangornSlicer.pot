@@ -34136,3 +34136,13 @@ msgstr ""
 #, boost-format
 msgid "Fangorn Slicer %1% is available. Update installs it and opens Fangorn Slicer again."
 msgstr ""
+
+msgid "Drag objects as wireframe boxes"
+msgstr ""
+
+msgid ""
+"While you move, rotate or scale with the mouse, a wireframe box follows it and the object stays in place until you release the button. Makes dragging smoother with detailed models.\n"
+"It is fastest with Reuse the 3D scene while idle turned on.\n"
+"\n"
+"Takes effect immediately."
+msgstr ""

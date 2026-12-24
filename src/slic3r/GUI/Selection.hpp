@@ -352,6 +352,8 @@ public:
     const std::pair<Vec3d, double> get_bounding_sphere() const;
 
     void setup_cache();
+    // Calls draw with every volume where setup_cache() found it, before the drag moved it, then puts them back.
+    void draw_at_drag_start(const std::function<void()>& draw);
     void translate(const Vec3d& displacement, TransformationType transformation_type);
     void move_to_center(const Vec3d& displacement, bool local = false);
     void rotate(const Vec3d& rotation, TransformationType transformation_type);

@@ -39163,3 +39163,19 @@ msgstr "O Fangorn Slicer %1% foi baixado. O Fangorn Slicer vai fechar, instalar 
 #, boost-format
 msgid "Fangorn Slicer %1% is available. Update installs it and opens Fangorn Slicer again."
 msgstr "O Fangorn Slicer %1% está disponível. Atualizar instala a nova versão e abre o Fangorn Slicer de novo."
+
+# AI Translated
+msgid "Drag objects as wireframe boxes"
+msgstr "Arrastar objetos como caixas de arame"
+
+# AI Translated
+msgid ""
+"While you move, rotate or scale with the mouse, a wireframe box follows it and the object stays in place until you release the button. Makes dragging smoother with detailed models.\n"
+"It is fastest with Reuse the 3D scene while idle turned on.\n"
+"\n"
+"Takes effect immediately."
+msgstr ""
+"Ao mover, girar ou redimensionar com o mouse, uma caixa de arame acompanha o movimento e o objeto fica no lugar até você soltar o botão. Deixa o arraste mais fluido em modelos detalhados.\n"
+"Funciona melhor com a opção \"Reutilizar a cena 3D quando ociosa\" ativada.\n"
+"\n"
+"Entra em vigor imediatamente."

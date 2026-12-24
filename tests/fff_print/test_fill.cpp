@@ -3590,7 +3590,9 @@ TEST_CASE("Contour concentric top surfaces print their loops in the fill order",
     // Where it is nearest to the contour, as a loop is deeper at an inner corner than along its sides.
     auto depth = [&slices](const ExtrusionEntity &entity) {
         double nearest = std::numeric_limits<double>::max();
-        for (const Point &p : entity.as_polyline().points)
+        // Named, as MSVC destroys a temporary before the loop when the member it reads is inherited.
+        const Polyline line = entity.as_polyline();
+        for (const Point &p : line.points)
             nearest = std::min(nearest, unscale<double>((p - slices.front().contour.point_projection(p)).cast<double>().norm()));
         return nearest;
     };

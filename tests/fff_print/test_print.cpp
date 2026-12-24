@@ -3749,7 +3749,9 @@ std::string layer_extrusions(const PrintObject &object)
         for (const LayerRegion *layerm : layer->regions())
             for (const ExtrusionEntityCollection *extrusions : { &layerm->perimeters, &layerm->fills })
                 for (const ExtrusionEntity *extrusion : extrusions->flatten().entities) {
-                    for (const Point &point : extrusion->as_polyline().points)
+                    // Named, as MSVC destroys a temporary before the loop when the member it reads is inherited.
+                    const Slic3r::Polyline line = extrusion->as_polyline();
+                    for (const Point &point : line.points)
                         out << point.x() << ',' << point.y() << ' ';
                     out << '\n';
                 }

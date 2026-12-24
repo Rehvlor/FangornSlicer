@@ -1,7 +1,7 @@
 # Description
 
 <!--
-> Please read How to Contribute: https://www.orcaslicer.com/wiki/developer_reference/how_to_contribute
+> Please read How to Contribute: https://github.com/Rehvlor/FangornSlicer/blob/fangorn-slicer/CONTRIBUTING.md
 > Please provide a summary of the changes made in this PR. Include details such as:
   > * What issue does this PR address or fix?
   > * What new features or enhancements does this PR introduce?
@@ -12,7 +12,7 @@
 
 <!--
 > UI changes need before and after screenshots, on each platform you tested.
-> See what each kind of PR needs: https://github.com/OrcaSlicer/OrcaSlicer/blob/main/CONTRIBUTING.md#what-each-kind-of-pr-needs
+> See what each kind of PR needs: https://github.com/Rehvlor/FangornSlicer/blob/fangorn-slicer/CONTRIBUTING.md#what-each-kind-of-pr-needs
 > For other changes, please attach images that can help explain them.
 -->
 
@@ -26,4 +26,4 @@
 > A guide for users on how to download the artifacts from this PR.
 -->
 
-[How to Download Pull Requests Artifacts for Testing](https://www.orcaslicer.com/wiki/how_to_download_pr_artifacts)
+[How to Download Pull Requests Artifacts for Testing](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)

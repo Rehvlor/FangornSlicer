@@ -39158,3 +39158,8 @@ msgstr "Não foi possível salvar a atualização. Verifique se há espaço livr
 #, boost-format
 msgid "Fangorn Slicer %1% was downloaded. Fangorn Slicer now closes, installs it and opens again."
 msgstr "O Fangorn Slicer %1% foi baixado. O Fangorn Slicer vai fechar, instalar a atualização e abrir de novo."
+
+# AI Translated
+#, boost-format
+msgid "Fangorn Slicer %1% is available. Update installs it and opens Fangorn Slicer again."
+msgstr "O Fangorn Slicer %1% está disponível. Atualizar instala a nova versão e abre o Fangorn Slicer de novo."

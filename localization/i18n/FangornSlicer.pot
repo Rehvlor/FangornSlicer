@@ -34132,3 +34132,7 @@ msgstr ""
 #, boost-format
 msgid "Fangorn Slicer %1% was downloaded. Fangorn Slicer now closes, installs it and opens again."
 msgstr ""
+
+#, boost-format
+msgid "Fangorn Slicer %1% is available. Update installs it and opens Fangorn Slicer again."
+msgstr ""

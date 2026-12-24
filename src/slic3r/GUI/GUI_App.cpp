@@ -3659,6 +3659,9 @@ bool GUI_App::on_init_inner()
                     // download, check, close, install and open again. The link still opens the release page.
                     const bool installs = !is_running_in_msix() && !s_update_installer.empty() && can_install_update();
                     if (installs) {
+                        dialog.m_text_up_info->SetLabel(
+                            format_wxstr(_L("Fangorn Slicer %1% is available. Update installs it and opens Fangorn Slicer again."),
+                                         version_info.version_str));
                         dialog.m_button_download->SetLabel(_L("Update"));
                         dialog.Layout();
                     }

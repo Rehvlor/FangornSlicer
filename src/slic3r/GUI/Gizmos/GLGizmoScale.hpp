@@ -36,9 +36,11 @@ class GLGizmoScale3D : public GLGizmoBase
         BoundingBoxf3 box;
         Vec3d pivots[6];// Vec3d constraint_position{Vec3d::Zero()};
         Vec3d local_pivots[6];
-        bool ctrl_down;
+        // Shift held: scale from the centre instead of away from the opposite grabber.
+        bool from_center;
+        double frame{1.};
 
-        StartingData() : scale(Vec3d::Ones()), drag_position(Vec3d::Zero()), ctrl_down(false) { for (int i = 0; i < 5; ++i) { pivots[i] = Vec3d::Zero(); } }
+        StartingData() : scale(Vec3d::Ones()), drag_position(Vec3d::Zero()), from_center(false) { for (int i = 0; i < 5; ++i) { pivots[i] = Vec3d::Zero(); } }
     };
 
     mutable BoundingBoxf3 m_bounding_box;
@@ -47,6 +49,8 @@ class GLGizmoScale3D : public GLGizmoBase
     Vec3d                 m_instance_center{Vec3d::Zero()};
     Vec3d m_scale;
     Vec3d m_offset;
+    // How much the grabbers' box is shrunk about the selection's centre to stay on screen.
+    double m_frame{1.};
     double m_snap_step;
     StartingData m_starting;
 
@@ -57,7 +61,7 @@ class GLGizmoScale3D : public GLGizmoBase
         Vec3d old_v1{ Vec3d::Zero() };
         Vec3d old_v2{ Vec3d::Zero() };
     };
-    std::array<GrabberConnection, 7> m_grabber_connections;
+    std::array<GrabberConnection, 8> m_grabber_connections;
 
     //BBS: add size adjust related
     GizmoObjectManipulation* m_object_manipulation;
@@ -107,6 +111,10 @@ private:
     void do_scale_uniform(const UpdateData& data);
 
     double calc_ratio(const UpdateData& data) const;
+    // A bottom corner dragged with Alt held: the X and Y ratios, each following the mouse on its own.
+    Vec2d calc_ratios_xy(const UpdateData& data) const;
+    // Ctrl held: the ratio snapped to the gizmo's step.
+    double snapped(double ratio) const;
     void   update_grabbers_data();
     void   change_cs_by_selection(); // cs mean Coordinate System
 private:

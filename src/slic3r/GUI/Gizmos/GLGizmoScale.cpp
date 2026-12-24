@@ -5,6 +5,7 @@
 #include "slic3r/GUI/Shortcuts.hpp"
 #include "slic3r/GUI/Plater.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <array>
 #include <cstdlib>
@@ -30,6 +31,7 @@
 #include "libslic3r/Color.hpp"
 #include "libslic3r/Line.hpp"
 #include "slic3r/GUI/Camera.hpp"
+#include "GizmoOnScreen.hpp"
 #include "slic3r/GUI/GLModel.hpp"
 #include "slic3r/GUI/Gizmos/GizmoObjectManipulation.hpp"
 #include "slic3r/GUI/I18N.hpp"
@@ -66,6 +68,7 @@ GLGizmoScale3D::GLGizmoScale3D(GLCanvas3D& parent, const std::string& icon_filen
     m_grabber_connections[4].grabber_indices = { 7, 8 }; 
     m_grabber_connections[5].grabber_indices = { 8, 9 };
     m_grabber_connections[6].grabber_indices = { 9, 6 };
+    m_grabber_connections[7].grabber_indices = { 8, 10 };
 }
 
 const Vec3d &GLGizmoScale3D::get_scale()
@@ -98,8 +101,8 @@ std::string GLGizmoScale3D::get_tooltip() const
         return "Y: " + format(scale.y(), 4) + "%";
     else if (m_hover_id == 4 || m_hover_id == 5 || m_grabbers[4].dragging || m_grabbers[5].dragging)
         return "Z: " + format(scale.z(), 4) + "%";
-    else if (m_hover_id == 6 || m_hover_id == 7 || m_hover_id == 8 || m_hover_id == 9 || 
-        m_grabbers[6].dragging || m_grabbers[7].dragging || m_grabbers[8].dragging || m_grabbers[9].dragging)
+    else if (m_hover_id >= 6 || m_grabbers[6].dragging || m_grabbers[7].dragging || m_grabbers[8].dragging ||
+             m_grabbers[9].dragging || m_grabbers[10].dragging)
     {
         std::string tooltip = "X: " + format(scale.x(), 2) + "%\n";
         tooltip += "Y: " + format(scale.y(), 2) + "%\n";
@@ -154,16 +157,9 @@ void GLGizmoScale3D::enable_ununiversal_scale(bool enable)
 
 bool GLGizmoScale3D::on_init()
 {
-    for (int i = 0; i < 10; ++i)
-    {
+    for (int i = 0; i < 11; ++i)
         m_grabbers.push_back(Grabber());
-    }
 
-    double half_pi = 0.5 * (double)PI;
-
-
-    // BBS
-    m_grabbers[4].enabled = false;
     m_shortcut = Shortcut::GizmoScale;
 
     return true;
@@ -194,7 +190,7 @@ void GLGizmoScale3D::on_set_state() {
 
 static int constraint_id(int grabber_id)
 {
-    static const std::vector<int> id_map = {1, 0, 3, 2, 5, 4, 8, 9, 6, 7};
+    static const std::vector<int> id_map = {1, 0, 3, 2, 5, 4, 8, 9, 6, 7, 6};
     return (0 <= grabber_id && grabber_id < (int) id_map.size()) ? id_map[grabber_id] : -1;
 }
 
@@ -205,7 +201,8 @@ void GLGizmoScale3D::on_start_dragging()
         m_starting.drag_position = grabbers_transform * m_grabbers[m_hover_id].center;
         m_starting.plane_center  = grabbers_transform * m_grabbers[4].center; // plane_center = bottom center
         m_starting.plane_nromal  = (grabbers_transform * m_grabbers[5].center - grabbers_transform * m_grabbers[4].center).normalized();
-        m_starting.ctrl_down = Slic3r::GUI::get_key_state(WXK_CONTROL);
+        m_starting.from_center = Slic3r::GUI::get_key_state(WXK_SHIFT);
+        m_starting.frame         = m_frame;
         m_starting.box           = m_bounding_box;
 
         m_starting.center              = m_center;
@@ -231,11 +228,13 @@ void GLGizmoScale3D::on_start_dragging()
 void GLGizmoScale3D::on_stop_dragging()
 {
     m_parent.do_scale(L("Gizmo-Scale"));
-    m_starting.ctrl_down = false;
+    m_starting.from_center = false;
 }
 
 void GLGizmoScale3D::on_dragging(const UpdateData& data)
 {
+    // As in drawing programs, Shift may be pressed or let go during the drag.
+    m_starting.from_center = Slic3r::GUI::get_key_state(WXK_SHIFT);
     if ((m_hover_id == 0) || (m_hover_id == 1))
         do_scale_along_axis(X, data);
     else if ((m_hover_id == 2) || (m_hover_id == 3))
@@ -252,11 +251,20 @@ void GLGizmoScale3D::update_grabbers_data()
     const auto &[box, box_trafo] = selection.get_bounding_box_in_current_reference_system();
     m_bounding_box               = box;
     m_center                     = box_trafo.translation();
-    m_grabbers_tran.set_matrix(box_trafo);
+    // The grabbers are drawn about a point kept on screen; dragging measures between grabbers, so it is the same there.
+    Transform3d grabbers_matrix   = box_trafo;
+    grabbers_matrix.translation() = gizmo_center_on_screen(m_center);
+    m_grabbers_tran.set_matrix(grabbers_matrix);
     m_instance_center = (selection.is_single_full_instance() || selection.is_single_volume_or_modifier()) ? selection.get_first_volume()->get_instance_offset() : m_center;
 
-    const Vec3d box_half_size   = 0.5 * m_bounding_box.size();
-    bool        ctrl_down     = Slic3r::GUI::get_key_state(WXK_CONTROL);
+    // The grabbers sit on the box, shrunk about its centre when it would span more than half the 3D view, so they
+    // stay on screen. calc_ratio() makes up for the shrinking, so the dragged side still follows the mouse.
+    const double half_diagonal = 0.5 * m_bounding_box.size().norm();
+    m_frame                    = half_diagonal > EPSILON ? std::min(1., 0.5 * max_size_on_screen(m_center) / half_diagonal) : 1.;
+    const Vec3d box_half_size  = 0.5 * m_frame * m_bounding_box.size();
+    // Dragging a grabber scales away from the opposite one, which stays put and is shown in the constrained colour;
+    // with Shift held it scales from the centre instead.
+    const bool  one_sided     = ! Slic3r::GUI::get_key_state(WXK_SHIFT);
 
 
     bool single_instance = selection.is_single_full_instance();
@@ -264,39 +272,44 @@ void GLGizmoScale3D::update_grabbers_data()
 
     // x axis
     m_grabbers[0].center = Vec3d(-(box_half_size.x()), 0.0, -box_half_size.z());
-    m_grabbers[0].color  = (ctrl_down && m_hover_id == 1) ? CONSTRAINED_COLOR : AXES_COLOR[0];
+    m_grabbers[0].color  = (one_sided && m_hover_id == 1) ? CONSTRAINED_COLOR : AXES_COLOR[0];
     m_grabbers[1].center = Vec3d(box_half_size.x(), 0.0, -box_half_size.z());
-    m_grabbers[1].color  = (ctrl_down && m_hover_id == 0) ? CONSTRAINED_COLOR : AXES_COLOR[0];
+    m_grabbers[1].color  = (one_sided && m_hover_id == 0) ? CONSTRAINED_COLOR : AXES_COLOR[0];
     // y axis
     m_grabbers[2].center = Vec3d(0.0, -(box_half_size.y()), -box_half_size.z());
-    m_grabbers[2].color  = (ctrl_down && m_hover_id == 3) ? CONSTRAINED_COLOR : AXES_COLOR[1];
+    m_grabbers[2].color  = (one_sided && m_hover_id == 3) ? CONSTRAINED_COLOR : AXES_COLOR[1];
     m_grabbers[3].center = Vec3d(0.0, box_half_size.y(), -box_half_size.z());
-    m_grabbers[3].color  = (ctrl_down && m_hover_id == 2) ? CONSTRAINED_COLOR : AXES_COLOR[1];
-    // z axis do not show 4
-    m_grabbers[4].center  = Vec3d(0.0, 0.0, -(box_half_size.z()));
-    m_grabbers[4].enabled = false;
+    m_grabbers[3].color  = (one_sided && m_hover_id == 2) ? CONSTRAINED_COLOR : AXES_COLOR[1];
+    // z axis: the bottom grabber grows the selection downwards, the top one upwards
+    m_grabbers[4].center = Vec3d(0.0, 0.0, -(box_half_size.z()));
+    m_grabbers[4].color  = (one_sided && m_hover_id == 5) ? CONSTRAINED_COLOR : AXES_COLOR[2];
 
     m_grabbers[5].center = Vec3d(0.0, 0.0, box_half_size.z());
-    m_grabbers[5].color  = (ctrl_down && m_hover_id == 4) ? CONSTRAINED_COLOR : AXES_COLOR[2];
+    m_grabbers[5].color  = (one_sided && m_hover_id == 4) ? CONSTRAINED_COLOR : AXES_COLOR[2];
     // uniform
     m_grabbers[6].center = Vec3d(-box_half_size.x(), -box_half_size.y(), -box_half_size.z());
-    m_grabbers[6].color  = (ctrl_down && m_hover_id == 8) ? CONSTRAINED_COLOR : GRABBER_UNIFORM_COL;
+    m_grabbers[6].color  = (one_sided && m_hover_id == 8) ? CONSTRAINED_COLOR : GRABBER_UNIFORM_COL;
     m_grabbers[7].center = Vec3d(box_half_size.x(), -box_half_size.y(), -box_half_size.z());
-    m_grabbers[7].color  = (ctrl_down && m_hover_id == 9) ? CONSTRAINED_COLOR : GRABBER_UNIFORM_COL;
+    m_grabbers[7].color  = (one_sided && m_hover_id == 9) ? CONSTRAINED_COLOR : GRABBER_UNIFORM_COL;
     m_grabbers[8].center = Vec3d(box_half_size.x(), box_half_size.y(), -box_half_size.z());
-    m_grabbers[8].color  = (ctrl_down && m_hover_id == 6) ? CONSTRAINED_COLOR : GRABBER_UNIFORM_COL;
+    m_grabbers[8].color  = (one_sided && m_hover_id == 6) ? CONSTRAINED_COLOR : GRABBER_UNIFORM_COL;
     m_grabbers[9].center = Vec3d(-box_half_size.x(), box_half_size.y(), -box_half_size.z());
-    m_grabbers[9].color  = (ctrl_down && m_hover_id == 7) ? CONSTRAINED_COLOR : GRABBER_UNIFORM_COL;
+    m_grabbers[9].color  = (one_sided && m_hover_id == 7) ? CONSTRAINED_COLOR : GRABBER_UNIFORM_COL;
+    // The bottom corners scale X and Y only; the top corner above grabber 8 scales the whole selection.
+    m_grabbers[10].center = Vec3d(box_half_size.x(), box_half_size.y(), box_half_size.z());
+    m_grabbers[10].color  = GRABBER_UNIFORM_COL;
+    if (one_sided && m_hover_id == 10)
+        m_grabbers[6].color = CONSTRAINED_COLOR;
     for (int i = 0; i < 6; ++i) {
         //m_grabbers[i].color       = AXES_COLOR[i / 2];
         m_grabbers[i].hover_color = AXES_HOVER_COLOR[i / 2];
     }
-    for (int i = 6; i < 10; ++i) {
+    for (int i = 6; i < 11; ++i) {
         //m_grabbers[i].color       = GRABBER_UNIFORM_COL;
         m_grabbers[i].hover_color = GRABBER_UNIFORM_HOVER_COL;
     }
 
-    for (int i = 0; i < 10; ++i) {
+    for (int i = 0; i < 11; ++i) {
         m_grabbers[i].matrix = m_grabbers_tran.get_matrix();
     }
 }
@@ -360,6 +373,7 @@ void GLGizmoScale3D::on_render()
         render_grabbers_connection(7, 8, m_grabbers[2].color);
         render_grabbers_connection(8, 9, m_grabbers[0].color);
         render_grabbers_connection(9, 6, m_grabbers[0].color);
+        render_grabbers_connection(8, 10, m_grabbers[10].color);
         shader->stop_using();
     }
 
@@ -448,7 +462,7 @@ void GLGizmoScale3D::do_scale_along_axis(Axis axis, const UpdateData& data)
     if (ratio > 0.0)
     {
         m_scale(axis) = m_starting.scale(axis) * ratio;
-        if (m_starting.ctrl_down && abs(ratio-1.0f)>0.001) {
+        if (!m_starting.from_center && abs(ratio-1.0f)>0.001) {
             double local_offset = 0.5 * (m_scale(axis) - m_starting.scale(axis)) * m_starting.box.size()(axis);
             if (m_hover_id == 2 * axis) {
                 local_offset *= -1.0;
@@ -479,14 +493,26 @@ void GLGizmoScale3D::do_scale_uniform(const UpdateData& data)
     if (ratio > 0.0)
     {
         m_scale = m_starting.scale * ratio;
-        if (m_starting.ctrl_down && abs(ratio-1.0f)>0.001) {
-            m_scale.z() = m_starting.scale.z();
+        if (6 <= m_hover_id && m_hover_id <= 9 && Slic3r::GUI::get_key_state(WXK_ALT)) {
+            // Alt frees a bottom corner's proportions: X and Y each follow the mouse.
+            const Vec2d ratios = calc_ratios_xy(data);
+            m_scale.x()        = m_starting.scale.x() * ratios.x();
+            m_scale.y()        = m_starting.scale.y() * ratios.y();
+            m_scale.z()        = m_starting.scale.z();
+        }
+        if (!m_starting.from_center && (m_scale - m_starting.scale).cwiseAbs().maxCoeff() > 0.001) {
+            // A bottom corner scales X and Y away from the opposite corner; the top corner scales everything away
+            // from the opposite bottom corner.
+            if (m_hover_id != 10)
+                m_scale.z() = m_starting.scale.z();
             double local_offset_x = 0.5 * (m_scale.x() - m_starting.scale.x()) * m_starting.box.size().x();
             double local_offset_y = 0.5 * (m_scale.y() - m_starting.scale.y()) * m_starting.box.size().y();
+            double local_offset_z = 0.5 * (m_scale.z() - m_starting.scale.z()) * m_starting.box.size().z();
             
             Vec3d local_offset_vec = Vec3d::Zero();
             switch (m_hover_id)
             {
+                case 10: { local_offset_vec = Vec3d( local_offset_x,  local_offset_y, local_offset_z); break; }
                 case 6: { local_offset_vec = Vec3d(-local_offset_x, -local_offset_y, 0.0); break; }
                 case 7: { local_offset_vec = Vec3d( local_offset_x, -local_offset_y, 0.0); break; }
                 case 8: { local_offset_vec = Vec3d( local_offset_x,  local_offset_y, 0.0); break; }
@@ -509,17 +535,24 @@ double GLGizmoScale3D::calc_ratio(const UpdateData& data) const
 {
     double ratio = 0.0;
 
-    Vec3d  pivot       = (m_starting.ctrl_down && (m_hover_id < 6)) ? m_starting.constraint_position : m_starting.plane_center; // plane_center = bottom center
+    // Scaling one sided, the default, measures the drag from the grabber that stays put, so the dragged side follows
+    // the mouse. With Shift held the selection scales from the centre, measured from the bottom centre as before;
+    // the bottom grabber sits there, so it measures from the top.
+    Vec3d  pivot       = (!m_starting.from_center || m_hover_id == 4) ? m_starting.constraint_position : m_starting.plane_center; // plane_center = bottom center
     Vec3d starting_vec = m_starting.drag_position - pivot;
     double len_starting_vec = starting_vec.norm();
+    // The distance the grabber stands for on the real box: the grabbers sit on a shrunk copy of it.
+    const double len_real = len_starting_vec / m_starting.frame;
     if (len_starting_vec != 0.0)
     {
         Vec3d mouse_dir = data.mouse_ray.unit_vector();
         Vec3d plane_normal = m_starting.plane_nromal;
-        if (m_hover_id == 5) {
-            // get z-axis moving plane normal
-            Vec3d plane_vec = mouse_dir.cross(m_starting.plane_nromal);
-            plane_normal    = plane_vec.cross(m_starting.plane_nromal);
+        if (m_hover_id == 4 || m_hover_id == 5 || m_hover_id == 10) {
+            // The grabber moves off the bottom plane: drag it in the plane through its direction of travel that
+            // faces the camera.
+            const Vec3d travel    = m_hover_id == 10 ? starting_vec.normalized() : m_starting.plane_nromal;
+            Vec3d       plane_vec = mouse_dir.cross(travel);
+            plane_normal          = plane_vec.cross(travel);
         }
         plane_normal = plane_normal.normalized();
         // finds the intersection of the mouse ray with the plane that the drag point moves
@@ -537,13 +570,43 @@ double GLGizmoScale3D::calc_ratio(const UpdateData& data) const
         // finds projection of the vector along the staring direction
         double proj = inters_vec.dot(starting_vec.normalized());
 
-        ratio = (len_starting_vec + proj) / len_starting_vec;
+        ratio = (len_real + proj) / len_real;
     }
 
-    if (Slic3r::GUI::get_key_state(WXK_SHIFT))
-        ratio = m_snap_step * (double)std::round(ratio / m_snap_step);
+    return snapped(ratio);
+}
 
+double GLGizmoScale3D::snapped(double ratio) const
+{
+    if (ratio > 0.0 && Slic3r::GUI::get_key_state(WXK_CONTROL))
+        ratio = std::max(m_snap_step, m_snap_step * std::round(ratio / m_snap_step));
     return ratio;
+}
+
+Vec2d GLGizmoScale3D::calc_ratios_xy(const UpdateData& data) const
+{
+    // Where the mouse meets the bottom plane, measured along the box's X and Y from the corner that stays put, or
+    // from the bottom centre with Shift held.
+    const Vec3d pivot = m_starting.from_center ? m_starting.plane_center : m_starting.constraint_position;
+    const Vec3d start = m_starting.drag_position - pivot;
+    const Vec3d dir   = data.mouse_ray.unit_vector();
+    if (std::abs(m_starting.plane_nromal.dot(dir)) < 0.05)
+        return Vec2d::Ones();
+    const Vec3d   moved  = GetIntersectionOfRayAndPlane(data.mouse_ray.a, dir, m_starting.drag_position, m_starting.plane_nromal) -
+                           m_starting.drag_position;
+    const Matrix3d axes  = m_grabbers_tran.get_matrix_no_offset().matrix().block<3, 3>(0, 0);
+    Vec2d          ratio = Vec2d::Ones();
+    for (int i = 0; i < 2; ++i) {
+        // The grabber's side of the pivot along this axis, and how far the real box reaches there.
+        Vec3d        axis = axes.col(i).normalized();
+        const double len  = start.dot(axis);
+        if (len < 0.)
+            axis = -axis;
+        const double reach = std::abs(len) / m_starting.frame;
+        if (reach > EPSILON)
+            ratio(i) = snapped((reach + moved.dot(axis)) / reach);
+    }
+    return ratio.cwiseMax(0.01);
 }
 
 } // namespace GUI

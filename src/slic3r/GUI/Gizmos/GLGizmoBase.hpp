@@ -240,6 +240,9 @@ public:
 
 protected:
     float last_input_window_width = 0;
+    // The size, in world units at `center`, of `fraction` of the shorter side of the 3D view. A gizmo kept no bigger
+    // than this around its centre stays on screen however close the camera comes or however large the object is.
+    static double max_size_on_screen(const Vec3d &center, double fraction = 0.5);
     virtual bool on_init() = 0;
     virtual void on_load(cereal::BinaryInputArchive& ar) {}
     virtual void on_save(cereal::BinaryOutputArchive& ar) const {}

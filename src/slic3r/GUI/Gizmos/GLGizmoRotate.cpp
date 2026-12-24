@@ -37,6 +37,7 @@
 #include "libslic3r/Preset.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "slic3r/GUI/Camera.hpp"
+#include "GizmoOnScreen.hpp"
 #include "slic3r/GUI/GLModel.hpp"
 #include "slic3r/GUI/Gizmos/GizmoObjectManipulation.hpp"
 #include "slic3r/GUI/I18N.hpp"
@@ -240,8 +241,12 @@ void GLGizmoRotate::init_data_from_selection(const Selection& selection)
         selection.get_bounding_box_in_reference_system(ECoordinatesType::Local) : selection.get_bounding_box_in_current_reference_system();
     m_bounding_box = box;
     const std::pair<Vec3d, double> sphere = selection.get_bounding_sphere();
-    m_center = sphere.first;
+    // The ring turns the selection about its own centre wherever it is drawn: on screen, as below, when the camera is
+    // close.
+    m_center = gizmo_center_on_screen(sphere.first);
     m_radius = Offset + sphere.second;
+    // The ring and its grabber span at most half the 3D view, so they stay on screen.
+    m_radius = float(std::min<double>(m_radius, 0.5 * max_size_on_screen(m_center) / (1. + GrabberOffset)));
     m_orient_matrix = box_trafo;
     m_orient_matrix.translation() = m_center;
     m_snap_coarse_in_radius = m_radius / 3.0f;

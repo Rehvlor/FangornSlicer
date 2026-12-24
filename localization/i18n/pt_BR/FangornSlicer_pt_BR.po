@@ -39120,3 +39120,11 @@ msgstr "Um flanco que escora uma parede inclinada só a toca nesta quantidade de
 # AI Translated
 msgid "Set a height on leaning walls to edit this setting."
 msgstr "Defina uma altura nas paredes inclinadas para editar esta configuração."
+
+# AI Translated
+msgid "Scale from the center"
+msgstr "Escala a partir do centro"
+
+# AI Translated
+msgid "Free proportions at a bottom corner"
+msgstr "Proporções livres num canto de baixo"

@@ -34103,3 +34103,9 @@ msgstr ""
 
 msgid "Set a height on leaning walls to edit this setting."
 msgstr ""
+
+msgid "Scale from the center"
+msgstr ""
+
+msgid "Free proportions at a bottom corner"
+msgstr ""

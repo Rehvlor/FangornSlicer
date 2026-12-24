@@ -81,8 +81,9 @@ GizmoObjectManipulation::GizmoObjectManipulation(GLCanvas3D& glcanvas)
 
     m_shortcuts_scale = {
         {alt + _L("Left mouse button"),     _L("Part selection")},
-        {shift + _L("Left mouse button"),   _L("Fixed step drag")},
-        {ctrl + _L("Left mouse button"),    _L("Single sided scaling")},
+        {shift + _L("Left mouse button"),   _L("Scale from the center")},
+        {ctrl + _L("Left mouse button"),    _L("Fixed step drag")},
+        {alt + _L("Left mouse button"),     _L("Free proportions at a bottom corner")},
         {_L("Context Menu"),                _L("Toggle Auto-Drop")}
     };
 }

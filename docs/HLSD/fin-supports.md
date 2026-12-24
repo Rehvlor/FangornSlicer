@@ -19,6 +19,8 @@ hides what only normal and tree supports read and shows the fin options; with an
 
 1. **Contacts.** On each layer, the part that steps out over the layer below by more than the threshold angle allows
    needs support, together with what enforcers cover, less what blockers cover.
+   On a gentle slope that part is a strip far thinner than a fin; it is kept, and only specks are dropped, since the
+   fins of the strips stack into the wall under the slope.
 2. **Fins.** Fins lie on a grid of lines along X and Y at the fin spacing, so the fins under a sloped overhang, found
    on many layers, stack into one wall instead of scattering. Each contact region keeps the pieces of the grid lines
    that cross it:

@@ -171,7 +171,13 @@ private:
                     append(need, diff_ex(intersection_ex(slices, enforcers[i]), offset(below, 0.5f * step)));
                 if (m_automatic && i < blockers.size() && !blockers[i].empty())
                     need = diff_ex(need, blockers[i]);
-                contacts[i] = opening_ex(union_ex(need), scaled<float>(0.05));
+                // On a gentle slope each layer steps out past the one below by a strip far thinner than a fin, so
+                // keep thin strips: their fins stack into a wall under the slope. Drop only specks.
+                ExPolygons merged = union_ex(need);
+                merged.erase(std::remove_if(merged.begin(), merged.end(),
+                                            [](const ExPolygon &island) { return island.area() < scaled<double>(0.1) * scaled<double>(0.1); }),
+                             merged.end());
+                contacts[i] = std::move(merged);
             }
         });
         return contacts;
@@ -204,7 +210,7 @@ private:
                 double hi = unscale<double>(piece.back()(axis));
                 if (lo > hi)
                     std::swap(lo, hi);
-                if (hi - lo < 0.05)
+                if (hi - lo < 0.01)
                     continue;
                 Fin fin { line, lo, hi, 0, z_contact };
                 if (!any_piece) {

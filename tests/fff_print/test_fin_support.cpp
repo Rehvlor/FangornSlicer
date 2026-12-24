@@ -33,6 +33,19 @@ TriangleMesh table_mesh()
     return mesh;
 }
 
+// An upside-down cone 20 mm wide at the top and 12 mm tall on a 3 mm column: its underside rises at 31 degrees,
+// so each layer steps out only a little past the one below.
+TriangleMesh inverted_cone_mesh()
+{
+    TriangleMesh cone = make_cone(20., 12.);
+    cone.mirror_z();
+    cone.translate(20.f, 20.f, 14.f);
+    TriangleMesh mesh = make_cylinder(3., 3.);
+    mesh.translate(20.f, 20.f, 0.f);
+    mesh.merge(cone);
+    return mesh;
+}
+
 DynamicPrintConfig fin_config(const char *support_type, std::initializer_list<std::pair<std::string, std::string>> extra = {})
 {
     DynamicPrintConfig config = DynamicPrintConfig::full_print_config();
@@ -131,4 +144,15 @@ TEST_CASE("Manual fins are placed only on support enforcers", "[FinSupport]")
     Print print;
     init_and_process_print({ table_mesh() }, print, fin_config("fin(manual)"));
     CHECK(highest_support_z(print) == 0.);
+}
+
+TEST_CASE("Fins hold a gently sloping underside", "[FinSupport]")
+{
+    Print print;
+    // A 31 degree slope at 0.2 mm layers steps out about 0.33 mm a layer, under 0.1 mm more than a 40 degree threshold allows.
+    init_and_process_print({ inverted_cone_mesh() }, print, fin_config("fin(auto)", { { "support_threshold_angle", "40" } }));
+
+    CHECK(support_area_at(print, 4.) > 0.);
+    // The slope runs from z = 2 at the tip to z = 14 at the rim, and the fins follow it up.
+    CHECK(highest_support_z(print) > 10.);
 }

@@ -89,6 +89,8 @@
 #include <string>
 #include <vector>
 #include <sstream>
+#include <wx/bitmap.h>
+#include <wx/dcbuffer.h>
 #include <wx/dcclient.h>
 #include <wx/chartype.h>
 #include <utility>
@@ -180,7 +182,6 @@
 #include <wx/textctrl.h>
 #include <wx/splash.h>
 #include <wx/weakref.h>
-#include <wx/fontutil.h>
 #include <wx/glcanvas.h>
 #include <wx/utils.h>
 #include <openssl/hmac.h>
@@ -473,6 +474,7 @@ bool is_associate_files(std::wstring extend)
 }
 #endif
 
+// The picture of scripts/make_splash.py, with the version and what is being loaded written over it.
 class SplashScreen : public wxSplashScreen
 {
 public:
@@ -481,7 +483,7 @@ public:
         // is shown. The previous 1500 ms auto-timeout closed the splash long
         // before init finished, leaving the user staring at a frozen blank
         // screen during the slow load_presets / new MainFrame phases.
-        : wxSplashScreen(wxBitmap(FromDIP(wxSize(480,480),nullptr)), wxSPLASH_CENTRE_ON_SCREEN, 0, nullptr, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+        : wxSplashScreen(wxBitmap(splash_size(pos)), wxSPLASH_CENTRE_ON_SCREEN, 0, nullptr, wxID_ANY, wxDefaultPosition, wxDefaultSize,
 #ifdef __APPLE__
             wxBORDER_NONE | wxFRAME_NO_TASKBAR | wxSTAY_ON_TOP
 #else
@@ -492,22 +494,17 @@ public:
 #if defined(__WXGTK__)
         Slic3r::GUI::remove_wayland_titlebar(this);
 #endif
-		
+
         this->SetPosition(pos);
         this->CenterOnScreen();
 
-        scale_font(m_font_version, 1.65f); // only scale this one since it hasnt a preloaded font like Label::Body_24;
-
-        m_bg_color = StateColor::darkModeColorFor(wxColour("#FFFFFF"));
-        m_fg_color = StateColor::darkModeColorFor(wxColour("#6B6A6A"));
-        m_progress_bg_color = StateColor::darkModeColorFor(wxColour("#DFDFDF"));
-        m_progress_fg_color = StateColor::darkModeColorFor(wxColour("#1976D2"));
-        m_progress_h = FromDIP(6);
-        bool dark_mode = m_fg_color != wxColour("#6B6A6A");
-        wxSize sz  = m_window->GetClientSize();
-        BitmapCache bmp_cache;
-        if (wxBitmap* logo = bmp_cache.load_png(dark_mode ? "splash_logo_dark" : "splash_logo", sz.GetWidth(), sz.GetHeight()))
-            m_logo_bmp = *logo;
+        const wxSize sz = m_window->GetClientSize();
+        wxImage picture;
+        if (picture.LoadFile(from_u8(Slic3r::var("splash.png")), wxBITMAP_TYPE_PNG)) {
+            const double scale = m_window->GetContentScaleFactor();
+            picture.Rescale(int(sz.x * scale), int(sz.y * scale), wxIMAGE_QUALITY_HIGH);
+            m_picture = wxBitmap(picture, wxBITMAP_SCREEN_DEPTH, scale);
+        }
 
         m_window->Bind(wxEVT_PAINT, &SplashScreen::OnPaint, this);
         m_window->Refresh();
@@ -516,37 +513,35 @@ public:
 
     void OnPaint(wxPaintEvent& evt)
     {
-        wxPaintDC dc(m_window);
-        wxSize c_sz = m_window->GetClientSize();
+        wxBufferedPaintDC dc(m_window);
+        const wxSize sz = m_window->GetClientSize();
+        // The picture is 1080 high, and so are the measures below.
+        const double k = sz.y / 1080.;
 
-        dc.SetBackground(wxBrush(m_bg_color));
+        dc.SetBackground(wxBrush(wxColour(4, 8, 18)));
         dc.Clear();
-        if (m_logo_bmp.IsOk())
-            dc.DrawBitmap(m_logo_bmp, 0, 0, true);
+        if (m_picture.IsOk())
+            dc.DrawBitmap(m_picture, 0, 0);
 
-        wxRect rc = wxRect(0, 0, c_sz.GetWidth(), 0);
-        dc.SetTextForeground(m_fg_color);
+        wxFont font = Label::Body_16;
+        font.SetPixelSize(wxSize(0, int(36 * k)));
+        dc.SetFont(font);
+        dc.SetTextForeground(wxColour(206, 220, 238));
+        dc.DrawText(m_text_subtitle, int(1070 * k), int(720 * k));
 
-        dc.SetFont(m_font_version);
-        rc.y      = c_sz.GetHeight() * 0.72;
-        rc.height = dc.GetTextExtent(m_text_version).GetHeight();
-        dc.DrawLabel(m_text_version, rc, wxALIGN_CENTER);
+        font.SetPixelSize(wxSize(0, int(26 * k)));
+        dc.SetFont(font);
+        dc.SetTextForeground(wxColour(120, 150, 190));
+        dc.DrawText(m_text_action, int(60 * k), int(1000 * k));
+        dc.DrawText(m_text_version, int(1860 * k) - dc.GetTextExtent(m_text_version).x, int(1000 * k));
 
-        dc.SetFont(m_font_action);
-        rc.y      = c_sz.GetHeight() * 0.85;
-        rc.height = dc.GetTextExtent(m_text_action).GetHeight();
-        dc.DrawLabel(m_text_action, rc, wxALIGN_CENTER);
-
-        const wxRect progress_rc(0, c_sz.GetHeight() - m_progress_h, c_sz.GetWidth(), m_progress_h);
-                
+        const int progress_h = std::max(3, int(8 * k));
         dc.SetPen(*wxTRANSPARENT_PEN);
-        dc.SetBrush(wxBrush(m_progress_bg_color));
-        dc.DrawRectangle(progress_rc);
-
-        const int fill_width = progress_rc.GetWidth() * m_progress * 0.01;
-        if (fill_width > 0) {
-            dc.SetBrush(wxBrush(m_progress_fg_color));
-            dc.DrawRectangle(0, progress_rc.GetTop(), fill_width, m_progress_h);
+        dc.SetBrush(wxBrush(wxColour(20, 40, 80)));
+        dc.DrawRectangle(0, sz.y - progress_h, sz.x, progress_h);
+        if (const int filled = sz.x * m_progress / 100; filled > 0) {
+            dc.SetBrush(wxBrush(wxColour("#2196F3")));
+            dc.DrawRectangle(0, sz.y - progress_h, filled, progress_h);
         }
     }
 
@@ -576,37 +571,21 @@ public:
     // is shown.
     int FilterEvent(wxEvent& /*event*/) override { return wxEventFilter::Event_Skip; }
 
-    void scale_font(wxFont& font, float scale)
+private:
+    // Two fifths of the width of the screen it opens on, in the shape of the picture.
+    static wxSize splash_size(const wxPoint& pos)
     {
-#ifdef __WXMSW__
-        // Workaround for the font scaling in respect to the current active display,
-        // not for the primary display, as it's implemented in Font.cpp
-        // See https://github.com/wxWidgets/wxWidgets/blob/master/src/msw/font.cpp
-        // void wxNativeFontInfo::SetFractionalPointSize(float pointSizeNew)
-        wxNativeFontInfo nfi= *font.GetNativeFontInfo();
-        float pointSizeNew  = scale * font.GetPointSize();
-        nfi.lf.lfHeight     = nfi.GetLogFontHeightAtPPI(pointSizeNew, get_dpi_for_window(this));
-        nfi.pointSize       = pointSizeNew;
-        font = wxFont(nfi);
-#else
-        font.Scale(scale);
-#endif //__WXMSW__
+        const int    display = wxDisplay::GetFromPoint(pos);
+        const wxRect screen  = wxDisplay(display == wxNOT_FOUND ? 0u : unsigned(display)).GetClientArea();
+        const int    width   = std::clamp(screen.width * 2 / 5, 512, 1536);
+        return {width, width * 9 / 16};
     }
 
-private:
-    wxBitmap m_logo_bmp;
-    wxColour m_fg_color;
-    wxColour m_bg_color;
-    wxColour m_progress_bg_color;
-    wxColour m_progress_fg_color;
-
-    wxString m_text_version = GUI_App::format_display_version();
-    wxString m_text_action  = _L("Loading configuration") + dots;
-    int      m_progress     = 0;
-    int      m_progress_h   = 6;
-
-    wxFont m_font_version = Label::Body_16;
-    wxFont m_font_action  = Label::Body_16;
+    wxBitmap m_picture;
+    wxString m_text_subtitle = _L("Slicer for 3D printing");
+    wxString m_text_version  = GUI_App::format_display_version();
+    wxString m_text_action   = _L("Loading configuration") + dots;
+    int      m_progress      = 0;
 };
 
 // Fangorn Slicer comes from OrcaSlicer: at its first start it takes a copy of OrcaSlicer's settings, presets and

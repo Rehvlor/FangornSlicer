@@ -34146,3 +34146,6 @@ msgid ""
 "\n"
 "Takes effect immediately."
 msgstr ""
+
+msgid "Slicer for 3D printing"
+msgstr ""

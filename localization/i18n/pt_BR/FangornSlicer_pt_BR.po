@@ -39179,3 +39179,7 @@ msgstr ""
 "Funciona melhor com a opção \"Reutilizar a cena 3D quando ociosa\" ativada.\n"
 "\n"
 "Entra em vigor imediatamente."
+
+# AI Translated
+msgid "Slicer for 3D printing"
+msgstr "Fatiador para impressão 3D"

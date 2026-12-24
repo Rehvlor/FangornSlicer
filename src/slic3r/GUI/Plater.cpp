@@ -23634,6 +23634,17 @@ void Plater::paste_from_clipboard()
 }
 
 //BBS: add clone
+void Plater::clone_and_arrange()
+{
+    if (is_selection_empty())
+        return;
+    Ops::CloneObjectsArgs clone;
+    clone.targets.from_selection = true;
+    clone.count                  = 1;
+    clone.arrange                = true;
+    Ops::clone_objects(clone);
+}
+
 void Plater::clone_selection()
 {
     if (is_selection_empty())

@@ -39128,3 +39128,7 @@ msgstr "Escala a partir do centro"
 # AI Translated
 msgid "Free proportions at a bottom corner"
 msgstr "Proporções livres num canto de baixo"
+
+# AI Translated
+msgid "Clone selected and arrange the plate"
+msgstr "Clonar a seleção e organizar a placa"

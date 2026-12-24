@@ -465,6 +465,9 @@ class GLCanvas3D
             Point start_position_2D{ Invalid_2D_Point };
             Vec3d start_position_3D{ Invalid_3D_Point };
             int move_volume_idx{ -1 };
+            // The drag started with the right button on an object: dropping it leaves the object where it was and puts
+            // a copy where it was dropped, as drawing programs do.
+            bool clone_on_drop{ false };
             bool move_requires_threshold{ false };
             Point move_start_threshold_position_2D{ Invalid_2D_Point };
             Point camera_start_position_2D{ Invalid_2D_Point };

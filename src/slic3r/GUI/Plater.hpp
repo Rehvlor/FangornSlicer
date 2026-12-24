@@ -915,6 +915,8 @@ public:
     void paste_from_clipboard();
     //BBS: add clone logic
     void clone_selection();
+    // One copy of each selected object, then the current plate arranged, without the Clone dialog.
+    void clone_and_arrange();
     void center_selection();
     void drop_selection();
     void search(bool plater_is_active, Preset::Type  type, wxWindow *tag, TextInput *etag, wxWindow *stag);

@@ -34109,3 +34109,6 @@ msgstr ""
 
 msgid "Free proportions at a bottom corner"
 msgstr ""
+
+msgid "Clone selected and arrange the plate"
+msgstr ""

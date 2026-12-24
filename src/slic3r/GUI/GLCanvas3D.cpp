@@ -5027,6 +5027,10 @@ bool GLCanvas3D::handle_shortcut(const KeyChord& chord)
     case Shortcut::DeleteAll:      post_event(SimpleEvent(EVT_GLTOOLBAR_DELETE_ALL)); break;
     case Shortcut::CloneSelected:  post_event(SimpleEvent(EVT_GLTOOLBAR_CLONE)); break;
     case Shortcut::AddInstance:    post_event(Event<int>(EVT_GLCANVAS_INCREASE_INSTANCES, +1)); break;
+    case Shortcut::CloneAndArrange:
+        if (m_canvas_type == CanvasView3D && !m_gizmos.is_running())
+            wxGetApp().plater()->clone_and_arrange();
+        break;
     case Shortcut::RemoveInstance: post_event(Event<int>(EVT_GLCANVAS_INCREASE_INSTANCES, -1)); break;
     case Shortcut::TogglePrintable: post_event(SimpleEvent(EVT_GLCANVAS_PRINTABLE)); break;
     case Shortcut::ReloadFromDisk:
@@ -6094,6 +6098,31 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
                     }
                 }
 
+                if (!m_hover_volume_idxs.empty() && evt.RightDown() && m_moving_enabled && m_mouse.drag.move_volume_idx == -1 &&
+                    m_canvas_type == CanvasView3D && !any_gizmo_active && !evt.CmdDown() && !evt.AltDown() && !evt.ShiftDown()) {
+                    // A right drag on an object drags a copy of it; a right click without moving still opens the menu.
+                    const int volume_idx = get_first_hover_volume_idx();
+                    if (!m_volumes.volumes[volume_idx]->is_wipe_tower && !m_selection.is_any_connector()) {
+                        const Selection::IndicesList before = m_selection.get_volume_idxs();
+                        m_selection.add(volume_idx, !m_selection.contains_volume(volume_idx), true);
+                        if (before != m_selection.get_volume_idxs()) {
+                            m_gizmos.refresh_on_off_state();
+                            post_event(SimpleEvent(EVT_GLCANVAS_OBJECT_SELECT));
+                        }
+                        if (m_selection.get_mode() == Selection::Instance && !m_selection.is_wipe_tower()) {
+                            m_mouse.drag.move_volume_idx                  = volume_idx;
+                            m_mouse.drag.clone_on_drop                    = true;
+                            m_mouse.drag.move_requires_threshold          = true;
+                            m_mouse.drag.move_start_threshold_position_2D = pos;
+                            m_selection.setup_cache();
+                            m_mouse.drag.start_position_3D = _mouse_to_3d(pos);
+                            m_sequential_print_clearance_first_displacement = true;
+                            m_moving = true;
+                            if (!has_mouse_capture())
+                                m_canvas->CaptureMouse();
+                        }
+                    }
+                }
                 if (!m_hover_volume_idxs.empty()) {
                     if (evt.LeftDown() && m_moving_enabled && m_mouse.drag.move_volume_idx == -1) {
                         // Only accept the initial position, if it is inside the volume bounding box.
@@ -6132,7 +6161,8 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
             m_dirty = true;
         }
     }
-    else if (evt.Dragging() && evt.LeftIsDown() && m_mouse.drag.move_volume_idx != -1 && m_layers_editing.state == LayersEditing::Unknown) {
+    else if (evt.Dragging() && (evt.LeftIsDown() || (evt.RightIsDown() && m_mouse.drag.clone_on_drop)) && m_mouse.drag.move_volume_idx != -1 &&
+             m_layers_editing.state == LayersEditing::Unknown) {
         if (m_canvas_type != ECanvasType::CanvasAssembleView) {
 
             if (!has_mouse_capture()) // ORCA keep tracking mouse position while drag active and cursor not in window bounds
@@ -6352,6 +6382,21 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
             m_layers_editing.state = LayersEditing::Unknown;
             _stop_timer();
             m_layers_editing.accept_changes(*this);
+        }
+        else if (m_mouse.drag.move_volume_idx != -1 && m_mouse.dragging && m_mouse.drag.clone_on_drop) {
+            // Put the object back, then drop a copy of it where it was dragged.
+            const Vec3d dropped = m_selection.get_bounding_box().center();
+            TransformationType trafo_type;
+            trafo_type.set_relative();
+            m_selection.translate(Vec3d::Zero(), trafo_type);
+            if (m_selection.clone(1)) {
+                m_selection.setup_cache();
+                Vec3d offset = dropped - m_selection.get_bounding_box().center();
+                offset.z()   = 0.;
+                m_selection.translate(offset, trafo_type);
+                do_move(L("Move object"));
+            }
+            post_event(SimpleEvent(EVT_GLCANVAS_MOUSE_DRAGGING_FINISHED));
         }
         else if (m_mouse.drag.move_volume_idx != -1 && m_mouse.dragging) {
             do_move(L("Move object"));
@@ -7299,6 +7344,7 @@ void GLCanvas3D::mouse_up_cleanup()
     m_moving = false;
     m_camera_movement = false;
     m_mouse.drag.move_volume_idx = -1;
+    m_mouse.drag.clone_on_drop   = false;
     m_mouse.set_start_position_3D_as_invalid();
     m_mouse.set_start_position_2D_as_invalid();
     m_mouse.set_camera_start_position_2D_as_invalid();

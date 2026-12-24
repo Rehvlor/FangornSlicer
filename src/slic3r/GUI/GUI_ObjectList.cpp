@@ -1943,6 +1943,7 @@ bool ObjectList::dispatch_shortcut(Shortcut shortcut)
     case Shortcut::Redo:            redo(); break;
     case Shortcut::CloneSelected:   clone(); break;
     case Shortcut::AddInstance:     increase_instances(); break;
+    case Shortcut::CloneAndArrange: wxGetApp().plater()->clone_and_arrange(); break;
     case Shortcut::RemoveInstance:  decrease_instances(); break;
     case Shortcut::TogglePrintable: toggle_printable_state(); break;
     case Shortcut::ToggleAutoDrop:  toggle_auto_drop(); break;

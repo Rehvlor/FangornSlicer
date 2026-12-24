@@ -15,6 +15,10 @@
 #include "slic3r/GUI/Widgets/Button.hpp"
 #include "slic3r/GUI/Widgets/StateColor.hpp"
 #include "slic3r/GUI/Widgets/StateHandler.hpp"
+#include "slic3r/GUI/wxExtensions.hpp"
+#include <string>
+#include <wx/bitmap.h>
+#include <wx/image.h>
 
 wxDEFINE_EVENT(wxEVT_TAB_SEL_CHANGING, wxCommandEvent);
 wxDEFINE_EVENT(wxEVT_TAB_SEL_CHANGED, wxCommandEvent);
@@ -35,6 +39,8 @@ END_EVENT_TABLE()
 #define TAB_BUTTON_PADDING_X 3
 #define TAB_BUTTON_PADDING_Y 2
 #define TAB_BUTTON_PADDING TAB_BUTTON_PADDING_X, TAB_BUTTON_PADDING_Y
+#define TAB_ICON_SIZE 20
+#define TAB_ICON_PADDING 6, 3
 
 TabCtrl::TabCtrl(wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style)
     : StaticBox(parent, id, pos, size, style)
@@ -86,8 +92,11 @@ void TabCtrl::Unselect() { SelectItem(-1); }
 
 void TabCtrl::Rescale()
 {
-    for (auto& b : btns)
-        b->Rescale();
+    for (size_t i = 0; i < btns.size(); ++i) {
+        if (!items[i].icon.empty())
+            updateButton(i);
+        btns[i]->Rescale();
+    }
     relayout();
 }
 
@@ -111,6 +120,7 @@ int TabCtrl::AppendItem(const wxString& item, int image, int selImage, void* cli
     btn->SetCornerRadius(0);
     btn->SetPaddingSize({TAB_BUTTON_PADDING});
     btns.push_back(btn);
+    items.push_back({item, {}, {}});
     if (btns.size() > 1)
         sizer->GetItem(sizer->GetItemCount() - 1)->SetMinSize({0, 0});
     sizer->Add(btn, 0, wxALIGN_CENTER_VERTICAL);
@@ -140,6 +150,7 @@ bool TabCtrl::DeleteItem(int item)
     Button* btn = btns[item];
     btn->Destroy();
     btns.erase(btns.begin() + item);
+    items.erase(items.begin() + item);
     sizer->Remove(item * 2);
     if (btns.size() > 1)
         sizer->GetItem(sizer->GetItemCount() - 1)->SetMinSize({0, 0});
@@ -160,6 +171,7 @@ void TabCtrl::DeleteAllItems()
     sizer->Clear(true);
     sizer->AddSpacer(10);
     btns.clear();
+    items.clear();
     if (sel >= 0) {
         sel = -1;
         sendTabCtrlEvent();
@@ -168,13 +180,60 @@ void TabCtrl::DeleteAllItems()
 
 unsigned int TabCtrl::GetCount() const { return btns.size(); }
 
-wxString TabCtrl::GetItemText(unsigned int item) const { return item < btns.size() ? btns[item]->GetLabel() : wxString{}; }
+wxString TabCtrl::GetItemText(unsigned int item) const { return item < items.size() ? items[item].text : wxString{}; }
 
 void TabCtrl::SetItemText(unsigned int item, wxString const& value)
 {
     if (item >= btns.size())
         return;
-    btns[item]->SetLabel(value);
+    if (items[item].text == value)
+        return;
+    items[item].text = value;
+    updateButton(item);
+}
+
+void TabCtrl::SetItemIcon(unsigned int item, const std::string& icon)
+{
+    if (item >= btns.size() || items[item].icon == icon)
+        return;
+    items[item].icon = icon;
+    if (icon.empty()) {
+        btns[item]->SetIcon(wxNullBitmap);
+        btns[item]->SetPaddingSize({TAB_BUTTON_PADDING});
+        btns[item]->UnsetToolTip();
+    }
+    updateButton(item);
+    relayout();
+}
+
+void TabCtrl::SetItemIconTint(unsigned int item, const wxColour& tint)
+{
+    if (item >= btns.size() || items[item].icon_tint == tint)
+        return;
+    items[item].icon_tint = tint;
+    if (!items[item].icon.empty())
+        updateButton(item);
+}
+
+void TabCtrl::updateButton(unsigned int item)
+{
+    Button*     btn = btns[item];
+    const Item& it  = items[item];
+    if (it.icon.empty()) {
+        btn->SetLabel(it.text);
+        return;
+    }
+    wxBitmap bitmap = create_scaled_bitmap(it.icon, this, TAB_ICON_SIZE);
+    if (it.icon_tint.IsOk()) {
+        wxImage image = bitmap.ConvertToImage();
+        image.SetRGB(wxRect(image.GetSize()), it.icon_tint.Red(), it.icon_tint.Green(), it.icon_tint.Blue());
+        bitmap = wxBitmap(image, wxBITMAP_SCREEN_DEPTH, bitmap.GetScaleFactor());
+    }
+    btn->SetLabel({});
+    btn->SetIconSpacing(0);
+    btn->SetPaddingSize(FromDIP(wxSize(TAB_ICON_PADDING)));
+    btn->SetIcon(bitmap);
+    btn->SetToolTip(it.text);
 }
 
 void TabCtrl::SetItemBitmap(unsigned int item, const wxBitmap& bitmap)

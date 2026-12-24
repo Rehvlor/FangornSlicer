@@ -454,6 +454,7 @@ public:
     //BBS: reactive preset combo box
     void        reactive_preset_combo_box();
 	void        rebuild_page_tree();
+    void            set_page_item_colour(int item, const wxColour& colour);
     void		update_btns_enabling();
     // Select a new preset, possibly delete the current one.
     bool select_preset(std::string preset_name = "", bool delete_current = false, const std::string &last_selected_ph_printer_name = "", bool force_select = false, bool force_no_transfer = false);

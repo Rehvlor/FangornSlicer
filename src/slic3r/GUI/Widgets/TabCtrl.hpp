@@ -12,13 +12,24 @@
 #include <wx/string.h>
 #include "slic3r/GUI/Widgets/StateColor.hpp"
 #include <wx/dc.h>
+#include <wx/colour.h>
+#include <string>
 
 wxDECLARE_EVENT(wxEVT_TAB_SEL_CHANGING, wxCommandEvent);
 wxDECLARE_EVENT(wxEVT_TAB_SEL_CHANGED, wxCommandEvent);
 
 class TabCtrl : public StaticBox
 {
+    // What a tab says, and the icon that stands for it if it has one.
+    struct Item
+    {
+        wxString    text;
+        std::string icon;
+        wxColour    icon_tint;
+    };
+
     std::vector<Button*> btns;
+    std::vector<Item>    items; // one for each of btns
     wxImageList* images = nullptr;
     wxBoxSizer* sizer   = nullptr;
 
@@ -55,6 +66,10 @@ public:
     // The button that shows tab `item`, or null.
     Button* GetItemButton(unsigned int item) const { return item < btns.size() ? btns[item] : nullptr; }
     void SetItemText(unsigned int item, wxString const& value);
+    // Shows the tab as an icon of resources/images, with its text as the tooltip. An empty name shows the text.
+    void SetItemIcon(unsigned int item, const std::string& icon);
+    // Paints the tab's icon in one colour. An invalid colour gives it its own colours back.
+    void SetItemIconTint(unsigned int item, const wxColour& tint);
     void SetItemBitmap(unsigned int item, const wxBitmap& bitmap);
 
     // Show/hide the small "has selection" dot next to a tab's text.
@@ -85,6 +100,8 @@ private:
 #endif
 
     void relayout();
+    // Puts the text or the icon of a tab on its button.
+    void updateButton(unsigned int item);
 
     void buttonClicked(wxCommandEvent& event);
     void keyDown(wxKeyEvent& event);

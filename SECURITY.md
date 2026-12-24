@@ -5,12 +5,12 @@ Reporting Security Bugs
 
 ## To report a security bug, please follow these guidelines:
 
-  * Email Security Bugs:
-        Send an email to the lead maintainer at softfeverever@gmail.com.
-        Include the word "SECURITY" in the subject line of your email.
+  * Report Privately on GitHub:
+        Open a [private vulnerability report](https://github.com/Rehvlor/FangornSlicer/security/advisories/new). Only the maintainers can see it.
+        Please do not report security bugs in a public issue.
 
   * Response Times:
-        The lead maintainer will acknowledge receipt of your email within one week (7 days).
+        The lead maintainer will acknowledge receipt of your report within one week (7 days).
         A detailed response will follow within 48 hours, outlining the next steps for handling your report.
         After the initial reply, the security team will keep you informed about the progress toward a fix and any announcements.
 
@@ -24,6 +24,7 @@ Reporting Security Bugs
 
   * Third-Party Modules:
         Report security issues in third-party modules to the respective maintainer of those modules.
+        If the bug is also in OrcaSlicer, which FangornSlicer is based on, please report it to OrcaSlicer too.
 
 ## Security Disclosure Guidelines
 

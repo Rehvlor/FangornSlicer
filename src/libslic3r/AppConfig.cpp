@@ -59,9 +59,8 @@ using namespace nlohmann;
 
 namespace Slic3r {
 
-// Fangorn Slicer has no version server of its own yet: OrcaSlicer's would offer OrcaSlicer's releases. Empty turns the
-// check off; a URL in the settings (version_check_url) still turns it on.
-static const std::string VERSION_CHECK_URL = "";
+// Fangorn Slicer's releases on GitHub. The settings' version_check_url overrides it; empty there keeps this one.
+static const std::string VERSION_CHECK_URL = "https://api.github.com/repos/Rehvlor/FangornSlicer/releases";
 static const std::string PROFILE_UPDATE_URL = "https://check-version.orcaslicer.com/profile";
 
 constexpr const char* CONFIG_ORCA_UPDATER_URL = "orca_updater_url";

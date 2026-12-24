@@ -34112,3 +34112,23 @@ msgstr ""
 
 msgid "Clone selected and arrange the plate"
 msgstr ""
+
+msgid "Update Fangorn Slicer"
+msgstr ""
+
+msgid "The update could not be downloaded. Check the internet connection and try again."
+msgstr ""
+
+#, boost-format
+msgid "Downloading Fangorn Slicer %1%…"
+msgstr ""
+
+msgid "The downloaded update is damaged and was not installed. Try again later."
+msgstr ""
+
+msgid "The update could not be saved. Check that the disk has free space and try again."
+msgstr ""
+
+#, boost-format
+msgid "Fangorn Slicer %1% was downloaded. Fangorn Slicer now closes, installs it and opens again."
+msgstr ""

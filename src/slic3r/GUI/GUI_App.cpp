@@ -29,6 +29,7 @@
 #include <boost/algorithm/string/split.hpp>
 #include <boost/algorithm/string/classification.hpp>
 #include <boost/algorithm/string/replace.hpp>
+#include <boost/algorithm/string/predicate.hpp>
 #include <boost/algorithm/string/case_conv.hpp>
 #include <boost/assert/source_location.hpp>
 #include <boost/algorithm/string/trim.hpp>
@@ -245,6 +246,7 @@
 //BBS: DailyTip and UserGuide Dialog
 #include "WebGuideDialog.hpp"
 #include "ReleaseNote.hpp"
+#include "AppUpdate.hpp"
 #include "PrivacyUpdateDialog.hpp"
 #include "ModelMall.hpp"
 #include "HintNotification.hpp"
@@ -355,6 +357,10 @@ struct StaticBambuLib
 
 namespace Slic3r {
 namespace GUI {
+
+// The installer of the release the last check found, read on the version check's thread and then on the main thread.
+static UpdateInstaller s_update_installer;
+
 
 class MainFrame;
 
@@ -3024,6 +3030,7 @@ int GUI_App::OnExit()
         BOOST_LOG_TRIVIAL(error) << "Failed to clean up encrypt bbl network log file";
     }
 
+    run_pending_update();
     return wxApp::OnExit();
 }
 
@@ -3648,9 +3655,22 @@ bool GUI_App::on_init_inner()
                     if (evt.GetInt() != 0) {
                         dialog.m_button_skip_version->Hide();
                     }
+                    // Where the release has an installer for this install, its button installs the update itself:
+                    // download, check, close, install and open again. The link still opens the release page.
+                    const bool installs = !is_running_in_msix() && !s_update_installer.empty() && can_install_update();
+                    if (installs) {
+                        dialog.m_button_download->SetLabel(_L("Update"));
+                        dialog.Layout();
+                    }
                     switch (dialog.ShowModal())
                     {
                     case wxID_YES:
+                        if (installs) {
+                            download_and_install_update(this->mainframe, version_info.version_str, s_update_installer);
+                            break;
+                        }
+                        [[fallthrough]];
+                    case wxID_OPEN:
                         // Store builds get updates from the Microsoft Store, not the GitHub release page.
                         if (is_running_in_msix())
                             open_ms_store_product_page();
@@ -6782,7 +6802,9 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
         detect_updater_os_info()
     };
 
-    const std::string query_string = build_updater_query(query);
+    // GitHub's release list takes no query: send it no install id or system details.
+    const bool        github       = boost::starts_with(version_check_url, "https://api.github.com/");
+    const std::string query_string = github ? std::string() : build_updater_query(query);
     if (!query_string.empty()) {
         const bool has_query = version_check_url.find('?') != std::string::npos;
         if (!has_query)
@@ -6828,6 +6850,8 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
             std::string best_release_url;
             std::string best_release_content;
             std::string best_pre_content;
+            UpdateInstaller best_pre_installer;
+            UpdateInstaller best_release_installer;
 
             auto consider_release = [&](const boost::property_tree::ptree& node) {
                 auto tag_opt = node.get_optional<std::string>("tag_name");
@@ -6851,6 +6875,7 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
                         best_pre        = tag_version;
                         best_pre_url    = html_url;
                         best_pre_content = body_copy;
+                        best_pre_installer = find_update_installer(node);
                         best_pre_valid  = true;
                     }
                 } else {
@@ -6858,6 +6883,7 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
                         best_release         = tag_version;
                         best_release_url     = html_url;
                         best_release_content = body_copy;
+                        best_release_installer = find_update_installer(node);
                         best_release_valid   = true;
                     }
                 }
@@ -6880,6 +6906,7 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
                 best_pre        = best_release;
                 best_pre_url    = best_release_url;
                 best_pre_content = best_release_content;
+                best_pre_installer = best_release_installer;
                 best_pre_valid  = true;
             }
 
@@ -6903,6 +6930,7 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
             version_info.version_str   = prefer_release ? best_release.to_string_sf() : best_pre.to_string_sf();
             version_info.description   = prefer_release ? best_release_content : best_pre_content;
             version_info.force_upgrade = false;
+            s_update_installer         = prefer_release ? best_release_installer : best_pre_installer;
 
             wxCommandEvent* evt = new wxCommandEvent(EVT_SLIC3R_VERSION_ONLINE);
             evt->SetString((prefer_release ? best_release : best_pre).to_string());

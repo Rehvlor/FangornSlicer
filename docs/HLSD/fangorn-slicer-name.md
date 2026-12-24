@@ -15,8 +15,8 @@ because other programs, older files or the license depend on them.
 - **Settings.** At its first start the program copies OrcaSlicer's folder (`%APPDATA%\OrcaSlicer` and the like) into its
   own and renames `OrcaSlicer.conf`; OrcaSlicer's folder is not touched (`migrate_orcaslicer_datadir` in `GUI_App.cpp`).
 - **Links.** Addresses of OrcaSlicer's wiki, site and repository stay, since that is where their pages are. Bug reports
-  and beta downloads go to this fork's repository. The version check is off (`VERSION_CHECK_URL` is empty): OrcaSlicer's
-  server would offer OrcaSlicer's releases.
+  and beta downloads go to this fork's repository (`Rehvlor/FangornSlicer`), and the version check reads its releases
+  instead of OrcaSlicer's server, which would offer OrcaSlicer's releases (see [app-updates.md](app-updates.md)).
 - **Credits and licence.** Copyright lines and the About dialog's history name OrcaSlicer, as the AGPL requires of a
   derived work.
 - **Profiles and dependencies.** Printer profiles (`resources/profiles`), third-party sources and the prebuilt

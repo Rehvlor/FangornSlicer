@@ -319,7 +319,7 @@ TroubleshootDialog::TroubleshootDialog()
         };
 
         // Fangorn Slicer's own issues, not OrcaSlicer's.
-        wxString url = "https://github.com/Rehvlor/OrcaSlicer/issues/new?template=bug_report.yml";
+        wxString url = "https://github.com/Rehvlor/FangornSlicer/issues/new?template=bug_report.yml";
         wxString os = GetOStype();
         if(!os.IsEmpty())
             url += "&os_type=%22" + os +"%22";

@@ -1094,6 +1094,12 @@ public:
     };
     std::vector<DragBox> m_drag_boxes;
     bool                 m_wireframe_dragging{ false };
+    // Whether every object is drawn as its box because the view is moving, see the same document.
+    bool                 m_view_as_boxes{ false };
+    // Until when a view change with no duration of its own, as a wheel step, counts as moving.
+    std::chrono::time_point<std::chrono::steady_clock> m_view_moving_until{};
+    // Whether the frame that puts the objects back once that time is up is still owed.
+    bool                 m_view_settle_pending{ false };
     GLModel              m_drag_box_model;
     SelectionOutline m_selection_outline;
     // Volumes the object passes of this frame drew and collected for outlining after them.
@@ -1756,6 +1762,13 @@ private:
     bool _is_wireframe_dragging() const;
     void _collect_drag_boxes();
     void _render_drag_boxes();
+    // Whether the view is moving over a scene heavy enough to be shown as boxes meanwhile.
+    bool _is_view_as_boxes();
+    void _render_view_boxes();
+    // Keeps the boxes for a moment after a view change that no held button spans.
+    void _hold_view_boxes();
+    // Draws the unit cube's edges through each transform, in its color.
+    void _render_boxes(const std::vector<std::pair<Transform3d, ColorRGBA>>& boxes);
     // What moves during such a drag, over the scene that stays still.
     void _render_wireframe_drag();
     void _render_background();

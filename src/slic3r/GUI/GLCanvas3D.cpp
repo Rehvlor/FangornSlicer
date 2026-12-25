@@ -3352,6 +3352,11 @@ void GLCanvas3D::_render_frame(bool scene_dirty, bool only_init)
         scene_dirty = true;
     }
 
+    if (const bool view_as_boxes = _is_view_as_boxes(); view_as_boxes != m_view_as_boxes) {
+        m_view_as_boxes = view_as_boxes;
+        scene_dirty     = true;
+    }
+
     // An overlay-only frame reuses the last scene pass. The overlay is rebuilt either way, and drawn
     // below once it is known whether the frame differs from the one on screen.
     const bool reuse_scene = (m_wireframe_dragging || !scene_dirty) && _can_reuse_cached_scene(camera);
@@ -3620,13 +3625,18 @@ void GLCanvas3D::_render_scene(const Camera& camera, const Size& cnv_size)
         m_frame_profiler.mark("plates");
         //BBS: add outline logic
         // Depth pass for object-on-object and self shadows; consumed by the gouraud shader below.
-        _render_shadows(camera.get_view_matrix(), camera.get_projection_matrix());
+        if (!m_view_as_boxes)
+            _render_shadows(camera.get_view_matrix(), camera.get_projection_matrix());
         m_frame_profiler.mark("shadows");
-        _render_objects(GLVolumeCollection::ERenderType::Opaque, !m_gizmos.is_running());
-        _render_below_plate_volumes();
+        if (m_view_as_boxes)
+            _render_view_boxes();
+        else {
+            _render_objects(GLVolumeCollection::ERenderType::Opaque, !m_gizmos.is_running());
+            _render_below_plate_volumes();
+        }
         m_frame_profiler.mark("objects");
         // Collision previews follow the same visibility rule as the bed.
-        const bool show_exclusion_intersections = m_show_bed &&
+        const bool show_exclusion_intersections = m_show_bed && !m_view_as_boxes &&
             (!m_main_toolbar.is_enabled() ||
              (gizmo_type != GLGizmosManager::FdmSupports && gizmo_type != GLGizmosManager::Seam &&
               gizmo_type != GLGizmosManager::MmSegmentation && gizmo_type != GLGizmosManager::FuzzySkin &&
@@ -3634,10 +3644,12 @@ void GLCanvas3D::_render_scene(const Camera& camera, const Size& cnv_size)
         if (show_exclusion_intersections)
             wxGetApp().plater()->get_partplate_list().render_exclusion_volume_intersections(
                 camera.get_view_matrix(), camera.get_projection_matrix());
-        _render_sla_slices();
-        _render_selection();
-        _render_objects(GLVolumeCollection::ERenderType::Transparent, !m_gizmos.is_running());
-        _render_wireframe_overlay();
+        if (!m_view_as_boxes) {
+            _render_sla_slices();
+            _render_selection();
+            _render_objects(GLVolumeCollection::ERenderType::Transparent, !m_gizmos.is_running());
+            _render_wireframe_overlay();
+        }
         m_frame_profiler.mark("transparent");
         _render_selection_outline();
         m_frame_profiler.mark("outline");
@@ -3668,15 +3680,21 @@ void GLCanvas3D::_render_scene(const Camera& camera, const Size& cnv_size)
         //if (m_show_world_axes) {
         //    m_axes.render();
         //}
-        _render_objects(GLVolumeCollection::ERenderType::Opaque, !m_gizmos.is_running());
-        _render_selection();
+        if (m_view_as_boxes)
+            _render_view_boxes();
+        else {
+            _render_objects(GLVolumeCollection::ERenderType::Opaque, !m_gizmos.is_running());
+            _render_selection();
+        }
         //_render_bed(camera.get_view_matrix(), camera.get_projection_matrix(), !camera.is_looking_downward(), show_axes);
         _render_plane();
         //BBS: add outline logic insteadof selection under assemble view
         //_render_selection();
         // BBS: add outline logic
-        _render_objects(GLVolumeCollection::ERenderType::Transparent, !m_gizmos.is_running());
-        _render_wireframe_overlay();
+        if (!m_view_as_boxes) {
+            _render_objects(GLVolumeCollection::ERenderType::Transparent, !m_gizmos.is_running());
+            _render_wireframe_overlay();
+        }
         m_frame_profiler.mark("objects");
         _render_selection_outline();
         m_frame_profiler.mark("outline");
@@ -4743,7 +4761,7 @@ void GLCanvas3D::bind_event_handlers()
 #endif
                 ImGui::SetWindowFocus(nullptr);
                 // a drag cut short never sees its button release, which would leave the reduced set drawn
-                if (m_canvas_type == CanvasPreview && m_mouse.dragging && m_gcode_viewer.is_reduced_detail())
+                if (m_mouse.dragging && (m_view_as_boxes || (m_canvas_type == CanvasPreview && m_gcode_viewer.is_reduced_detail())))
                     mouse_up_cleanup();
                 // nor does the navigator's, whose flag holds for as long as the button is known to be down
                 m_navigator_dragging = false;
@@ -4761,7 +4779,7 @@ void GLCanvas3D::bind_event_handlers()
                         down = false;
                 }
                 // a drag cut short never sees its button release, which would leave the solid model drawn
-                if (m_canvas_type == CanvasPreview && m_mouse.dragging && m_gcode_viewer.is_reduced_detail())
+                if (m_mouse.dragging && (m_view_as_boxes || (m_canvas_type == CanvasPreview && m_gcode_viewer.is_reduced_detail())))
                     mouse_up_cleanup();
                 if (m_navigator_dragging) {
                     m_navigator_dragging = false;
@@ -4837,6 +4855,8 @@ void GLCanvas3D::on_idle(wxIdleEvent& evt)
     bool mouse3d_controller_applied = _is_shown_on_screen()
         && wxGetApp().plater()->get_mouse3d_controller().apply(wxGetApp().plater()->get_camera());
     m_dirty |= mouse3d_controller_applied;
+    if (mouse3d_controller_applied)
+        _hold_view_boxes();
     m_overlay_dirty |= wxGetApp().plater()->get_notification_manager()->update_notifications(*this);
     auto gizmo = wxGetApp().plater()->get_view3D_canvas3D()->get_gizmos_manager().get_current();
     if (gizmo != nullptr) m_dirty |= gizmo->update_items_state();
@@ -4856,6 +4876,17 @@ void GLCanvas3D::on_idle(wxIdleEvent& evt)
         }
         else // the timer fired early
             schedule_extra_frame(static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(m_preview_interaction_until - now).count()) + 1);
+    }
+
+    // likewise for the objects a moving view showed as boxes
+    if (m_view_settle_pending) {
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= m_view_moving_until) {
+            m_view_settle_pending = false;
+            m_dirty = true;
+        }
+        else
+            schedule_extra_frame(static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(m_view_moving_until - now).count()) + 1);
     }
 
     if (!m_dirty && !m_overlay_dirty)
@@ -5430,6 +5461,7 @@ void GLCanvas3D::on_mouse_wheel(wxMouseEvent& evt)
         }
         return;
     }
+    _hold_view_boxes();
     // Calculate the zoom delta and apply it to the current zoom factor
     double direction_factor = wxGetApp().app_config->get_bool("reverse_mouse_wheel_zoom") ? -1.0 : 1.0;
     auto delta = direction_factor * (double)evt.GetWheelRotation() / (double)evt.GetWheelDelta();
@@ -5605,6 +5637,7 @@ void GLCanvas3D::on_gesture(wxGestureEvent &evt)
             camera.rotate_on_sphere(-rotate, 0, rotate_limit);
         camera.auto_type(Camera::EType::Perspective);
     }
+    _hold_view_boxes();
     m_dirty = true;
 }
 
@@ -10132,7 +10165,7 @@ void GLCanvas3D::_collect_drag_boxes()
     }
 }
 
-void GLCanvas3D::_render_drag_boxes()
+void GLCanvas3D::_render_boxes(const std::vector<std::pair<Transform3d, ColorRGBA>>& boxes)
 {
     if (!m_drag_box_model.is_initialized()) {
         // The edges of the unit cube.
@@ -10155,7 +10188,6 @@ void GLCanvas3D::_render_drag_boxes()
             }
         }
         m_drag_box_model.init_from(std::move(init_data));
-        m_drag_box_model.set_color({ 25.f / 255.f, 118.f / 255.f, 210.f / 255.f, 1.f });
     }
 
 #if SLIC3R_OPENGL_ES
@@ -10179,16 +10211,100 @@ void GLCanvas3D::_render_drag_boxes()
         shader->set_uniform("width", 1.5f);
         shader->set_uniform("gap_size", 0.0f);
     }
-    for (const DragBox& drag_box : m_drag_boxes) {
-        if (drag_box.volume_idx >= m_volumes.volumes.size())
-            continue;
-        // The box goes through what the drag did to its volume, so it also turns and stretches.
-        const Transform3d moved = m_volumes.volumes[drag_box.volume_idx]->world_matrix() * drag_box.start_inverse *
-                                  Geometry::translation_transform(drag_box.box.min) * Geometry::scale_transform(drag_box.box.size());
-        shader->set_uniform("view_model_matrix", camera.get_view_matrix() * moved);
+    for (const auto& [transform, color] : boxes) {
+        shader->set_uniform("view_model_matrix", camera.get_view_matrix() * transform);
+        m_drag_box_model.set_color(color);
         m_drag_box_model.render();
     }
     shader->stop_using();
+}
+
+static Transform3d unit_cube_to_box(const BoundingBoxf3& box)
+{
+    return Geometry::translation_transform(box.min) * Geometry::scale_transform(box.size());
+}
+
+static const ColorRGBA SELECTED_BOX_COLOR{ 25.f / 255.f, 118.f / 255.f, 210.f / 255.f, 1.f };
+static const ColorRGBA BOX_COLOR{ 0.5f, 0.5f, 0.5f, 1.f };
+
+void GLCanvas3D::_render_drag_boxes()
+{
+    std::vector<std::pair<Transform3d, ColorRGBA>> boxes;
+    for (const DragBox& drag_box : m_drag_boxes) {
+        // The box goes through what the drag did to its volume, so it also turns and stretches.
+        if (drag_box.volume_idx < m_volumes.volumes.size())
+            boxes.emplace_back(m_volumes.volumes[drag_box.volume_idx]->world_matrix() * drag_box.start_inverse * unit_cube_to_box(drag_box.box),
+                               SELECTED_BOX_COLOR);
+    }
+    _render_boxes(boxes);
+}
+
+void GLCanvas3D::_hold_view_boxes()
+{
+    m_view_moving_until = std::chrono::steady_clock::now() + std::chrono::milliseconds(300);
+}
+
+bool GLCanvas3D::_is_view_as_boxes()
+{
+    // Fewer triangles than this draw fast enough that hiding the objects would only disturb.
+    static constexpr size_t HEAVY_SCENE_TRIANGLES = 1000000;
+
+    if (m_canvas_type == ECanvasType::CanvasPreview || m_design_canvas || wxGetApp().app_config == nullptr ||
+        !wxGetApp().app_config->get_bool(SETTING_VIEW_AS_WIREFRAME))
+        return false;
+    // The other tools work on the surface of the object, which has to stay in sight. A dragged object does too,
+    // unless it is dragged as a box, and then the scene under it is already still.
+    const GLGizmosManager::EType type = m_gizmos.get_current_type();
+    if ((type != GLGizmosManager::Undefined && type != GLGizmosManager::Move && type != GLGizmosManager::Rotate && type != GLGizmosManager::Scale) ||
+        is_layers_editing_enabled() || m_gizmos.is_dragging() || m_rectangle_selection.is_dragging() ||
+        (m_mouse.dragging && m_mouse.drag.move_volume_idx != -1))
+        return false;
+
+    const auto now               = std::chrono::steady_clock::now();
+    const bool navigator_turning = (m_navigator_dragging && GImGui != nullptr && ImGui::GetIO().MouseDown[0]) || m_navigator_animating;
+    const bool held              = (m_camera_movement && m_mouse.dragging) || navigator_turning;
+    if (!held && now >= m_view_moving_until)
+        return false;
+
+    size_t indices = 0;
+    for (const GLVolume* volume : m_volumes.volumes)
+        if (volume->is_active)
+            indices += volume->model.indices_count();
+    if (indices / 3 < HEAVY_SCENE_TRIANGLES)
+        return false;
+
+    if (!held) {
+        m_view_settle_pending = true;
+        schedule_extra_frame(static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(m_view_moving_until - now).count()) + 1);
+    }
+    return true;
+}
+
+void GLCanvas3D::_render_view_boxes()
+{
+    struct InstanceBox
+    {
+        BoundingBoxf3 box;
+        bool          selected{ false };
+    };
+    std::map<std::pair<int, int>, InstanceBox> instances;
+    for (const GLVolume* volume : m_volumes.volumes) {
+        // The volumes _render_objects() would draw, less the modifiers, which only mark a region.
+        if (!volume->is_active || volume->is_modifier || (volume->is_wipe_tower && m_canvas_type == ECanvasType::CanvasAssembleView) ||
+            (!m_render_sla_auxiliaries && volume->composite_id.volume_id < 0))
+            continue;
+        InstanceBox& instance = instances[{ volume->object_idx(), volume->instance_idx() }];
+        instance.box.merge(volume->transformed_convex_hull_bounding_box());
+        instance.selected |= volume->selected;
+    }
+
+    std::vector<std::pair<Transform3d, ColorRGBA>> boxes;
+    boxes.reserve(instances.size());
+    for (const auto& [id, instance] : instances)
+        if (instance.box.defined)
+            boxes.emplace_back(unit_cube_to_box(instance.box), instance.selected ? SELECTED_BOX_COLOR : BOX_COLOR);
+    glsafe(::glEnable(GL_DEPTH_TEST));
+    _render_boxes(boxes);
 }
 
 void GLCanvas3D::_render_wireframe_drag()

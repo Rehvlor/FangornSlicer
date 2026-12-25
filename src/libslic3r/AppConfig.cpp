@@ -335,6 +335,9 @@ void AppConfig::set_defaults()
     if (get(SETTING_DRAG_AS_WIREFRAME).empty())
         set_bool(SETTING_DRAG_AS_WIREFRAME, false);
 
+    if (get(SETTING_VIEW_AS_WIREFRAME).empty())
+        set_bool(SETTING_VIEW_AS_WIREFRAME, false);
+
     // The getter already defaults, parses and clamps; write back what it resolves to.
     set(SETTING_PLUGIN_PAGES_VISIBLE_COUNT, std::to_string(get_plugin_pages_visible_count()));
 

@@ -510,6 +510,11 @@ std::vector<Preference> build_table()
                   "until you release the button. Makes dragging smoother with detailed models.\n"
                   "It is fastest with Reuse the 3D scene while idle turned on.\n\n"
                   "Takes effect immediately.")});
+    t.checkbox(SETTING_VIEW_AS_WIREFRAME, L("Show wireframe boxes while the view moves"),
+               {L("While you rotate, pan or zoom the view, objects are shown as wireframe boxes and come back when the view stops. "
+                  "Makes moving around heavy scenes smoother.\n"
+                  "Only applies to scenes with a million triangles or more, and not while a painting or cutting tool is open.\n\n"
+                  "Takes effect immediately.")});
     t.checkbox(SETTING_OPENGL_SHOW_FPS_OVERLAY, L("Show FPS overlay"),
                {L("Displays rendering counts in the top-right corner of the viewport."),
                 L("FPS: frames presented to the screen per second."),

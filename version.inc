@@ -8,7 +8,7 @@ if(NOT DEFINED BBL_INTERNAL_TESTING)
 set(BBL_INTERNAL_TESTING "0")
 endif()
 # The program's own version: what users see, and what the installer and the updates go by.
-set(FANGORN_VERSION "1.1.1")
+set(FANGORN_VERSION "1.1.2")
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)\\.([0-9]+)"
        FANGORN_VERSION_MATCH ${FANGORN_VERSION})
 set(FANGORN_VERSION_MAJOR ${CMAKE_MATCH_1})

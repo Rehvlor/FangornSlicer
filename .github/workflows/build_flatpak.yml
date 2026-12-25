@@ -206,12 +206,12 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: FangornSlicer-Linux-flatpak_${{ env.ver }}_${{ matrix.variant.arch }}.flatpak
-        path: '/__w/OrcaSlicer/OrcaSlicer/FangornSlicer-Linux-flatpak_${{ env.ver }}_${{ matrix.variant.arch }}.flatpak'
+        path: '/__w/FangornSlicer/FangornSlicer/FangornSlicer-Linux-flatpak_${{ env.ver }}_${{ matrix.variant.arch }}.flatpak'
     - name: Deploy Flatpak to nightly release
       if: github.repository == 'OrcaSlicer/OrcaSlicer' && github.ref == 'refs/heads/main'
       uses: ./.github/actions/deploy-nightly
       with:
-        asset_path: /__w/OrcaSlicer/OrcaSlicer/FangornSlicer-Linux-flatpak_${{ env.ver }}_${{ matrix.variant.arch }}.flatpak
+        asset_path: /__w/FangornSlicer/FangornSlicer/FangornSlicer-Linux-flatpak_${{ env.ver }}_${{ matrix.variant.arch }}.flatpak
         asset_name: FangornSlicer-Linux-flatpak_nightly_${{ matrix.variant.arch }}.flatpak
     # The asset is /app (the exes link it at runtime) plus the build tree
     # slimmed to what ctest needs.

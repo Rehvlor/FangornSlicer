@@ -220,7 +220,7 @@ jobs:
         shell: bash
         # The bundle was already packed from resources/, so the caches have to be
         # installed into it here; the source tree keeps its JSONs for later jobs.
-        run: ./scripts/build_preset_cache.sh -b build/${{ inputs.arch }} build/${{ inputs.arch }}/OrcaSlicer/OrcaSlicer.app/Contents/Resources/profiles
+        run: ./scripts/build_preset_cache.sh -b build/${{ inputs.arch }} build/${{ inputs.arch }}/FangornSlicer/FangornSlicer.app/Contents/Resources/profiles
 
       # A pull request builds no universal app (build_all.yml), so each arch it
       # builds ships as its own DMG; every other run packs the bundle for the
@@ -235,7 +235,7 @@ jobs:
           dmg_dir=${{ github.workspace }}/build/${{ inputs.arch }}/FangornSlicer_dmg
           mkdir -p "$dmg_dir"
           rm -rf "$dmg_dir"/*
-          cp -R ${{ github.workspace }}/build/${{ inputs.arch }}/OrcaSlicer/OrcaSlicer.app "$dmg_dir/"
+          cp -R ${{ github.workspace }}/build/${{ inputs.arch }}/FangornSlicer/FangornSlicer.app "$dmg_dir/"
           ln -sfn /Applications "$dmg_dir/Applications"
           create_dmg "FangornSlicer" "$dmg_dir" FangornSlicer_Mac_${{ inputs.arch }}_${{ env.ver }}.dmg
 
@@ -349,7 +349,7 @@ jobs:
             sign --verbose "$app"
             codesign --verify --deep --strict --verbose=2 "$app"
           }
-          sign_app "${{ github.workspace }}/build/universal/OrcaSlicer/OrcaSlicer.app"
+          sign_app "${{ github.workspace }}/build/universal/FangornSlicer/FangornSlicer.app"
           # Sign FangornSlicer_profile_validator.app if it exists
           if [ -f "${{ github.workspace }}/build/universal/FangornSlicer/FangornSlicer_profile_validator.app/Contents/MacOS/FangornSlicer_profile_validator" ]; then
             sign_app "${{ github.workspace }}/build/universal/FangornSlicer/FangornSlicer_profile_validator.app"
@@ -358,7 +358,7 @@ jobs:
           # Create main FangornSlicer DMG without the profile validator helper
           mkdir -p ${{ github.workspace }}/build/universal/FangornSlicer_dmg
           rm -rf ${{ github.workspace }}/build/universal/FangornSlicer_dmg/*
-          cp -R ${{ github.workspace }}/build/universal/OrcaSlicer/OrcaSlicer.app ${{ github.workspace }}/build/universal/FangornSlicer_dmg/
+          cp -R ${{ github.workspace }}/build/universal/FangornSlicer/FangornSlicer.app ${{ github.workspace }}/build/universal/FangornSlicer_dmg/
           ln -sfn /Applications ${{ github.workspace }}/build/universal/FangornSlicer_dmg/Applications
           create_dmg "FangornSlicer" ${{ github.workspace }}/build/universal/FangornSlicer_dmg FangornSlicer_Mac_universal_${{ env.ver }}.dmg
           codesign --deep --force --verbose --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$CERTIFICATE_ID" FangornSlicer_Mac_universal_${{ env.ver }}.dmg
@@ -392,7 +392,7 @@ jobs:
           source ${{ github.workspace }}/scripts/create_dmg.sh
           mkdir -p ${{ github.workspace }}/build/universal/FangornSlicer_dmg
           rm -rf ${{ github.workspace }}/build/universal/FangornSlicer_dmg/*
-          cp -R ${{ github.workspace }}/build/universal/OrcaSlicer/OrcaSlicer.app ${{ github.workspace }}/build/universal/FangornSlicer_dmg/
+          cp -R ${{ github.workspace }}/build/universal/FangornSlicer/FangornSlicer.app ${{ github.workspace }}/build/universal/FangornSlicer_dmg/
           ln -sfn /Applications ${{ github.workspace }}/build/universal/FangornSlicer_dmg/Applications
           create_dmg "FangornSlicer" ${{ github.workspace }}/build/universal/FangornSlicer_dmg FangornSlicer_Mac_universal_${{ env.ver }}.dmg
           

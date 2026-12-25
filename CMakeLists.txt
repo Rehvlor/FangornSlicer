@@ -1383,10 +1383,10 @@ configure_file(${LIBDIR}/dev-utils/platform/unix/fhs.hpp.in ${LIBDIR_BIN}/dev-ut
 
 set (CPACK_PACKAGE_NAME "FangornSlicer")
 set (CPACK_PACKAGE_VENDOR "SoftFever")
-set (CPACK_PACKAGE_VERSION_MAJOR "${ORCA_VERSION_MAJOR}")
-set (CPACK_PACKAGE_VERSION_MINOR "${ORCA_VERSION_MINOR}")
-set (CPACK_PACKAGE_VERSION_PATCH "${ORCA_VERSION_PATCH}")
-set (CPACK_PACKAGE_FILE_NAME "FangornSlicer_Windows_Installer_V${SoftFever_VERSION}")
+set (CPACK_PACKAGE_VERSION_MAJOR "${FANGORN_VERSION_MAJOR}")
+set (CPACK_PACKAGE_VERSION_MINOR "${FANGORN_VERSION_MINOR}")
+set (CPACK_PACKAGE_VERSION_PATCH "${FANGORN_VERSION_PATCH}")
+set (CPACK_PACKAGE_FILE_NAME "FangornSlicer_Windows_Installer_V${FANGORN_VERSION}")
 # Suffix the Windows installer with its target arch so the x64 and arm64 builds
 # produce distinct filenames (matches ARCH_SUFFIX in build_orca.yml). Same
 # CMAKE_SYSTEM_PROCESSOR mapping used by fangornslicer_copy_dlls() above.

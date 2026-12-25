@@ -11,6 +11,10 @@ release with the highest version in its tag (a leading `v` dropped), stable or p
 only" says, and shows the new-version dialog when that is newer than the running build. GitHub gets no query: the
 install id and system details that `build_updater_query()` adds for other servers are not sent there.
 
+The program has its own version, `FANGORN_VERSION` in `version.inc`, which the release tags follow. `SoftFever_VERSION`
+beside it is the OrcaSlicer version it follows: projects, presets, settings and plugins carry that one, so that files
+keep being compared with OrcaSlicer's. The first release, `v2.5.4-Dev`, went by OrcaSlicer's number and is skipped.
+
 ## What a release must hold
 
 For the dialog to install the update, a release carries the Windows installer as an asset named

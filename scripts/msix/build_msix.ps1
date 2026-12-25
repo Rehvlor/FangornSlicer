@@ -22,11 +22,11 @@ $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 
-# MSIX version = MAJOR.MINOR.PATCH.0 from the SoftFever_VERSION semver triplet
+# MSIX version = MAJOR.MINOR.PATCH.0 from the FANGORN_VERSION semver triplet
 # (Store requires the revision field to be 0).
 $versionContent = Get-Content (Join-Path $repoRoot 'version.inc') -Raw
-if ($versionContent -notmatch 'set\(SoftFever_VERSION "(\d+)\.(\d+)\.(\d+)') {
-    throw "Could not parse SoftFever_VERSION from version.inc"
+if ($versionContent -notmatch 'set\(FANGORN_VERSION "(\d+)\.(\d+)\.(\d+)') {
+    throw "Could not parse FANGORN_VERSION from version.inc"
 }
 $msixVersion = "$($Matches[1]).$($Matches[2]).$($Matches[3]).0"
 Write-Output "MSIX version: $msixVersion"

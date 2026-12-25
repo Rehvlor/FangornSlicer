@@ -77,7 +77,7 @@ esac
 # ---------- version & commit ----------
 cd "$PROJECT_ROOT"
 
-VER_PURE=$(grep 'set(SoftFever_VERSION' version.inc | cut -d '"' -f2)
+VER_PURE=$(grep 'set(FANGORN_VERSION' version.inc | cut -d '"' -f2)
 if [ -z "$VER_PURE" ]; then
     echo "Error: could not extract version from version.inc" >&2
     exit 1

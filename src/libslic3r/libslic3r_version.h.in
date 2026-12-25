@@ -4,6 +4,9 @@
 #define SLIC3R_APP_NAME "@SLIC3R_APP_NAME@"
 #define SLIC3R_APP_KEY "@SLIC3R_APP_KEY@"
 #define SLIC3R_VERSION "@SLIC3R_VERSION@"
+// The program's own version, for users, installers and updates.
+#define FANGORN_VERSION "@FANGORN_VERSION@"
+// The OrcaSlicer version it follows, for projects, presets, settings and plugins.
 #define SoftFever_VERSION "@SoftFever_VERSION@"
 #define SLIC3R_BUILD_ID "@SLIC3R_BUILD_ID@"
 //#define SLIC3R_RC_VERSION "@SLIC3R_VERSION@"

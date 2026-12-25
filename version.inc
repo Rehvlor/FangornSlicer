@@ -7,6 +7,16 @@ set(SLIC3R_APP_KEY "FangornSlicer")
 if(NOT DEFINED BBL_INTERNAL_TESTING)
 set(BBL_INTERNAL_TESTING "0")
 endif()
+# The program's own version: what users see, and what the installer and the updates go by.
+set(FANGORN_VERSION "1.1.0")
+string(REGEX MATCH "^([0-9]+)\\.([0-9]+)\\.([0-9]+)"
+       FANGORN_VERSION_MATCH ${FANGORN_VERSION})
+set(FANGORN_VERSION_MAJOR ${CMAKE_MATCH_1})
+set(FANGORN_VERSION_MINOR ${CMAKE_MATCH_2})
+set(FANGORN_VERSION_PATCH ${CMAKE_MATCH_3})
+
+# The OrcaSlicer version this one follows. Projects, presets, settings and plugins carry it and are compared by it, so
+# it goes up only with OrcaSlicer's and never back.
 set(SoftFever_VERSION "2.5.4-Dev")
 string(REGEX MATCH "^([0-9]+)\\.([0-9]+)\\.([0-9]+)"
        SoftFever_VERSION_MATCH ${SoftFever_VERSION})

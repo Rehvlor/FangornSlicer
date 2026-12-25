@@ -2833,7 +2833,7 @@ void GUI_App::init_app_config()
     set_log_path_and_level(log_filename, 3);
 #endif
 
-    BOOST_LOG_TRIVIAL(info) << boost::format("gui mode, Current FangornSlicer Version %1% build %2%") % SoftFever_VERSION % build_commit_label;
+    BOOST_LOG_TRIVIAL(info) << boost::format("gui mode, Current FangornSlicer Version %1% build %2%") % FANGORN_VERSION % build_commit_label;
 
     //BBS: remove GCodeViewer as seperate APP logic
 	if (!app_config)
@@ -6590,7 +6590,7 @@ std::string detect_updater_os_info()
 
 std::string detect_updater_version()
 {
-    return SoftFever_VERSION;
+    return FANGORN_VERSION;
 }
 
 std::string detect_updater_iid(AppConfig* config)
@@ -6823,7 +6823,7 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
             boost::property_tree::read_json(json_stream, root);
 
             std::regex matcher("[0-9]+\\.[0-9]+(\\.[0-9]+)*(-[A-Za-z0-9]+)?(\\+[A-Za-z0-9]+)?");
-            Semver    current_version = get_version(SoftFever_VERSION, matcher);
+            Semver    current_version = get_version(FANGORN_VERSION, matcher);
             Semver    best_pre(0, 0, 0);
             Semver    best_release(0, 0, 0);
             bool      best_pre_valid = false;
@@ -6846,6 +6846,9 @@ void GUI_App::check_new_version_sf(bool show_tips, int by_user)
 
                 Semver tag_version = get_version(tag, matcher);
                 if (!tag_version.valid())
+                    return;
+                // The first release went by OrcaSlicer's number; it is older than 1.1.0, not newer.
+                if (tag == "2.5.4-Dev")
                     return;
 
                 const bool is_prerelease = node.get_optional<bool>("prerelease").get_value_or(false);
@@ -7190,7 +7193,7 @@ std::string GUI_App::format_display_version()
 {
     if (!version_display.empty()) return version_display;
 
-    version_display = SoftFever_VERSION;
+    version_display = FANGORN_VERSION;
     return version_display;
 }
 

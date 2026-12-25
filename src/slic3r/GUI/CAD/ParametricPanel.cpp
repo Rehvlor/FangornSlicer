@@ -237,13 +237,13 @@ private:
         return true;
     }
     HANDLE m_to{ INVALID_HANDLE_VALUE }, m_from{ INVALID_HANDLE_VALUE }, m_process{ nullptr };
+    bool   m_stop{ false };
 #endif
     std::thread             m_reader, m_writer, m_watch;
     std::mutex              m_mutex;
     std::condition_variable m_wake;
     std::deque<std::string> m_queue;
     std::atomic<bool>       m_connected{ false }, m_reader_done{ false };
-    bool                    m_stop{ false };
 };
 
 // ---- Panel ------------------------------------------------------------------------------------

@@ -52,9 +52,9 @@ The [OrcaSlicer wiki](https://www.orcaslicer.com/wiki) also applies to most of F
 
 📥 **[Download FangornSlicer from its releases page](https://github.com/Rehvlor/FangornSlicer/releases)**
 
-Installers are published for Windows x64 only. On macOS and Linux, build FangornSlicer from source.
+Packages are published for Windows x64, Linux (AppImage and Flatpak, x86_64 and aarch64) and macOS 12 or later (universal). The Linux and macOS packages pass the automatic tests but have not been tried in real use yet, and the macOS app is not signed by Apple; the release page says how to open it.
 
-# How to install
+# How to install on Windows
 
 1. Download the file `FangornSlicer_Windows_Installer_*.exe` from the [releases page](https://github.com/Rehvlor/FangornSlicer/releases).
 2. Run it. The installer is not code signed, so Windows SmartScreen may show a warning. The `.sha256` file beside it holds the SHA-256 to check the download against.

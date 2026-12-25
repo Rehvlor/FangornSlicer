@@ -114,8 +114,8 @@ Hell`, then `Add Models`, `Paste` and `Show Labels`.
 
 **Scenario: rows of the object list**
 
-It starts with the Add Cube action's cube and the sidebar's Global/Objects switch on Objects (`widget_set_value
-{target: {class: "SwitchButton", label: "Process"}, value: true}`). The start is checked: `objects()` is `Cube: Cube
+It starts with the Add Cube action's cube and the sidebar's Global/Plate/Objects switch on Objects (`widget_set_value
+{target: {class: "Button", label: "Objects"}, value: true}`). The start is checked: `objects()` is `Cube: Cube
 part`, printable, on plate 0.
 
 | # | Step | Checked after |
@@ -225,7 +225,7 @@ The list is the plate type's, which the sidebar shows only for a Bambu Lab print
 type, its default `High Temp Plate`. The scenario runs last and starts with `start(c)`, compared with `{printer:
 KLIPPER, process: KLIPPER_STD, filaments: [GENERIC_PLA]}`; then `settings_set {type: "printer", values:
 {support_multi_bed_types: "1"}}`, an unsaved edit of the printer that the next `start()` discards; the sidebar's
-Global/Objects switch on Global, as `start()` leaves it, so that the sidebar shows one plate type list; and the plate
+Global/Plate/Objects switch on Global, as `start()` leaves it, so that the sidebar shows one plate type list; and the plate
 type set with `project_set_settings {values: {curr_bed_type: "Cool Plate"}}`, since the plate type the switch finds is
 stored state (see **To settle**). The start is checked: the project's `curr_bed_type` is `Cool Plate`.
 

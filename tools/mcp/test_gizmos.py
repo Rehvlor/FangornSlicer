@@ -1158,6 +1158,13 @@ class GizmosTest:
     def canvas_input(self):
         s = "canvas input"
         self.start(s)
+        self.t.equal(f"{s} 0: an empty plate: the toolbar item before", self.toolbar("layersediting"),
+                     {"enabled": False, "pressed": False})
+        self.t.refused(f"{s} 0: an empty plate: a click on the disabled item is refused",
+                       lambda: self.c.call("widget_click", target={"gltoolbar": "layersediting"}),
+                       words="is disabled")
+        self.t.equal(f"{s} 0: an empty plate: the toolbar item after", self.toolbar("layersediting"),
+                     {"enabled": False, "pressed": False})
         self.cube([100, 100])
         self.run("part_add", object=0, type="negative", shape="cube", size=[6, 6, 6], position=[100, 100, 20])
         self.camera("iso")
@@ -1209,14 +1216,18 @@ class GizmosTest:
                        for n in self.nodes(target="main", query="Adaptive", include_web=False, include_menus=False))
 
         self.run("object_select", none=True)
+        # With nothing selected, the editor works on every object of the current plate.
         self.t.equal(f"{s} 6: the toolbar item before", self.toolbar("layersediting"),
-                     {"enabled": False, "pressed": False})
-        self.t.refused(f"{s} 6: a click on the disabled item is refused",
-                       lambda: self.c.call("widget_click", target={"gltoolbar": "layersediting"}),
-                       words="is disabled")
+                     {"enabled": True, "pressed": False})
+        self.t.equal(f"{s} 6: no Adaptive button before", adaptive_listed(), False)
+        reply = self.c.call("widget_click", target={"gltoolbar": "layersediting"})
+        self.t.equal(f"{s} 6: the reply", reply.get("pressed"), True)
+        self.t.equal(f"{s} 6: the Adaptive button", adaptive_listed(), True)
+        reply = self.c.call("widget_click", target={"gltoolbar": "layersediting"})
+        self.t.equal(f"{s} 6: the reply of the second click", reply.get("pressed"), False)
         self.t.equal(f"{s} 6: the toolbar item after", self.toolbar("layersediting"),
-                     {"enabled": False, "pressed": False})
-        self.t.equal(f"{s} 6: no Adaptive button", adaptive_listed(), False)
+                     {"enabled": True, "pressed": False})
+        self.t.equal(f"{s} 6: no Adaptive button after", adaptive_listed(), False)
         objs = self.scene()
         self.t.equal(f"{s} 6: no layer height profile", objs[0]["layer_height_profile"] if objs else "no object", None)
         self.run("object_select", objects=[0])

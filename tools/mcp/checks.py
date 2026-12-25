@@ -315,10 +315,7 @@ def reset_settings(client, plate_type):
     if client.call("app_state")["mode"] != "simple":
         run(client, "settings_set_mode", mode="simple")
 
-    sidebar = client.call_with_text("widget_list", None, query="Process", include_web=False, include_imgui=False,
-                                    include_menus=False, max_nodes=10)[1]
-    if any('toggle "Process"' in line and "[checked]" in line for line in "\n".join(sidebar).splitlines()):
-        run(client, "widget_set_value", target={"label": "Process"}, value=False)
+    sidebar_scope(client, "Global")
     menus = client.call_with_text("widget_list", None, query="Run Script", include_web=False, include_imgui=False,
                                   max_nodes=10)[1]
     if any('menu_item "Run Script"' in line and "[checked]" in line for line in "\n".join(menus).splitlines()):
@@ -354,6 +351,11 @@ def reset_settings(client, plate_type):
         problems += [f"preference {i['key']} is {i['value']!r}" for i in items
                      if not i.get("refused") and i["key"] in baseline and i["value"] != baseline[i["key"]]]
     return problems
+
+
+def sidebar_scope(client, scope):
+    """Puts the sidebar's Global/Plate/Objects switch on `scope`; the object list shows only on Objects."""
+    run(client, "widget_set_value", target={"class": "Button", "label": scope}, value=True)
 
 
 def start(client, printer=KLIPPER, process=None, filaments=None, colours=None):

@@ -20,7 +20,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import orca_mcp  # noqa: E402
 from checks import (GENERIC_PLA, KLIPPER, KLIPPER_STD, WINDOW_SIZE, Checks, menus_left, plates, refusal,  # noqa: E402
-                    run, slot_colours, start, until, wait)
+                    run, sidebar_scope, slot_colours, start, until, wait)
 
 ADD_CUBE = "orca_command:add_primitive_cube:orca"
 UNDO = "orca_command:undo:orca"
@@ -238,8 +238,8 @@ class GuiToolsTest:
         self.run_answered("action_run", id=ADD_CUBE)
 
     def objects_switch(self):
-        """The sidebar's Global/Objects switch on Objects, which shows the object list."""
-        self.run("widget_set_value", target={"class": "SwitchButton", "label": "Process"}, value=True)
+        """The sidebar's Global/Plate/Objects switch on Objects, which shows the object list."""
+        sidebar_scope(self.c, "Objects")
         self.idle()
 
     def filament_button(self):

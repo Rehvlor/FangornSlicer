@@ -2886,10 +2886,10 @@ UiTarget UiInspector::resolve(const json& target)
                     any.push_back(path);
             }
             // The object list, the list agents look for most, is hidden until the sidebar's
-            // Global/Objects switch is on Objects.
+            // Global/Plate/Objects switch is on Objects.
             if (any.empty())
-                throw ToolFailure("No shown list has any rows; the Prepare sidebar's object list shows when its Global/Objects "
-                                  "switch, the SwitchButton widget_list labels \"Process\", is on Objects (click it)");
+                throw ToolFailure("No shown list has any rows; the Prepare sidebar's object list shows when its "
+                                  "Global/Plate/Objects switch is on Objects (click its Button labelled \"Objects\")");
             throw ToolFailure("No shown list has a row " + target["row"].dump() + "; call widget_list", {{"rows", similar.empty() ? any : similar}});
         }
         if (matches.size() > 1 && index < 0)

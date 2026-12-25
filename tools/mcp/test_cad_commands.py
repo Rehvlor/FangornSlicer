@@ -1750,8 +1750,8 @@ def selected_objects():
 
 def listed_selection():
     """The Objects list's selected rows, as widget_list notes them ("object 1", "plate 0"), read without changing the
-    view. The list shows only with the sidebar's Process switch on Objects, which the sweep's cleanup turns back."""
-    gui.client.call("widget_set_value", target={"class": "SwitchButton", "label": "Process"}, value=True)
+    view. The list shows only with the sidebar's switch on Objects, which the sweep's cleanup turns back."""
+    checks.sidebar_scope(gui.client, "Objects")
     quiet = {"include_web": False, "include_imgui": False, "include_menus": False}
     _, texts = gui.client.call_with_text("widget_list", query="ObjectList", **quiet)
     found = re.search(r"\[(w\d+)\] list \(ObjectList\)", "\n".join(texts))

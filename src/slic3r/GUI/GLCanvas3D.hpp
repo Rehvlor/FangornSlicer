@@ -1762,7 +1762,7 @@ private:
     bool _is_wireframe_dragging() const;
     void _collect_drag_boxes();
     void _render_drag_boxes();
-    // Whether the view is moving over a scene heavy enough to be shown as boxes meanwhile.
+    // Whether the view is moving and the objects are to be shown as boxes meanwhile.
     bool _is_view_as_boxes();
     void _render_view_boxes();
     // Keeps the boxes for a moment after a view change that no held button spans.

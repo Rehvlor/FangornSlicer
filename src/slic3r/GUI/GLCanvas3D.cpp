@@ -10246,9 +10246,6 @@ void GLCanvas3D::_hold_view_boxes()
 
 bool GLCanvas3D::_is_view_as_boxes()
 {
-    // Fewer triangles than this draw fast enough that hiding the objects would only disturb.
-    static constexpr size_t HEAVY_SCENE_TRIANGLES = 1000000;
-
     if (m_canvas_type == ECanvasType::CanvasPreview || m_design_canvas || wxGetApp().app_config == nullptr ||
         !wxGetApp().app_config->get_bool(SETTING_VIEW_AS_WIREFRAME))
         return false;
@@ -10262,15 +10259,9 @@ bool GLCanvas3D::_is_view_as_boxes()
 
     const auto now               = std::chrono::steady_clock::now();
     const bool navigator_turning = (m_navigator_dragging && GImGui != nullptr && ImGui::GetIO().MouseDown[0]) || m_navigator_animating;
-    const bool held              = (m_camera_movement && m_mouse.dragging) || navigator_turning;
+    // ignore_right_up tells a real drag from the few pixels a click may move.
+    const bool held              = (m_camera_movement && m_mouse.ignore_right_up) || navigator_turning;
     if (!held && now >= m_view_moving_until)
-        return false;
-
-    size_t indices = 0;
-    for (const GLVolume* volume : m_volumes.volumes)
-        if (volume->is_active)
-            indices += volume->model.indices_count();
-    if (indices / 3 < HEAVY_SCENE_TRIANGLES)
         return false;
 
     if (!held) {

@@ -5,7 +5,7 @@ Two independent options draw boxes instead of models: one while an object is dra
 ## Dragging objects
 
 A 3D view that shows a detailed model draws all of it again for every step of the mouse while the model is dragged.
-"Drag objects as wireframe boxes" (Preferences > Graphics, `drag_as_wireframe`, off by default) moves a wireframe box
+"Drag objects as wireframe boxes" (Preferences > Graphics, `drag_as_wireframe`, on by default) moves a wireframe box
 instead: the object stays where it is until the button is released, and then goes where the box is.
 
 It covers the drags that move, rotate or scale the selection with the mouse in Prepare and in the assembly view: an
@@ -38,17 +38,16 @@ with the drag instead of being the upright box around the result.
 
 ## Moving the view
 
-"Show wireframe boxes while the view moves" (`view_as_wireframe`, off by default) covers the opposite case. When the
+"Show wireframe boxes while the view moves" (`view_as_wireframe`, on by default) covers the opposite case. When the
 camera moves no cached image can be reused, so every frame draws every model again. With the option on,
 `GLCanvas3D::_render_scene()` draws the bed, the open gizmo and a box for each object instance, and leaves out the
 models, their shadows and outlines. Selected objects have a blue box, the others a grey one.
 
 `GLCanvas3D::_is_view_as_boxes()` decides at the top of every frame, and a change of its answer redraws the scene:
 
-- **The view is moving** while a rotate or pan drag or the navigator holds it. A wheel step, a gesture and the 3D mouse
+- **The view is moving** while a rotate or pan drag, past the few pixels a click may move, or the navigator holds it. A wheel step, a gesture and the 3D mouse
   have no end of their own, so each keeps the boxes for 300 ms, and the idle loop draws the frame that brings the
   objects back.
-- **The scene is heavy**, a million triangles or more. Lighter ones are fast enough as they are.
 - **Nothing needs the surface**: no gizmo other than Move, Rotate and Scale is open, no layer height editing, and no
   object is being dragged. While one is, the first option decides.
 

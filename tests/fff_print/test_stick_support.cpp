@@ -1,4 +1,6 @@
+#include <catch2/catch_message.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include "test_helpers.hpp"
@@ -18,6 +20,7 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <string>
 #include <vector>
 
 using namespace Slic3r;
@@ -142,15 +145,13 @@ TEST_CASE("Sticks over the object stand on it, on flat, sloping and stepped grou
     top.translate(10.f, 10.f, 30.f);
     mesh.merge(column);
     mesh.merge(top);
-    SECTION("flat") {}
-    SECTION("sloping")
-    {
+    const std::string ground = GENERATE("flat", "sloping", "stepped");
+    CAPTURE(ground);
+    if (ground == "sloping") {
         TriangleMesh sphere = make_sphere(9.);
         sphere.translate(28.f, 28.f, 4.f);
         mesh.merge(sphere);
-    }
-    SECTION("stepped")
-    {
+    } else if (ground == "stepped") {
         // Narrow posts: most sticks near one pass beside its top, not over it.
         for (int i = 0; i < 3; ++i) {
             TriangleMesh post = make_cube(3., 3., 5. + 4. * i);

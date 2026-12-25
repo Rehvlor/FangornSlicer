@@ -12,6 +12,7 @@
 #include "libslic3r/BoundingBox.hpp"
 #include "libslic3r/ClipperUtils.hpp"
 #include "libslic3r/ExPolygon.hpp"
+#include "libslic3r/Flow.hpp"
 #include "libslic3r/Geometry.hpp"
 #include "libslic3r/Geometry/ConvexHull.hpp"
 #include "libslic3r/Layer.hpp"
@@ -295,10 +296,19 @@ namespace {
 // A piece of a stick: a cylinder or a cone between two points, top above bottom.
 struct Segment
 {
-    Vec3d  top;
-    Vec3d  bottom;
-    double r_top;
-    double r_bottom;
+    // How close the segment may come to the object.
+    enum class Clearance
+    {
+        Shaft, // the XY distance
+        Tip,   // the top Z distance: the cone under a contact, and a joint that has to start next to a wall
+        Foot   // the cone that stands on the object, touching it
+    };
+
+    Vec3d     top;
+    Vec3d     bottom;
+    double    r_top;
+    double    r_bottom;
+    Clearance clearance { Clearance::Shaft };
 };
 
 // The straight part of a grounded stick, where branches join it and braces hold it.
@@ -312,6 +322,25 @@ struct Trunk
 
 // One trunk carries at most this many branches, so a thin shaft does not end up holding a whole region.
 constexpr int MAX_BRANCHES_PER_TRUNK = 4;
+
+// The part of an island its walls will cover: what is narrower than a line is not printed, and what is hardly wider is a
+// dot that holds nothing. The pieces stay apart even where they touch, because each gets walls of its own. Corners
+// come out round, as the nozzle draws them.
+ExPolygons printed_part(const ExPolygons &island, float half_line)
+{
+    ExPolygons out;
+    for (const ExPolygon &piece : offset_ex(island, -1.2f * half_line))
+        append(out, offset_ex(piece, 1.2f * half_line, jtRound, scale_(0.01)));
+    return out;
+}
+
+// Whether enough of an island lies over what is printed under it. On a 45 degree slope a foot rests on a strip one
+// layer height wide and leans on the layer beside it.
+bool is_held(const ExPolygons &island, const Polygons &below)
+{
+    constexpr double MIN_HELD_FRACTION = 0.25;
+    return !island.empty() && area(intersection_ex(island, below)) >= MIN_HELD_FRACTION * area(island);
+}
 
 class StickForest
 {
@@ -331,9 +360,9 @@ public:
         m_bracing        = cfg.stick_support_bracing.value;
         m_brace_spacing  = std::max(cfg.stick_support_brace_spacing.value, 1.);
         m_top_gap        = cfg.support_top_z_distance.value;
-        m_bottom_gap     = cfg.support_bottom_z_distance.value;
         m_xy_gap         = cfg.support_object_xy_distance.value;
         m_on_plate_only  = cfg.support_on_build_plate_only.value;
+        m_half_line      = 0.5f * float(support_material_flow(&object).scaled_width());
         // A root tapers into its shaft at 45 degrees.
         m_root_top       = m_root_h + (m_root_r - m_shaft_r);
 
@@ -341,6 +370,7 @@ public:
         m_bottom.resize(n);
         m_top.resize(n);
         m_collision.resize(n);
+        m_ground.resize(n);
         for (size_t i = 0; i < n; ++i) {
             const Layer *layer = object.get_layer(int(i));
             m_bottom[i]        = layer->slice_z - 0.5 * layer->height;
@@ -348,14 +378,18 @@ public:
         }
         tbb::parallel_for(tbb::blocked_range<size_t>(0, n), [this, &object](const tbb::blocked_range<size_t> &range) {
             for (size_t i = range.begin(); i < range.end(); ++i)
-                if (const ExPolygons &slices = object.get_layer(int(i))->lslices; !slices.empty())
+                if (const ExPolygons &slices = object.get_layer(int(i))->lslices; !slices.empty()) {
                     m_collision[i] = AABBTreeLines::LinesDistancer<Linef>(to_linesf(slices));
+                    m_ground[i]    = union_(to_polygons(printed_part(slices, m_half_line)));
+                }
         });
     }
 
     size_t layer_count() const { return m_top.size(); }
     double layer_bottom(size_t i) const { return m_bottom[i]; }
     double layer_top(size_t i) const { return m_top[i]; }
+    const Polygons &ground(size_t i) const { return m_ground[i]; }
+    float half_line() const { return m_half_line; }
 
     void add_contact(const Vec3d &contact)
     {
@@ -367,12 +401,14 @@ public:
         if (z_tip <= m_top.front())
             return;
         const double cone_bottom = z_tip - m_tip_length;
-        const Segment cone { Vec3d(xy.x(), xy.y(), z_tip), Vec3d(xy.x(), xy.y(), std::max(cone_bottom, 0.)), m_tip_r, m_shaft_r };
+        const Segment cone { Vec3d(xy.x(), xy.y(), z_tip), Vec3d(xy.x(), xy.y(), std::max(cone_bottom, 0.)), m_tip_r, m_shaft_r, Segment::Clearance::Tip };
 
         if (cone_bottom <= m_root_top) {
             // Too low for a shaft: the cone stands on a root of its own.
-            if (first_hit_below(xy, m_shaft_r, cone.bottom.z()) >= 0)
+            if (first_hit_below(xy, m_shaft_r, cone.bottom.z()) >= 0) {
+                stand_between(xy, z_tip);
                 return;
+            }
             m_segments.push_back(cone);
             add_root(xy, cone.bottom.z());
             return;
@@ -387,26 +423,32 @@ public:
             add_grounded_shaft(xy, cone_bottom);
             return;
         }
-        if (std::optional<std::pair<Vec2d, double>> joint = find_jog(xy, cone_bottom)) {
-            const auto [joint_xy, joint_z] = *joint;
-            m_segments.push_back(cone);
-            m_segments.push_back({ cone.bottom, Vec3d(joint_xy.x(), joint_xy.y(), joint_z), m_shaft_r, m_shaft_r });
-            add_grounded_shaft(joint_xy, joint_z);
+        // Around the object to the bed; or stand on the object, straight below or over a joint. Next to a wall a joint
+        // has no room for the XY distance, so without another way it may start closer.
+        using Clearance = Segment::Clearance;
+        std::optional<Joint> joint = find_joint(xy, cone_bottom, Clearance::Shaft, false);
+        if (!joint && !m_on_plate_only) {
+            if (std::optional<Footing> footing = find_footing(xy, cone_bottom)) {
+                m_segments.push_back(cone);
+                add_footed_shaft(xy, cone_bottom, *footing);
+                return;
+            }
+            joint = find_joint(xy, cone_bottom, Clearance::Shaft, true);
+        }
+        if (!joint)
+            joint = find_joint(xy, cone_bottom, Clearance::Tip, false);
+        if (!joint && !m_on_plate_only)
+            joint = find_joint(xy, cone_bottom, Clearance::Tip, true);
+        if (!joint) {
+            stand_between(xy, z_tip);
             return;
         }
-        if (m_on_plate_only)
-            return;
-        // Stand on the object below, ending in an upside down contact cone so the stick breaks off clean.
-        const double z_land = m_top[size_t(hit)] + m_bottom_gap;
-        if (cone_bottom - z_land < 2. * (m_top[size_t(hit)] - m_bottom[size_t(hit)]))
-            return;
         m_segments.push_back(cone);
-        const double foot = std::min(z_land + m_tip_length, cone_bottom);
-        if (cone_bottom > foot)
-            m_segments.push_back({ cone.bottom, Vec3d(xy.x(), xy.y(), foot), m_shaft_r, m_shaft_r });
-        m_segments.push_back({ Vec3d(xy.x(), xy.y(), foot), Vec3d(xy.x(), xy.y(), z_land), m_shaft_r, m_tip_r });
-        if (cone_bottom - foot > 2. * m_shaft_r)
-            m_trunks.push_back({ xy, foot, cone_bottom });
+        m_segments.push_back({ cone.bottom, Vec3d(joint->xy.x(), joint->xy.y(), joint->z), m_shaft_r, m_shaft_r, joint->clearance });
+        if (joint->footing)
+            add_footed_shaft(joint->xy, joint->z, *joint->footing);
+        else
+            add_grounded_shaft(joint->xy, joint->z);
     }
 
     // Diagonal braces between neighbouring trunks, climbing at 45 degrees and turning back at each level.
@@ -453,8 +495,9 @@ public:
         const double zb = m_bottom[i];
         const double zt = m_top[i];
         const double h  = zt - zb;
-        Polygons     out;
+        std::array<Polygons, 3> parts; // by clearance
         for (const Segment &s : m_segments) {
+            Polygons &out = parts[size_t(s.clearance)];
             if (s.bottom.z() >= zt || s.top.z() <= zb)
                 continue;
             const double z0 = std::max(zb, s.bottom.z());
@@ -477,12 +520,12 @@ public:
                 out.emplace_back(Geometry::convex_hull(std::move(pts)));
             }
         }
-        if (out.empty())
-            return out;
-        Polygons slice = union_(out);
-        if (const ExPolygons &object_slices = m_object.get_layer(int(i))->lslices; !object_slices.empty())
-            slice = diff(slice, offset(object_slices, float(scale_(m_xy_gap))));
-        return slice;
+        const ExPolygons &object_slices = m_object.get_layer(int(i))->lslices;
+        Polygons          out;
+        for (size_t k = 0; k < parts.size(); ++k)
+            if (!parts[k].empty())
+                append(out, object_slices.empty() ? std::move(parts[k]) : diff(union_(parts[k]), offset(object_slices, float(scale_(gap(Segment::Clearance(k)))))));
+        return union_(out);
     }
 
 private:
@@ -505,12 +548,19 @@ private:
         return std::min(size_t(it - m_top.begin()), m_top.size() - 1);
     }
 
-    bool circle_hits(size_t layer, const Vec2d &center, double r) const
+    double gap(Segment::Clearance clearance) const
+    {
+        // A tip or a foot has to come closer to a sloping surface than a shaft: at the XY distance it would be cut off
+        // before it reaches what it holds or stands on.
+        return clearance == Segment::Clearance::Shaft ? m_xy_gap : clearance == Segment::Clearance::Tip ? std::min(m_top_gap, m_xy_gap) : 0.;
+    }
+
+    bool circle_hits(size_t layer, const Vec2d &center, double r, Segment::Clearance clearance = Segment::Clearance::Shaft) const
     {
         const AABBTreeLines::LinesDistancer<Linef> &d = m_collision[layer];
         if (d.get_lines().empty())
             return false;
-        return d.distance_from_lines<true>(Vec2d(scale_(center.x()), scale_(center.y()))) < scale_(r + m_xy_gap);
+        return d.distance_from_lines<true>(Vec2d(scale_(center.x()), scale_(center.y()))) < scale_(r + gap(clearance));
     }
 
     bool collides(const Segment &s) const
@@ -521,10 +571,82 @@ private:
         for (size_t i = lo; i <= hi; ++i) {
             const double z = std::clamp(0.5 * (m_bottom[i] + m_top[i]), s.bottom.z(), s.top.z());
             const double t = span > EPSILON ? (z - s.bottom.z()) / span : 0.;
-            if (circle_hits(i, s.bottom.head<2>() + t * (s.top - s.bottom).head<2>(), s.r_bottom + t * (s.r_top - s.r_bottom)))
+            if (circle_hits(i, s.bottom.head<2>() + t * (s.top - s.bottom).head<2>(), s.r_bottom + t * (s.r_top - s.r_bottom), s.clearance))
                 return true;
         }
         return false;
+    }
+
+    // Where a stick stands on the object: the height of the surface, and the height its shaft starts to narrow at.
+    struct Footing
+    {
+        double z_land;
+        double z_foot;
+    };
+
+    // The top of the object straight below xy, or nothing where there is only the bed or an edge that cannot hold a foot.
+    std::optional<double> object_top_below(const Vec2d &xy, double z_from) const
+    {
+        const Vec2d p(scale_(xy.x()), scale_(xy.y()));
+        for (int i = int(layer_at(z_from)); i >= 0; --i)
+            // Being next to the object is not standing on it: the middle of the tip has to be over it.
+            if (const auto &d = m_collision[size_t(i)]; !d.get_lines().empty() && d.distance_from_lines<true>(p) < -scale_(0.5 * m_tip_r))
+                return holds_foot(size_t(i), xy) ? std::make_optional(m_top[size_t(i)]) : std::nullopt;
+        return std::nullopt;
+    }
+
+    // Whether the first layer of a foot wide enough to be printed has the object under it. On a slope the object beside
+    // the foot cuts into its first layers, so that may be a few layers above the given one, where the middle lands.
+    bool holds_foot(size_t layer, const Vec2d &xy) const
+    {
+        const double widening = (m_shaft_r - m_tip_r) / m_tip_length;
+        for (size_t i = layer + 1; i < std::min(layer + 5, m_top.size()); ++i) {
+            const Polygon foot = circle(xy, std::min(m_shaft_r, m_tip_r + widening * (m_top[i] - m_top[layer])));
+            BoundingBox   bbox = get_extents(foot);
+            bbox.offset(SCALED_EPSILON);
+            const Polygons beside = ClipperUtils::clip_clipper_polygons_with_subject_bbox(m_object.get_layer(int(i))->lslices, bbox);
+            if (const ExPolygons printed = printed_part(diff_ex(Polygons { foot }, beside), m_half_line); !printed.empty())
+                return is_held(printed, ClipperUtils::clip_clipper_polygons_with_subject_bbox(m_ground[i - 1], bbox));
+        }
+        return false;
+    }
+
+    std::optional<Footing> find_footing(const Vec2d &xy, double z_from) const
+    {
+        const std::optional<double> z_land = object_top_below(xy, z_from);
+        if (!z_land)
+            return std::nullopt;
+        const int    hit    = first_hit_below(xy, m_shaft_r, z_from);
+        const double z_foot = std::max(*z_land + m_tip_length, hit < 0 ? 0. : m_top[size_t(hit)]);
+        // The shaft narrows where the object comes closer than the XY distance. Next to a steep wall that is long
+        // before it lands, and so long a cone would stand on a needle.
+        if (z_foot > z_from || z_foot - *z_land > m_tip_length + 2. * (m_shaft_r + m_xy_gap))
+            return std::nullopt;
+        return Footing { *z_land, z_foot };
+    }
+
+    void add_footed_shaft(const Vec2d &xy, double z_from, const Footing &footing)
+    {
+        const Vec3d foot(xy.x(), xy.y(), footing.z_foot);
+        if (z_from > footing.z_foot)
+            m_segments.push_back({ Vec3d(xy.x(), xy.y(), z_from), foot, m_shaft_r, m_shaft_r });
+        m_segments.push_back({ foot, Vec3d(xy.x(), xy.y(), footing.z_land), m_shaft_r, m_tip_r, Segment::Clearance::Foot });
+        if (z_from - footing.z_foot > 2. * m_shaft_r)
+            m_trunks.push_back({ xy, footing.z_foot, z_from });
+    }
+
+    // Where the object is too close below the contact for a shaft: two cones, base to base.
+    void stand_between(const Vec2d &xy, double z_tip)
+    {
+        const double layer_height = m_top[layer_at(z_tip)] - m_bottom[layer_at(z_tip)];
+        const std::optional<double> z_land = m_on_plate_only ? std::nullopt : object_top_below(xy, z_tip - layer_height);
+        if (!z_land || z_tip - *z_land < 2. * layer_height || z_tip - *z_land > 2. * m_tip_length + 2. * (m_shaft_r + m_xy_gap))
+            return;
+        const double half = 0.5 * (z_tip - *z_land);
+        const double r    = m_tip_r + (m_shaft_r - m_tip_r) * std::min(1., half / m_tip_length);
+        const Vec3d  middle(xy.x(), xy.y(), *z_land + half);
+        m_segments.push_back({ Vec3d(xy.x(), xy.y(), z_tip), middle, m_tip_r, r, Segment::Clearance::Tip });
+        m_segments.push_back({ middle, Vec3d(xy.x(), xy.y(), *z_land), r, m_tip_r, Segment::Clearance::Foot });
     }
 
     // The highest layer at or below z_from that a shaft at xy would run into, or -1 down to the bed.
@@ -566,8 +688,17 @@ private:
         return true;
     }
 
-    // A joint that steps the shaft sideways, around the object below, onto a clear way to the bed.
-    std::optional<std::pair<Vec2d, double>> find_jog(const Vec2d &xy, double z_from) const
+    // A joint that steps the shaft sideways, around the object below, onto a clear way to the bed, or over a spot of the
+    // object it can stand on.
+    struct Joint
+    {
+        Vec2d                  xy;
+        double                 z;
+        Segment::Clearance     clearance;
+        std::optional<Footing> footing; // none on the bed
+    };
+
+    std::optional<Joint> find_joint(const Vec2d &xy, double z_from, Segment::Clearance clearance, bool onto_object) const
     {
         constexpr int directions = 12;
         const double  step       = std::max(2. * m_shaft_r, 1.);
@@ -578,10 +709,13 @@ private:
             for (int k = 0; k < directions; ++k) {
                 const double a = 2. * M_PI * k / directions;
                 const Vec2d  q = xy + d * Vec2d(std::cos(a), std::sin(a));
-                if (collides({ Vec3d(xy.x(), xy.y(), z_from), Vec3d(q.x(), q.y(), z_joint), m_shaft_r, m_shaft_r }))
+                if (collides({ Vec3d(xy.x(), xy.y(), z_from), Vec3d(q.x(), q.y(), z_joint), m_shaft_r, m_shaft_r, clearance }))
                     continue;
-                if (first_hit_below(q, m_shaft_r, z_joint) < 0)
-                    return std::make_pair(q, z_joint);
+                if (onto_object) {
+                    if (std::optional<Footing> footing = find_footing(q, z_joint))
+                        return Joint { q, z_joint, clearance, footing };
+                } else if (first_hit_below(q, m_shaft_r, z_joint) < 0)
+                    return Joint { q, z_joint, clearance, std::nullopt };
             }
         }
         return std::nullopt;
@@ -614,12 +748,15 @@ private:
     const PrintObject &m_object;
     double m_tip_r, m_tip_length, m_shaft_r, m_root_r, m_root_h, m_root_top;
     double m_spacing, m_tan_branch, m_branch_reach, m_brace_spacing;
-    double m_top_gap, m_bottom_gap, m_xy_gap;
+    double m_top_gap, m_xy_gap;
     bool   m_branching, m_bracing, m_on_plate_only;
+    float  m_half_line;
 
     std::vector<double>                                m_bottom;
     std::vector<double>                                m_top;
     std::vector<AABBTreeLines::LinesDistancer<Linef>> m_collision;
+    // What of the object a stick can stand on: a spur thinner than a line is in the slices but is not printed.
+    std::vector<Polygons>                              m_ground;
     std::vector<Segment>                               m_segments;
     std::vector<Trunk>                                 m_trunks;
 };
@@ -639,6 +776,33 @@ bool inside_areas(const std::vector<Polygons> &areas, const StickForest &forest,
             return false;
         }
     return false;
+}
+
+// Removes every island that has neither support nor object under it, from the bed up, so that what would have stood on
+// it goes too. What is too narrow to be printed holds nothing.
+void remove_unsupported_islands(const StickForest &forest, std::vector<Polygons> &slices)
+{
+    size_t removed = 0;
+    for (size_t i = 0; i < slices.size(); ++i) {
+        if (slices[i].empty())
+            continue;
+        Polygons below;
+        if (i > 0) {
+            below = forest.ground(i - 1);
+            append(below, slices[i - 1]);
+            below = union_(below);
+        }
+        ExPolygons kept;
+        // An island may fall apart into the pieces that are printed.
+        for (ExPolygon &island : printed_part(union_ex(slices[i]), forest.half_line()))
+            if (i == 0 || is_held({ island }, below))
+                kept.emplace_back(std::move(island));
+            else
+                ++removed;
+        slices[i] = union_(to_polygons(std::move(kept)));
+    }
+    if (removed > 0)
+        BOOST_LOG_TRIVIAL(info) << "Stick supports: " << removed << " islands with nothing under them removed";
 }
 
 } // namespace
@@ -697,6 +861,7 @@ void generate_stick_support(PrintObject &object, const std::function<void()> &th
             slices[i] = forest.slice(i);
     });
     throw_on_cancel();
+    remove_unsupported_islands(forest, slices);
 
     BOOST_LOG_TRIVIAL(info) << "Stick supports: " << contacts.size() << " contacts";
     generate_support_from_layer_areas(object, std::move(slices));

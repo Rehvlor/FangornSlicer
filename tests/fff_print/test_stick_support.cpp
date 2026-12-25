@@ -4,14 +4,20 @@
 #include "test_helpers.hpp"
 
 #include "libslic3r/BoundingBox.hpp"
+#include "libslic3r/ClipperUtils.hpp"
+#include "libslic3r/ExPolygon.hpp"
 #include "libslic3r/Layer.hpp"
 #include "libslic3r/Model.hpp"
+#include "libslic3r/Polygon.hpp"
 #include "libslic3r/Print.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/Support/StickSupportPoint.hpp"
 #include "libslic3r/TriangleMesh.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <map>
 #include <vector>
 
 using namespace Slic3r;
@@ -58,6 +64,31 @@ DynamicPrintConfig stick_config(const char *support_type)
     return config;
 }
 
+// The number of printed support islands, above the first layer, with neither support nor object right under them.
+size_t floating_islands(const Print &print)
+{
+    const PrintObject                  &object = *print.objects().front();
+    std::map<int64_t, Polygons>         support;
+    for (const SupportLayer *layer : object.support_layers()) {
+        // The walls of a stick are hollow; what is inside them counts as held.
+        Polygons &outlines = support[int64_t(std::lround(layer->print_z * 1000.))];
+        for (const ExPolygon &island : union_ex(layer->support_fills.polygons_covered_by_width()))
+            outlines.emplace_back(island.contour);
+    }
+    size_t   floating = 0;
+    Polygons below;
+    for (const Layer *layer : object.layers()) {
+        const Polygons &here = support[int64_t(std::lround(layer->print_z * 1000.))];
+        if (layer != object.layers().front())
+            for (const ExPolygon &island : union_ex(here))
+                if (area(intersection_ex(ExPolygons { island }, union_ex(below))) < 0.05 * island.area())
+                    ++floating;
+        below = to_polygons(layer->lslices);
+        append(below, here);
+    }
+    return floating;
+}
+
 } // namespace
 
 TEST_CASE("Automatic stick supports stand on the plate and stop a gap under the overhang", "[StickSupport]")
@@ -99,4 +130,43 @@ TEST_CASE("Manual stick supports are placed only at the points the user set", "[
     const double root_width = unscale<double>(get_extents(first->support_islands).size().x());
     CHECK(root_width <= 5. + 2. * 1. + 0.1);
     CHECK(root_width >= 5. - 0.1);
+}
+
+TEST_CASE("Sticks over the object stand on it, on flat, sloping and stepped ground", "[StickSupport]")
+{
+    // A plate held by a column over a floor that reaches past it, so that no stick finds a way to the bed.
+    TriangleMesh mesh = make_cube(50., 50., 3.);
+    TriangleMesh column = make_cube(6., 6., 27.);
+    column.translate(12.f, 12.f, 3.f);
+    TriangleMesh top = make_cube(30., 30., 2.);
+    top.translate(10.f, 10.f, 30.f);
+    mesh.merge(column);
+    mesh.merge(top);
+    SECTION("flat") {}
+    SECTION("sloping")
+    {
+        TriangleMesh sphere = make_sphere(9.);
+        sphere.translate(28.f, 28.f, 4.f);
+        mesh.merge(sphere);
+    }
+    SECTION("stepped")
+    {
+        // Narrow posts: most sticks near one pass beside its top, not over it.
+        for (int i = 0; i < 3; ++i) {
+            TriangleMesh post = make_cube(3., 3., 5. + 4. * i);
+            post.translate(21.f + 6.3f * i, 24.f + 4.1f * i, 3.f);
+            mesh.merge(post);
+        }
+    }
+
+    DynamicPrintConfig config = stick_config("stick(auto)");
+    config.set_deserialize_strict({ { "support_on_build_plate_only", 0 }, { "support_object_xy_distance", 0.8 },
+                                    { "support_bottom_z_distance", 0.2 }, { "stick_support_branch_distance", 2 } });
+    Print print;
+    init_and_process_print({ mesh }, print, config);
+
+    const std::vector<double> zs = extruding_support_layers(print);
+    REQUIRE(!zs.empty());
+    CHECK(*std::max_element(zs.begin(), zs.end()) >= 29.6 - 1e-6);
+    CHECK(floating_islands(print) == 0);
 }

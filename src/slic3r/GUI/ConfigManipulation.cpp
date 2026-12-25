@@ -1208,6 +1208,9 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
                      "stick_support_root_diameter", "stick_support_root_height", "stick_support_branching", "stick_support_branch_angle",
                      "stick_support_branch_distance", "stick_support_bracing", "stick_support_brace_spacing" })
         toggle_line(el, support_is_stick, -1, _L("Select a stick support type to show this setting."));
+    if (support_is_stick)
+        // Their feet touch the object: a gap would start each thin tip in the air.
+        toggle_line("support_bottom_z_distance", false, -1, _L("Stick supports do not use this setting."));
     for (auto el : { "stick_support_branch_angle", "stick_support_branch_distance" })
         toggle_field(el, support_is_stick && config->opt_bool("stick_support_branching"), -1, _L("Turn on branches to edit this setting."));
     toggle_field("stick_support_brace_spacing", support_is_stick && config->opt_bool("stick_support_bracing"), -1, _L("Turn on braces to edit this setting."));

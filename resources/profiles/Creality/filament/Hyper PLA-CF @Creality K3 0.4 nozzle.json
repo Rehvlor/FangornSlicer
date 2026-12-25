@@ -160,7 +160,7 @@
 		"3"
 	],
 	"filament_long_retractions_when_cut": [
-		""
+		"nil"
 	],
 	"filament_multitool_ramming": [
 		"0"
@@ -187,7 +187,7 @@
 		"nil"
 	],
 	"filament_retraction_distances_when_cut": [
-		""
+		"nil"
 	],
 	"filament_shrink": [
 		"100%"

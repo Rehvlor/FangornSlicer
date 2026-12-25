@@ -960,3 +960,18 @@ TEST_CASE("A multi-variant filament layout is left alone", "[Config]")
     CHECK(config.option<ConfigOptionInts>("filament_self_index")->values == std::vector<int>({1, 1, 2, 2}));
     CHECK(config.option<ConfigOptionStrings>("filament_extruder_variant")->values == variants);
 }
+
+TEST_CASE("A filament on/off override left blank in a profile stays unset for every variant", "[Config][FilamentVariants]")
+{
+    DynamicPrintConfig config;
+    config.option<ConfigOptionStrings>("filament_extruder_variant", true)->values = {"Direct Drive Standard", "Direct Drive High Flow"};
+    config.set_deserialize_strict("filament_long_retractions_when_cut", "");
+
+    const bool set_nil_to_default = GENERATE(false, true);
+    extend_default_config_length(config, set_nil_to_default, DynamicPrintConfig::full_print_config());
+
+    const auto* values = config.option<ConfigOptionBoolsNullable>("filament_long_retractions_when_cut");
+    REQUIRE(values != nullptr);
+    CHECK(values->size() == 2);
+    CHECK(values->is_nil());
+}

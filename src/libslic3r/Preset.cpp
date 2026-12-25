@@ -338,6 +338,17 @@ void extend_default_config_length(DynamicPrintConfig& config, const bool set_nil
             opt_vec->clear();
             opt_vec->resize(length, defaults.option(key));
         }
+        else if (opt_vec->empty()) {
+            // A list left blank in a profile has no first value to repeat. A filament override left blank is off.
+            const ConfigOptionDef*        def         = print_config_def.get(key);
+            const ConfigOptionVectorBase* default_vec = def == nullptr ? nullptr : dynamic_cast<const ConfigOptionVectorBase*>(def->default_value.get());
+            if (default_vec == nullptr || default_vec->empty())
+                return;
+            opt_vec->resize(length, default_vec);
+            if (opt_vec->nullable())
+                for (int i = 0; i < length; ++i)
+                    opt_vec->set_at_to_nil(i);
+        }
         else{
             opt_vec->resize(length, raw_ptr);
         }

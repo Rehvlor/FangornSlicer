@@ -1,4 +1,5 @@
 #include "ParametricPanel.hpp"
+#include "FangornCadLink.hpp"
 
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/BoundingBox.hpp"
@@ -32,22 +33,19 @@
 #include <boost/log/trivial.hpp>
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
-#include <condition_variable>
 #include <cstring>
-#include <deque>
 #include <exception>
-#include <functional>
 #include <iterator>
 #include <map>
-#include <mutex>
 #include <optional>
-#include <thread>
 #include <utility>
 
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <fstream>
+#include <string>
 #endif
 
 using json = nlohmann::json;
@@ -92,160 +90,6 @@ static indexed_triangle_set decode_mesh(const json& j)
     return its;
 }
 
-// Fangorn CAD Design, running for the tab: two named pipes, one each way, each message a 4-byte length and
-// that much JSON, and the process. The program's own window becomes a child of the panel. Messages come in on
-// a thread and are handed to the GUI thread; sending is queued, so the GUI never waits for the program.
-class FangornCadLink
-{
-public:
-    using Receive = std::function<void(json)>;
-
-    ~FangornCadLink() { stop(); }
-
-    bool start(const wxString& program, void* parent, Receive received, std::function<void()> ended)
-    {
-#ifdef _WIN32
-        static std::atomic<int> serial{ 0 };
-        const std::wstring      name = L"orca-fangorn-cad-" + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(++serial);
-        auto pipe = [](const std::wstring& path, DWORD direction) {
-            return CreateNamedPipeW(path.c_str(), direction | FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_TYPE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 1 << 20,
-                                    1 << 20, 0, nullptr);
-        };
-        m_to   = pipe(L"\\\\.\\pipe\\" + name + L"-to-cad", PIPE_ACCESS_OUTBOUND);
-        m_from = pipe(L"\\\\.\\pipe\\" + name + L"-from-cad", PIPE_ACCESS_INBOUND);
-        if (m_to == INVALID_HANDLE_VALUE || m_from == INVALID_HANDLE_VALUE)
-            return false;
-        std::wstring command = L"\"" + program.ToStdWstring() + L"\" --host " + name + L" --parent " +
-                               std::to_wstring(uintptr_t(parent));
-        STARTUPINFOW        startup{ sizeof(startup) };
-        PROCESS_INFORMATION process{};
-        if (!CreateProcessW(nullptr, command.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process))
-            return false;
-        CloseHandle(process.hThread);
-        m_process = process.hProcess;
-        m_reader  = std::thread([this, received = std::move(received), ended = std::move(ended)] {
-            struct Done { std::atomic<bool>& done; ~Done() { done = true; } } done{ m_reader_done };
-            // The program connects both pipes as it starts; ending first leaves the waits.
-            if (ConnectNamedPipe(m_to, nullptr) || GetLastError() == ERROR_PIPE_CONNECTED) {
-                m_connected = true;
-                m_wake.notify_all();
-                if (ConnectNamedPipe(m_from, nullptr) || GetLastError() == ERROR_PIPE_CONNECTED)
-                    for (;;) {
-                        uint32_t size = 0;
-                        if (!read(&size, 4))
-                            break;
-                        std::string text(size, '\0');
-                        if (size > 0 && !read(text.data(), size))
-                            break;
-                        json message = json::parse(text, nullptr, false);
-                        if (message.is_object())
-                            received(std::move(message));
-                    }
-            }
-            ended();
-        });
-        m_writer = std::thread([this] {
-            for (;;) {
-                std::string text;
-                {
-                    std::unique_lock<std::mutex> lock(m_mutex);
-                    m_wake.wait(lock, [this] { return m_stop || (m_connected && !m_queue.empty()); });
-                    // What was queued before stopping, the request to end among it, still goes.
-                    if (!m_connected || m_queue.empty())
-                        return;
-                    text = std::move(m_queue.front());
-                    m_queue.pop_front();
-                }
-                const uint32_t size = uint32_t(text.size());
-                if (!write(&size, 4) || !write(text.data(), size))
-                    return;
-            }
-        });
-        // A program that ends, before connecting or after, leaves the reader waiting on its pipe: it is woken.
-        m_watch = std::thread([this] {
-            WaitForSingleObject(m_process, INFINITE);
-            while (!m_reader_done) {
-                CancelSynchronousIo(m_reader.native_handle());
-                Sleep(50);
-            }
-        });
-        return true;
-#else
-        (void) program, (void) parent, (void) received, (void) ended;
-        return false;
-#endif
-    }
-
-    void send(const json& message)
-    {
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_queue.push_back(message.dump(-1, ' ', false, json::error_handler_t::replace));
-        }
-        m_wake.notify_all();
-    }
-
-    // Asks the program to end, and lets it go if it does not.
-    void stop()
-    {
-#ifdef _WIN32
-        if (m_process == nullptr)
-            return;
-        send({ { "command", "quit" } });
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_stop = true;
-        }
-        m_wake.notify_all();
-        if (m_writer.joinable())
-            m_writer.join();
-        if (WaitForSingleObject(m_process, 3000) != WAIT_OBJECT_0)
-            TerminateProcess(m_process, 0);
-        if (m_watch.joinable())
-            m_watch.join();
-        if (m_reader.joinable())
-            m_reader.join();
-        CloseHandle(m_to);
-        CloseHandle(m_from);
-        CloseHandle(m_process);
-        m_process = nullptr;
-#endif
-    }
-
-private:
-#ifdef _WIN32
-    bool read(void* data, DWORD size)
-    {
-        for (auto* p = static_cast<char*>(data); size > 0;) {
-            DWORD got = 0;
-            if (!ReadFile(m_from, p, size, &got, nullptr) || got == 0)
-                return false;
-            p += got;
-            size -= got;
-        }
-        return true;
-    }
-    bool write(const void* data, DWORD size)
-    {
-        for (auto* p = static_cast<const char*>(data); size > 0;) {
-            DWORD put = 0;
-            if (!WriteFile(m_to, p, size, &put, nullptr))
-                return false;
-            p += put;
-            size -= put;
-        }
-        return true;
-    }
-    HANDLE m_to{ INVALID_HANDLE_VALUE }, m_from{ INVALID_HANDLE_VALUE }, m_process{ nullptr };
-    bool   m_stop{ false };
-#endif
-    std::thread             m_reader, m_writer, m_watch;
-    std::mutex              m_mutex;
-    std::condition_variable m_wake;
-    std::deque<std::string> m_queue;
-    std::atomic<bool>       m_connected{ false }, m_reader_done{ false };
-};
-
 // ---- Panel ------------------------------------------------------------------------------------
 
 wxString ParametricPanel::program_path()
@@ -261,6 +105,25 @@ wxString ParametricPanel::program_path()
                 return program;
         }
     }
+#else
+    // There is no installer: the program writes where it is each time it starts on its own.
+#ifdef __APPLE__
+    const wxString folder = wxGetHomeDir() + "/Library/Application Support/Fangorn";
+#else
+    wxString config;
+    if (!wxGetEnv("XDG_CONFIG_HOME", &config) || config.empty())
+        config = wxGetHomeDir() + "/.config";
+    const wxString folder = config + "/Fangorn";
+#endif
+    std::ifstream written(into_u8(folder + "/cad-design.path"));
+    std::string   path;
+    if (std::getline(written, path) && wxFileName::IsFileExecutable(from_u8(path)))
+        return from_u8(path);
+#ifdef __APPLE__
+    for (const wxString& applications : { wxString("/Applications"), wxGetHomeDir() + "/Applications" })
+        if (const wxString program = applications + "/Fangorn CAD Design.app/Contents/MacOS/Fangorn CAD Design"; wxFileName::IsFileExecutable(program))
+            return program;
+#endif
 #endif
     return {};
 }
@@ -270,7 +133,12 @@ ParametricPanel::ParametricPanel(wxWindow* parent) : wxPanel(parent, wxID_ANY, w
     auto* sizer = new wxBoxSizer(wxVERTICAL);
     m_note      = new wxStaticText(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxALIGN_CENTRE_HORIZONTAL);
     m_restart   = new wxButton(this, wxID_ANY, _L("Open Fangorn CAD Design again"));
-    m_restart->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) { start(); });
+    m_restart->Bind(wxEVT_BUTTON, [this](wxCommandEvent&) {
+        if (m_link)
+            show_own_window();
+        else
+            start();
+    });
     sizer->AddStretchSpacer();
     sizer->Add(m_note, wxSizerFlags().Center().Border(wxALL, FromDIP(10)));
     sizer->Add(m_restart, wxSizerFlags().Center());
@@ -294,6 +162,8 @@ bool ParametricPanel::Show(bool show)
     if (show) {
         if (!m_link)
             start();
+        else
+            show_own_window();
         sync_project();
         fit_child();
     }
@@ -307,6 +177,7 @@ void ParametricPanel::start()
     m_child = nullptr;
     m_ready = false;
     m_restart->Hide();
+    m_restart->SetLabel(_L("Open Fangorn CAD Design again"));
     m_note->SetLabel(_L("Opening Fangorn CAD Design…"));
     m_note->Show();
     Layout();
@@ -316,7 +187,7 @@ void ParametricPanel::start()
     const std::weak_ptr<int> alive   = m_alive;
     FangornCadLink*          current = link.get();
     const bool               started = !program.empty() &&
-                         link->start(program, GetHandle(),
+                         link->start(into_u8(program), GetHandle(),
                                      [this, alive, current](json message) {
                                          wxGetApp().CallAfter([this, alive, current, message] {
                                              if (!alive.expired() && m_link.get() == current)
@@ -345,9 +216,17 @@ void ParametricPanel::ended()
     m_child = nullptr;
     m_ready = false;
     m_note->SetLabel(_L("Fangorn CAD Design was closed. The drawing is kept in the project."));
+    m_restart->SetLabel(_L("Open Fangorn CAD Design again"));
     m_note->Show();
     m_restart->Show();
     Layout();
+}
+
+// Where the program could not make its window a child of the panel, it is brought to the front instead.
+void ParametricPanel::show_own_window()
+{
+    if (m_ready && m_child == nullptr)
+        m_link->send({ { "command", "show" } });
 }
 
 void ParametricPanel::on_size(wxSizeEvent& event)
@@ -380,8 +259,12 @@ void ParametricPanel::handle(const json& message)
     if (command == "ready") {
         m_child = reinterpret_cast<void*>(uintptr_t(message.value("window", uint64_t(0))));
         m_ready = true;
-        m_note->Hide();
-        m_restart->Hide();
+        if (m_child == nullptr) {
+            m_note->SetLabel(_L("Fangorn CAD Design is open in its own window, connected to this project."));
+            m_restart->SetLabel(_L("Show Fangorn CAD Design"));
+        }
+        m_note->Show(m_child == nullptr);
+        m_restart->Show(m_child == nullptr);
         Layout();
         fit_child();
         m_shown.clear(); // the program starts empty
@@ -638,6 +521,8 @@ void ParametricPanel::put_on_plate(const json& document, std::vector<Body> bodie
     }
     post({ { "command", "committed" }, { "generation", m_generation }, { "plate", std::move(names) } });
     wxGetApp().mainframe->select_tab(wxString(TAB_ID_PREPARE));
+    if (m_child == nullptr)
+        wxGetApp().mainframe->Raise(); // from behind the program's own window
 }
 
 // An object on its way to the drawing: its mesh, turned as on the plate, and its volumes when it has several.

@@ -4,8 +4,10 @@
 
 Fangorn CAD Design draws 3D parts from measures that stay editable. It is a program of its own, installed
 apart from FangornSlicer, and it also works alone, writing STL, 3MF and STEP. When it is installed, FangornSlicer has a
-tab for it next to the Project tab, in builds with `SLIC3R_CAD` on Windows: the program's window is shown inside
-the tab, and the tab connects it to the project and the plate. Without it the tab and the *Open in Fangorn CAD
+tab for it next to the Project tab, in builds with `SLIC3R_CAD`, and the tab connects the program to the project and
+the plate. On Windows the program's window is shown inside the tab. On Linux and macOS, where a window cannot live in
+that of another program (Wayland and macOS have no way to do it), it stays a window of its own, and the tab has a
+button that brings it to the front. Without it the tab and the *Open in Fangorn CAD
 Design* menu item are not there. In the code and the files the tab is called *parametric*.
 
 FangornSlicer holds none of the drawing: no geometry kernel, no page. It keeps the drawing in the project, puts
@@ -19,11 +21,18 @@ It is separate from the [Design tab](design-tab.md), an experimental CAD environ
 | Part | Where | Does |
 |---|---|---|
 | Panel | `src/slic3r/GUI/CAD/ParametricPanel` | Finds the program, starts it in the tab, keeps the drawing in the project, places solids on the plate and takes objects from it |
-| Link | `FangornCadLink`, in the same file | The process and two named pipes |
+| Link | `src/slic3r/GUI/CAD/FangornCadLink` | The process, and two named pipes or a Unix socket |
 | Program | Fangorn CAD Design, installed apart | Owns the drawing: editing, geometry, undo, files |
 
 The installer of the program writes its folder to `Software\Fangorn\CAD Design\InstallPath`, for the user
-(`HKEY_CURRENT_USER`) or for everyone (`HKEY_LOCAL_MACHINE`); the panel looks there for `FangornCAD.exe`. The
+(`HKEY_CURRENT_USER`) or for everyone (`HKEY_LOCAL_MACHINE`); the panel looks there for `FangornCAD.exe`. On
+Linux and macOS there is no installer: each time the program starts on its own it writes the path of its AppImage or
+executable, in one line, to `~/.config/Fangorn/cad-design.path` (`$XDG_CONFIG_HOME` if set) or
+`~/Library/Application Support/Fangorn/cad-design.path`, so it has to be opened once before the tab shows up; on macOS
+the panel also looks in `/Applications` and `~/Applications`. FangornSlicer as a Flatpak cannot start programs of the
+system and never has the tab.
+
+The
 program is started the first time the tab is shown, not with FangornSlicer, and it is asked to end, and ended if it
 does not, when FangornSlicer closes. If it ends on its own the panel says so and offers to open it again; the drawing
 is still in the project.
@@ -32,7 +41,12 @@ is still in the project.
 
 The panel creates two pipes, `\\.\pipe\orca-fangorn-cad-<pid>-<n>-to-cad` and `...-from-cad`, and starts
 `FangornCAD.exe --host orca-fangorn-cad-<pid>-<n> --parent <window>`, the window being the panel's. The program
-makes its own window a child of it, without a frame. Each message is a 4-byte little-endian length followed by
+makes its own window a child of it, without a frame. On Linux and macOS the panel listens on one Unix stream socket,
+`link` in a new folder of the temporary folder that only the user can enter, and starts the program with
+`--host <path of the socket>`; the same bytes go through it both ways, and closing the program's window ends the
+program.
+
+Each message is a 4-byte little-endian length followed by
 that many bytes of JSON. One pipe goes each way, so a read waiting on one never holds up a write on the other;
 writes are queued on a thread, so the GUI never waits for the program. Messages arrive on a reader thread and
 are handled on the GUI thread, and are dropped once the panel or that link is gone.
@@ -41,7 +55,7 @@ A mesh is `{ v, f }`: base64 of the float32 vertex coordinates and of the int32 
 
 | From the program | Meaning |
 |---|---|
-| `ready { window }` | Its window, which the panel sizes to itself; the panel then sends the project and what waited |
+| `ready { window }` | Its window, which the panel sizes to itself, or 0 when it is not in the panel; the panel then sends the project and what waited |
 | `store { generation, doc }` | The drawing changed: kept in the project |
 | `commit { doc, bodies: [{ id, name, mesh }] }` | *Send to plate* |
 | `taken { drawing, body, object }` | Body `body` of the drawing was made of plate object `object` |
@@ -55,6 +69,7 @@ A mesh is `{ v, f }`: base64 of the float32 vertex coordinates and of the int32 
 | `select { feature }` | Select a step of the drawing on screen |
 | `committed { generation, plate }` | The plate names the sent bodies got |
 | `message { text, error }` | A note to show |
+| `show` | Bring the program's own window to the front, where it is not in the panel |
 | `send_to_plate` | Send the drawing as *Send to plate* does |
 | `quit` | End |
 

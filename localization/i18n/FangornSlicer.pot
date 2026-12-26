@@ -2766,6 +2766,12 @@ msgstr ""
 msgid "Fangorn CAD Design was closed. The drawing is kept in the project."
 msgstr ""
 
+msgid "Fangorn CAD Design is open in its own window, connected to this project."
+msgstr ""
+
+msgid "Show Fangorn CAD Design"
+msgstr ""
+
 msgid "Open in Object Design"
 msgstr ""
 

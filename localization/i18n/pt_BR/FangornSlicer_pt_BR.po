@@ -2858,6 +2858,12 @@ msgstr "Não foi possível abrir o Fangorn CAD Design. Reinstale-o e tente de no
 msgid "Fangorn CAD Design was closed. The drawing is kept in the project."
 msgstr "O Fangorn CAD Design foi fechado. O desenho continua guardado no projeto."
 
+msgid "Fangorn CAD Design is open in its own window, connected to this project."
+msgstr "O Fangorn CAD Design está aberto em uma janela própria, conectado a este projeto."
+
+msgid "Show Fangorn CAD Design"
+msgstr "Mostrar o Fangorn CAD Design"
+
 # AI Translated
 msgid "Open in Object Design"
 msgstr "Levar para o Design de Objetos"

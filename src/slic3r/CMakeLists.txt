@@ -1018,6 +1018,8 @@ if (SLIC3R_CAD)
         GUI/CAD/DesignSketchTool.cpp
         GUI/CAD/DesignSketchTool.hpp
         GUI/CAD/DesignOffer.hpp
+        GUI/CAD/FangornCadLink.cpp
+        GUI/CAD/FangornCadLink.hpp
         GUI/CAD/ParametricPanel.cpp
         GUI/CAD/ParametricPanel.hpp
         GUI/CAD/DesignInteraction.hpp

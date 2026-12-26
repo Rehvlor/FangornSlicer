@@ -25,10 +25,10 @@ class wxWindow;
 namespace Slic3r { namespace GUI {
 
 struct Prepared;     // an object on its way to the drawing
-class FangornCadLink; // the pipes to the program and the program itself
+class FangornCadLink; // the way to the program and the program itself
 
 // The Fangorn CAD Design tab. Fangorn CAD Design is a program of its own, installed apart from this one; the
-// tab shows its window inside it and connects it to the project and the plate: it keeps the drawing in the
+// tab shows its window inside it, or beside it on Linux and macOS, and connects it to the project and the plate: it keeps the drawing in the
 // project, puts the solids it sends on the plate and takes objects of the plate to it
 // (docs/HLSD/fangorn-cad-tab.md). Without the program installed the tab is not there.
 class ParametricPanel : public wxPanel, public LazyInstance<ParametricPanel>
@@ -37,7 +37,7 @@ public:
     explicit ParametricPanel(wxWindow* parent);
     ~ParametricPanel() override;
 
-    // The program, where its installer put it; empty when it is not installed.
+    // The program, where its installer or the program itself wrote it is; empty when it is not installed.
     static wxString program_path();
     static bool     available() { return !program_path().empty(); }
 
@@ -64,6 +64,7 @@ private:
     void start();
     void on_size(wxSizeEvent& event);
     void fit_child();
+    void show_own_window();
     void handle(const nlohmann::json& message);
     void ended();
 
@@ -78,7 +79,7 @@ private:
 
     std::shared_ptr<int>            m_alive{ std::make_shared<int>(0) }; // gone with the panel
     std::unique_ptr<FangornCadLink> m_link;
-    void*                           m_child{ nullptr }; // the program's window, once it is ready
+    void*                           m_child{ nullptr }; // the program's window, once it is ready; null when it is not in the panel
     bool                            m_ready{ false };
     wxStaticText*                   m_note{ nullptr };
     wxButton*                       m_restart{ nullptr };

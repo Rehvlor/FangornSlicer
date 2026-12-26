@@ -47,6 +47,12 @@
 #include <fstream>
 #include <string>
 #endif
+#ifdef __WXGTK__
+#include <gtk/gtk.h>
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
+#endif
 
 using json = nlohmann::json;
 
@@ -62,6 +68,39 @@ static json value_of(const json& j, const char* key)
 {
     const auto it = j.find(key);
     return it != j.end() ? *it : json();
+}
+
+// Wayland lets a window come forward only with an activation token from the program the user is in, so the
+// messages that bring the other program's window to the front carry one. Empty where none is needed.
+static std::string activation_token()
+{
+    std::string token;
+#ifdef GDK_WINDOWING_WAYLAND
+    GdkDisplay* display = gdk_display_get_default();
+    if (GDK_IS_WAYLAND_DISPLAY(display)) {
+        GdkAppLaunchContext* context = gdk_display_get_app_launch_context(display);
+        // GIO refuses to give a token for no program.
+        if (GAppInfo* program = g_app_info_create_from_commandline("fangorn-cad-design", nullptr, G_APP_INFO_CREATE_SUPPORTS_STARTUP_NOTIFICATION, nullptr)) {
+            if (char* id = g_app_launch_context_get_startup_notify_id(G_APP_LAUNCH_CONTEXT(context), program, nullptr)) {
+                token = id;
+                g_free(id);
+            }
+            g_object_unref(program);
+        }
+        g_object_unref(context);
+    }
+#endif
+    return token;
+}
+
+// The next Raise() of a window of this program uses `token`.
+static void use_activation_token([[maybe_unused]] const std::string& token)
+{
+#ifdef GDK_WINDOWING_WAYLAND
+    GdkDisplay* display = gdk_display_get_default();
+    if (!token.empty() && GDK_IS_WAYLAND_DISPLAY(display))
+        gdk_wayland_display_set_startup_notification_id(display, token.c_str());
+#endif
 }
 
 // ---- The link ---------------------------------------------------------------------------------
@@ -225,8 +264,12 @@ void ParametricPanel::ended()
 // Where the program could not make its window a child of the panel, it is brought to the front instead.
 void ParametricPanel::show_own_window()
 {
-    if (m_ready && m_child == nullptr)
-        m_link->send({ { "command", "show" } });
+    if (!m_ready || m_child != nullptr)
+        return;
+    json message = { { "command", "show" } };
+    if (std::string token = activation_token(); !token.empty())
+        message["activation"] = std::move(token);
+    m_link->send(message);
 }
 
 void ParametricPanel::on_size(wxSizeEvent& event)
@@ -278,6 +321,7 @@ void ParametricPanel::handle(const json& message)
         for (const json& b : value_of(message, "bodies"))
             if (indexed_triangle_set its = decode_mesh(value_of(b, "mesh")); !its.empty())
                 bodies.push_back({ text_of(b, "id"), text_of(b, "name"), TriangleMesh(std::move(its)) });
+        use_activation_token(text_of(message, "activation"));
         put_on_plate(value_of(message, "doc"), std::move(bodies));
     } else if (command == "taken") {
         const std::string key    = text_of(message, "drawing") + "/" + text_of(message, "body");

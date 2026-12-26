@@ -51,13 +51,16 @@ that many bytes of JSON. One pipe goes each way, so a read waiting on one never 
 writes are queued on a thread, so the GUI never waits for the program. Messages arrive on a reader thread and
 are handled on the GUI thread, and are dropped once the panel or that link is gone.
 
+On Wayland a window comes to the front only with an activation token from the program the user is in, so `show` and
+`commit`, which bring the other program's window forward, carry one in `activation`. It is left out elsewhere.
+
 A mesh is `{ v, f }`: base64 of the float32 vertex coordinates and of the int32 triangle indices.
 
 | From the program | Meaning |
 |---|---|
 | `ready { window }` | Its window, which the panel sizes to itself, or 0 when it is not in the panel; the panel then sends the project and what waited |
 | `store { generation, doc }` | The drawing changed: kept in the project |
-| `commit { doc, bodies: [{ id, name, mesh }] }` | *Send to plate* |
+| `commit { doc, bodies: [{ id, name, mesh }], activation }` | *Send to plate* |
 | `taken { drawing, body, object }` | Body `body` of the drawing was made of plate object `object` |
 | `save_project` | Ctrl+S in the program |
 
@@ -69,7 +72,7 @@ A mesh is `{ v, f }`: base64 of the float32 vertex coordinates and of the int32 
 | `select { feature }` | Select a step of the drawing on screen |
 | `committed { generation, plate }` | The plate names the sent bodies got |
 | `message { text, error }` | A note to show |
-| `show` | Bring the program's own window to the front, where it is not in the panel |
+| `show { activation }` | Bring the program's own window to the front, where it is not in the panel |
 | `send_to_plate` | Send the drawing as *Send to plate* does |
 | `quit` | End |
 

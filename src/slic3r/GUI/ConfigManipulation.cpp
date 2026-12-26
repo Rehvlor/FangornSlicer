@@ -1208,9 +1208,8 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
                      "stick_support_root_diameter", "stick_support_root_height", "stick_support_branching", "stick_support_branch_angle",
                      "stick_support_branch_distance", "stick_support_bracing", "stick_support_brace_spacing" })
         toggle_line(el, support_is_stick, -1, _L("Select a stick support type to show this setting."));
-    if (support_is_stick)
-        // Their feet touch the object: a gap would start each thin tip in the air.
-        toggle_line("support_bottom_z_distance", false, -1, _L("Stick supports do not use this setting."));
+    // Their feet touch the object: a gap would start each thin tip in the air.
+    toggle_line("support_bottom_z_distance", !support_is_stick, -1, _L("Stick supports do not use this setting."));
     for (auto el : { "stick_support_branch_angle", "stick_support_branch_distance" })
         toggle_field(el, support_is_stick && config->opt_bool("stick_support_branching"), -1, _L("Turn on branches to edit this setting."));
     toggle_field("stick_support_brace_spacing", support_is_stick && config->opt_bool("stick_support_bracing"), -1, _L("Turn on braces to edit this setting."));
@@ -1225,15 +1224,19 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
     for (auto el : { "fin_support_brace_count", "fin_support_brace_margin", "fin_support_pins" })
         toggle_field(el, support_is_fin && config->option<ConfigOptionPercent>("fin_support_brace_height")->value > 0, -1,
                      _L("Set a height on leaning walls to edit this setting."));
-    if (support_is_stick || support_is_fin)
-        for (auto el : { "support_style", "support_threshold_overlap", "support_critical_regions_only", "support_remove_small_overhang",
-                         "support_base_pattern", "support_base_pattern_spacing", "support_angle", "support_expansion",
-                         "support_interface_top_layers", "support_interface_bottom_layers", "support_interface_pattern",
-                         "support_interface_spacing", "support_bottom_interface_spacing", "support_interface_filament",
-                         "support_interface_not_for_body", "bridge_no_support", "max_bridge_length", "independent_support_layer_height",
-                         "support_object_first_layer_gap", "support_ironing", "support_ironing_pattern", "support_ironing_flow",
-                         "support_ironing_spacing" })
-            toggle_line(el, false, -1, support_is_stick ? _L("Stick supports do not use this setting.") : _L("Fin supports do not use this setting."));
+    const bool     support_is_stick_or_fin = support_is_stick || support_is_fin;
+    const wxString unused_support_reason   = support_is_stick ? _L("Stick supports do not use this setting.") : _L("Fin supports do not use this setting.");
+    // No other rule shows these again, so this one must also do it when the type goes back to normal or tree.
+    for (auto el : { "support_style", "support_remove_small_overhang", "support_base_pattern", "support_base_pattern_spacing",
+                     "support_angle", "support_expansion", "support_interface_top_layers", "support_interface_bottom_layers",
+                     "support_interface_pattern", "support_interface_spacing", "support_bottom_interface_spacing",
+                     "support_interface_filament", "support_object_first_layer_gap", "support_ironing" })
+        toggle_line(el, !support_is_stick_or_fin, -1, unused_support_reason);
+    // The rules above decide on these for normal and tree supports.
+    if (support_is_stick_or_fin)
+        for (auto el : { "support_threshold_overlap", "support_critical_regions_only", "bridge_no_support", "max_bridge_length",
+                         "independent_support_layer_height", "support_ironing_pattern", "support_ironing_flow", "support_ironing_spacing" })
+            toggle_line(el, false, -1, unused_support_reason);
 
     bool has_ironing = (config->opt_enum<IroningType>("ironing_type") != IroningType::NoIroning);
     for (auto el : { "ironing_pattern", "ironing_flow", "ironing_spacing", "ironing_angle", "ironing_inset", "ironing_angle_fixed" })
@@ -1334,8 +1337,9 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
 
     toggle_line("flush_into_objects", !is_global_config, -1, _L("This setting is available in object settings rather than global print settings."));
 
-    toggle_line("support_interface_not_for_body",config->opt_int("support_interface_filament")&&!config->opt_int("support_filament"), -1,
-                _L("Select a specific support interface filament and use the default support filament to show this setting."));
+    toggle_line("support_interface_not_for_body", !support_is_stick_or_fin && config->opt_int("support_interface_filament") && !config->opt_int("support_filament"), -1,
+                support_is_stick_or_fin ? unused_support_reason :
+                                          _L("Select a specific support interface filament and use the default support filament to show this setting."));
 
     // Get the current fuzzy skin state
     bool has_fuzzy_skin = config->opt_enum<FuzzySkinType>("fuzzy_skin") != FuzzySkinType::Disabled_fuzzy;

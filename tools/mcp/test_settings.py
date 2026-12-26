@@ -9,6 +9,7 @@ Exits 0 when every check passes.
 
 import json
 import os
+import re
 import sys
 import tempfile
 import zipfile
@@ -16,7 +17,7 @@ import zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import orca_mcp  # noqa: E402
 from checks import (GENERIC_PLA, KLIPPER, KLIPPER_STD, SLOT_COLOURS, Checks, add_slot, g_text, presets,  # noqa: E402
-                    run, start, wait)
+                    run, sidebar_scope, start, wait)
 
 B = GENERIC_PLA
 G = "Generic PETG @System"
@@ -377,11 +378,46 @@ class SettingsTest:
         self.t.equal(f"{s} 14: the cube", ([p["type"] for p in cube["parts"]], cube["overrides"]),
                      (["part", "modifier"], ["extruder", "wall_loops"]))
 
+    def support_rows(self):
+        """The settings with a row on screen on the Process panel's page, by key."""
+        text = "\n".join(self.c.call_with_text("widget_list", None, include_web=False, include_imgui=False,
+                                               include_menus=False, max_nodes=500)[1])
+        return set(re.findall(r"option=(\w+)[^\n]* @-?\d+,-?\d+ [1-9]\d*x[1-9]", text))
+
+    def support_type_rows(self):
+        s = "support type rows"
+        self.start(s)
+        self.run("settings_set_mode", mode="expert")
+        self.run("object_add_primitive", shape="cube", size=[20, 20, 20])
+        self.run("object_select", objects=[0])
+        self.run("settings_set", type="process", values={"enable_support": True})
+
+        def pick(kind):
+            self.run("widget_set_value", target={"option": "support_type"}, value=kind)
+            wait(self.c, "idle")
+            return self.support_rows()
+
+        for scope in ("Global", "Plate", "Objects"):
+            sidebar_scope(self.c, scope)
+            self.run("widget_click", target={"class": "Button", "label": "Support"})
+            wait(self.c, "idle")
+            for kind in ("Tree (auto)", "Normal (auto)"):
+                before = pick(kind)
+                self.t.check(f"{s}, {scope}: {kind} shows Style", "support_style" in before, sorted(before))
+                for other, own in [("Fin (auto)", "fin_support_spacing"), ("Stick (auto)", "stick_support_spacing")]:
+                    rows = pick(other)
+                    self.t.check(f"{s}, {scope}: {other} shows its own rows, not Style",
+                                 own in rows and "support_style" not in rows, sorted(rows))
+                    self.t.equal(f"{s}, {scope}: {kind} after {other} has the rows it had", sorted(pick(kind)),
+                                 sorted(before))
+        sidebar_scope(self.c, "Global")
+
     def run_all(self):
         for name, scenario in [("filament toolchange retraction", self.toolchange_retraction),
                                ("a type's settings", self.whole_types),
                                ("what an object and a region take", self.object_and_region),
-                               ("targets and precedence", self.precedence)]:
+                               ("targets and precedence", self.precedence),
+                               ("the rows each support type shows", self.support_type_rows)]:
             self.t.scenario(name, scenario)
         return self.t.exit_code()
 

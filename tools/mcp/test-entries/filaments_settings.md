@@ -592,7 +592,8 @@ print, and the flush settings and the mixes in the project file.
 filament slot's, and the settings an object and a region take; then `settings_set` and `settings_get` on an object, a
 part, a modifier and a height range, named by index and taken from the selection, with each value's `effective` and
 `source` in the order the slicer applies them; what the targets' settings do in the print; and the height ranges
-replaced, the range that stays keeping its settings. It runs on the Generic Klipper Printer 0.4 with the process
+replaced, the range that stays keeping its settings; and the Support page's rows, which follow the support type in each
+of the sidebar's three scopes. It runs on the Generic Klipper Printer 0.4 with the process
 0.20mm Standard @MyKlipper (`layer_height` 0.2, `wall_loops` 3, `sparse_infill_density` 15%, `top_shell_layers` 4):
 nothing it checks is a Bambu Lab printer's own.
 
@@ -707,6 +708,15 @@ layer of `layers()` 0.2 mm high to 0.001 mm, and the layers at z 3.0 and 15.0 mm
   it is among the object's overrides throughout.
 - The list totals stay lower bounds: the count follows the settings the app has, which grows; the lists are checked to
   be whole, paged consistently, and to hold known keys with their values.
+
+**Scenario: the rows each support type shows**
+
+On the baseline Klipper printer in Expert mode, add a 20 mm cube, select it and turn supports on. With the sidebar's
+switch on Global, on Plate and on Objects in turn, open the Support page and pick a type in its Type field as a person
+does. Tree (auto) and Normal (auto) must show Style. Fin (auto) and Stick (auto) must show their own spacing and hide
+Style. Going back to the first type must show exactly the rows it had: `ConfigManipulation::toggle_print_fff_options()`
+hides the rows a fin or stick support does not use, and a rule that only hides leaves them hidden. The switch goes back
+to Global.
 
 **Not checked:**
 - Refusals of a key a target does not take, a missing height range and a null `layer_height` on a range:
